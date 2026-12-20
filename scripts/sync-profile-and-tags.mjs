@@ -119,6 +119,22 @@ function syncFileHeader(relPath, profile, entry) {
   return false;
 }
 
+function buildProjectHeaderMarkdown(profile) {
+  const p = profile.project || {
+    code: 'architect-atlas',
+    title: 'Full Stack & AI Architect Atlas',
+    tagline: 'Production Engineering, Distributed Systems, Applied AI & Architecture Playbook',
+    prepCycleLabel: `${profile.prepYear}`,
+  };
+  const c = profile.candidate;
+  return [
+    `> **Project:** \`${p.code}\` — **${p.title}**`,
+    `> **Owner:** ${c.name} | ${c.headline} (\`${c.experienceSummary}\`, ${c.certification})`,
+    `> **Focus:** ${p.tagline}`,
+    `> **Active Cycle:** \`${profile.prepYear}\` (${p.prepCycleLabel}) — reusable across future cycles via [profile/resume-profile.json](./profile/resume-profile.json)`,
+  ].join('\n');
+}
+
 function buildProfileSummaryMarkdown(profile) {
   const c = profile.candidate;
   const s = profile.skills;
@@ -137,12 +153,12 @@ function buildProfileSummaryMarkdown(profile) {
   ].join('\n');
 }
 
-function syncTemplatedBlock(relPath, blockContent) {
+function syncTemplatedBlock(relPath, markerName, blockContent) {
   const abs = path.join(ROOT, relPath);
   if (!fs.existsSync(abs)) return false;
   const raw = fs.readFileSync(abs, 'utf8');
-  const startTag = '<!-- RESUME_PROFILE_START -->';
-  const endTag = '<!-- RESUME_PROFILE_END -->';
+  const startTag = `<!-- ${markerName}_START -->`;
+  const endTag = `<!-- ${markerName}_END -->`;
   const sIdx = raw.indexOf(startTag);
   const eIdx = raw.indexOf(endTag);
   if (sIdx === -1 || eIdx === -1 || eIdx < sIdx) return false;
@@ -192,13 +208,17 @@ function main() {
     }
   }
 
+  const projectMd = buildProjectHeaderMarkdown(profile);
   const blockMd = buildProfileSummaryMarkdown(profile);
+  for (const target of ['README.md', 'PRD.md']) {
+    if (syncTemplatedBlock(target, 'PROJECT_HEADER', projectMd)) updatedFiles++;
+  }
   for (const target of [
     'README.md',
     'PRD.md',
     'staff-architect-forge/06-month5-behavioral-and-mocks/01-star-stories-and-resume-audit.md',
   ]) {
-    if (syncTemplatedBlock(target, blockMd)) updatedFiles++;
+    if (syncTemplatedBlock(target, 'RESUME_PROFILE', blockMd)) updatedFiles++;
   }
 
   fs.writeFileSync(PROFILE_PATH, JSON.stringify(profile, null, 2) + '\n', 'utf8');

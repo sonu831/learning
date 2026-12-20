@@ -1,0 +1,46 @@
+{
+  "schemaVersion": "1.1.0",
+  "project": {
+    "code": "architect-atlas",
+    "title": "Full Stack & AI Architect Atlas",
+    "tagline": "Production Engineering, Distributed Systems, Applied AI & Architecture Playbook",
+    "prepCycleLabel": "20 Weeks: Jan – May 2027"
+  },
+  "prepYear": 2027,
+  "version": "v2027.1.0",
+  "lastSynced": "2027-01-01",
+  "resumeSource": "resume/Your_Resume.pdf",
+  "resumeSha256": "replace-by-running-make-sync",
+  "candidate": {
+    "name": "Your Name",
+    "headline": "Staff Full Stack & AI Engineer | Solutions Architect",
+    "experienceSummary": "10+ years",
+    "location": "Your City",
+    "certification": "AWS Solutions Architect / Equivalent",
+    "targetRoles": [
+      "Staff Full Stack Engineer",
+      "Lead AI Engineer",
+      "Solutions Architect"
+    ],
+    "targetCompanies": [
+      "Target Company A",
+      "Target Company B"
+    ]
+  },
+  "skills": {
+    "frontend": ["React.js", "Next.js", "TypeScript"],
+    "backendAndCloud": ["Node.js", "AWS", "Kubernetes", "Docker"],
+    "appliedAI": ["RAG", "Multi-Agent Systems", "LLM Integration"],
+    "databasesAndTools": ["PostgreSQL", "MongoDB", "Redis", "RabbitMQ"]
+  },
+  "anchorProjects": [
+    {
+      "id": "project-1",
+      "company": "Your Company",
+      "period": "2024 – Present",
+      "title": "Your Flagship Architecture Project",
+      "impact": "Measurable latency, scale, or cost outcome"
+    }
+  ],
+  "readingProgress": {}
+}

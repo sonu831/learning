@@ -1,8 +1,11 @@
 # Full Stack & AI Architect Atlas (`architect-atlas`)
 
-> **Project Name:** `architect-atlas` (Evergreen Portfolio & Living Engineering Playbook)
-> **Owner:** Yogendra Singh | Staff Full Stack & AI Engineer | Solutions Architect (`13 YOE`, AWS SAA-C03)
-> **Active Prep Cycle:** `2027` (20 Weeks: Jan – May 2027 — reusable across `2028+` by bumping `prepYear` in `profile/resume-profile.json`)
+<!-- PROJECT_HEADER_START -->
+> **Project:** `architect-atlas` — **Full Stack & AI Architect Atlas**
+> **Owner:** Yogendra Singh | Staff Full Stack & AI Engineer | Solutions Architect (`13 years (05/2014 – Present)`, AWS Certified Solutions Architect – Associate (SAA-C03))
+> **Focus:** Production Engineering, Distributed Systems, Applied AI & Architecture Playbook
+> **Active Cycle:** `2027` (20 Weeks: Jan – May 2027) — reusable across future cycles via [profile/resume-profile.json](./profile/resume-profile.json)
+<!-- PROJECT_HEADER_END -->
 
 ---
 
@@ -82,3 +85,17 @@ Whenever you learn a new topic or add interview questions from a live loop:
    ```
    *(If you edit your resume in `resume/`, `npm run sync:resume` detects the SHA-256 change, bumps `version` in [profile/resume-profile.json](./profile/resume-profile.json), updates all file headers, and propagates your updated snapshot to `README.md`, `PRD.md`, STAR stories, and both PDFs.)*
 4. **Commit & Push** to GitHub so both your code assertions and PDF Textbook/PRD stay in sync.
+
+---
+
+## 5. Customize This Atlas for Yourself (Or Any Engineer)
+
+Anyone can fork/clone this repository and personalize the entire project name, owner details, resume baseline, target roles, and prep year from **one file**:
+
+1. Copy [profile/profile.example.json](./profile/profile.example.json) -> `profile/resume-profile.json` (or edit `profile/resume-profile.json` directly) to update `project`, `prepYear`, `version`, `candidate`, `skills`, `anchorProjects`, and `resumeSource`.
+2. Drop your resume into `resume/` and update `resumeSource` in `profile/resume-profile.json`.
+3. Run:
+   ```bash
+   make sync && make test && make pdf
+   ```
+   All headers in `README.md`, `PRD.md`, every chapter's version/year tag, and both compiled PDFs (`book/FullStack-AI-Architect-Atlas.pdf` & `book/Career-Prep-PRD.pdf`) update automatically.

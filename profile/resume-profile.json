@@ -1,5 +1,11 @@
 {
-  "schemaVersion": "1.0.0",
+  "schemaVersion": "1.1.0",
+  "project": {
+    "code": "architect-atlas",
+    "title": "Full Stack & AI Architect Atlas",
+    "tagline": "Production Engineering, Distributed Systems, Applied AI & Architecture Playbook",
+    "prepCycleLabel": "20 Weeks: Jan – May 2027"
+  },
   "prepYear": 2027,
   "version": "v2027.1.0",
   "lastSynced": "2026-12-20",

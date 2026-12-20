@@ -202,9 +202,10 @@ function buildHtml(parts, { badge, title, subtitle }) {
       </div>
     `);
 
+    const projectTitle = PROFILE.project?.title || 'Full Stack & AI Architect Atlas';
     bodyParts.push(`
       <div class="part-divider">
-        <div class="part-kicker">Yogendra Singh &bull; 2027 Staff &amp; AI Architect Atlas</div>
+        <div class="part-kicker">${escapeHtml(PROFILE.candidate.name)} &bull; ${escapeHtml(projectTitle)} (${PROFILE.prepYear})</div>
         <h1>${escapeHtml(part.partTitle)}</h1>
       </div>
       ${chapterHtmlList.join('\n')}
@@ -471,14 +472,17 @@ if (!chromePath) {
   console.warn('Chrome/Chromium binary not found; open generated HTML files in your browser and Print -> Save as PDF.');
 }
 
+const projTitle = PROFILE.project?.title || 'Full Stack & AI Architect Atlas';
+const projTagline = PROFILE.project?.tagline || 'Production Engineering, Distributed Systems, Applied AI & Architecture Playbook';
+
 compileDocument(
   PARTS,
   HTML_OUT,
   PDF_OUT,
   {
-    badge: `Full Stack & AI Architect Atlas (${PROFILE.prepYear})`,
-    title: 'Full Stack &amp; AI Architect Atlas<br/>Engineering &amp; Systems Playbook',
-    subtitle: 'JavaScript, TypeScript, React, Next.js, Node.js, AWS/K8s, Applied AI, DSA, LLD & 10 System Designs',
+    badge: `${projTitle} (${PROFILE.prepYear})`,
+    title: `${escapeHtml(projTitle)}<br/>Engineering &amp; Systems Playbook`,
+    subtitle: projTagline,
   },
   chromePath
 );
@@ -489,8 +493,8 @@ compileDocument(
   PRD_PDF_OUT,
   {
     badge: `Career Preparation PRD (${PROFILE.prepYear})`,
-    title: 'Full Stack &amp; AI Architect Atlas<br/>Preparation PRD &amp; Execution Plan',
-    subtitle: 'Target Roles, Company Loops, Weekly Pass Gates, Coding Matrix & Scorecard',
+    title: `${escapeHtml(projTitle)}<br/>Preparation PRD &amp; Execution Plan`,
+    subtitle: `${PROFILE.project?.prepCycleLabel || PROFILE.prepYear} • Target Roles, Company Loops, Pass Gates & Scorecard`,
   },
   chromePath
 );

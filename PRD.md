@@ -1,8 +1,12 @@
 # PRD — Full Stack & AI Architect Atlas (`architect-atlas`)
 
 > **Tracking:** `Version: v2027.1.0 | Year: 2027 (#Year-2027) | Last-Read: Unread | Status: [ ] Unread`
-> **Project Code:** `architect-atlas` | **Owner:** Yogendra Singh (`13 YOE`, AWS SAA-C03)
-> **Active Cycle:** `prepYear: 2027` (20 Weeks: Jan – May 2027) | **Reusable Across Future Cycles** (`2027`, `2028+`)
+<!-- PROJECT_HEADER_START -->
+> **Project:** `architect-atlas` — **Full Stack & AI Architect Atlas**
+> **Owner:** Yogendra Singh | Staff Full Stack & AI Engineer | Solutions Architect (`13 years (05/2014 – Present)`, AWS Certified Solutions Architect – Associate (SAA-C03))
+> **Focus:** Production Engineering, Distributed Systems, Applied AI & Architecture Playbook
+> **Active Cycle:** `2027` (20 Weeks: Jan – May 2027) — reusable across future cycles via [profile/resume-profile.json](./profile/resume-profile.json)
+<!-- PROJECT_HEADER_END -->
 
 ---
 
