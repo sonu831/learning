@@ -1,5 +1,6 @@
 # Kubernetes (EKS) & Docker Production Deep Dive (Alkami SDK Track)
 
+> **Tracking:** `Version: v2027.1.0 | Year: 2027 (#Year-2027) | Last-Read: Unread | Status: [ ] Unread`
 > **Tags:** `#2027-Plan` `#M3-Mar2027` `#Kubernetes` `#Docker` `#Alkami` | **Status:** `[ ] Mastered`
 
 ---

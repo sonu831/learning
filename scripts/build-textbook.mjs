@@ -17,6 +17,7 @@ import hljs from 'highlight.js';
 import { Marked } from 'marked';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
+const PROFILE = JSON.parse(fs.readFileSync(path.join(ROOT, 'profile/resume-profile.json'), 'utf8'));
 const OUT_DIR = path.join(ROOT, 'book');
 const HTML_OUT = path.join(OUT_DIR, 'Staff-AI-Architect-2027-Textbook.html');
 const PDF_OUT = path.join(OUT_DIR, 'Staff-AI-Architect-2027-Textbook.pdf');
@@ -179,8 +180,10 @@ function buildHtml(parts, { badge, title, subtitle }) {
     for (const ch of part.chapters) {
       chapterCounter++;
       const anchor = `ch-${chapterCounter}`;
+      const readInfo = PROFILE.readingProgress?.[ch.file];
+      const readTag = readInfo?.lastRead ? `Read ${readInfo.lastRead}` : 'Unread';
       tocItems.push(
-        `<li><a href="#${anchor}"><span class="toc-num">Ch. ${String(chapterCounter).padStart(2, '0')}</span> ${escapeHtml(ch.title)}</a><span class="toc-path">${escapeHtml(ch.file)}</span></li>`
+        `<li><a href="#${anchor}"><span class="toc-num">Ch. ${String(chapterCounter).padStart(2, '0')}</span> ${escapeHtml(ch.title)}</a><span class="toc-path">${escapeHtml(ch.file)} (${escapeHtml(readTag)})</span></li>`
       );
       const rendered = readChapterAsHtml(ch.file);
       chapterHtmlList.push(`
@@ -412,9 +415,10 @@ function buildHtml(parts, { badge, title, subtitle }) {
     <h1>${title}</h1>
     <div class="cover-sub">${escapeHtml(subtitle)}</div>
     <div class="cover-card">
-      <p><strong>Author / Owner:</strong> Yogendra Singh (13 YOE &bull; Staff Full Stack &amp; AI Engineer | AWS SAA-C03)</p>
-      <p><strong>Target Roles:</strong> Staff Full Stack &amp; AI Engineer, Lead AI Solution Engineer, Solutions Architect</p>
-      <p><strong>Target Loops:</strong> Razorpay, Atlassian, MongoDB, Flipkart, Swiggy, EPAM, Global Remote AI SaaS</p>
+      <p><strong>Author / Owner:</strong> ${escapeHtml(PROFILE.candidate.name)} (${escapeHtml(PROFILE.candidate.experienceSummary)} &bull; ${escapeHtml(PROFILE.candidate.certification)})</p>
+      <p><strong>Version &amp; Year Tag:</strong> <code>${escapeHtml(PROFILE.version)}</code> &bull; Prep Year <code>${PROFILE.prepYear}</code> &bull; Resume Hash <code>${escapeHtml(PROFILE.resumeSha256.slice(0, 12))}</code></p>
+      <p><strong>Target Roles:</strong> ${escapeHtml(PROFILE.candidate.targetRoles.join(', '))}</p>
+      <p><strong>Target Loops:</strong> ${escapeHtml(PROFILE.candidate.targetCompanies.join(', '))}</p>
       <p><strong>Coverage:</strong> ${chapterCounter} Chapters across ${parts.length} Parts &bull; 79 Runnable Test Suites (<code>npm test</code>)</p>
       <p><strong>Compiled:</strong> ${builtOn}</p>
     </div>

@@ -9,11 +9,31 @@
 ## 1. Quick Commands
 
 ```bash
-npm test              # Run all 79 JS, Node.js, TypeScript & Python test suites
-npm run test:month1   # Month 1 (Jan 2027): JS Core, DSA Basic/Adv, JS Async & TS (55 suites)
-npm run test:month2   # Month 2 (Feb 2027): Node.js Internals, LLD, 2026 Pack & Python (24 suites)
-npm run build:book    # Compile entire repo into PDF Textbook + PDF PRD inside book/
+npm test                                  # Run all 79 JS, Node.js, TypeScript & Python suites
+npm run sync:resume                       # Detect resume changes & sync version/year/read tags across repo
+npm run mark:read -- --list               # View reading progress & dates for all 38 chapters
+npm run mark:read -- react/01             # Mark a file as read today (or add `mastered`)
+npm run build:book                        # Sync profile + compile Textbook PDF & PRD PDF in book/
 ```
+
+---
+
+## 2. Live Resume Profile (Auto-Synced from `profile/resume-profile.json`)
+
+<!-- RESUME_PROFILE_START -->
+> **Synced Resume Snapshot:** `v2027.1.0` | **Prep Year:** `2027` | **Source:** `resume/Yogenddra_Resume_Latest_2027.docx` (`sha256:dfbde8a7e6a1`) | **Last Synced:** `2026-12-20`
+- **Candidate:** Yogendra Singh — Staff Full Stack & AI Engineer | Solutions Architect (13 years (05/2014 – Present))
+- **Certification:** AWS Certified Solutions Architect – Associate (SAA-C03)
+- **Core Stack:** React.js, Next.js, Micro-Frontends, TypeScript, JavaScript (ES6+), Redux, Design Systems, Node.js, Express.js, REST APIs, Microservices, AWS, Kubernetes, Docker, CI/CD, RAG (Retrieval-Augmented Generation), Multi-Agent Systems, LLM Integration (Claude, OpenAI), Vector Databases, PostgreSQL, MongoDB, Redis, RabbitMQ, Datadog, Jest
+- **Target Roles:** Staff Full Stack & AI Engineer | Lead AI Solution Engineer | Solutions Architect
+- **Anchor Projects:**
+- **ADEPT Multi-Agent & RAG Production Log Triage** (*Alkami Technology, 07/2025 – Present*): Automated log analysis and root-cause triage; Spec-Driven Development with Claude & GitHub Copilot
+- **Alkami SDK Dockerization & K8s Ephemeral Environments** (*Alkami Technology, 07/2025 – Present*): Used daily by 3,000+ financial institution customers; Seek the Answer Award (2026) & Fan Favorite Hackathon (2026)
+- **Fuel-ix Enterprise AI Platform & Shared Design System** (*TELUS International, 05/2020 – 07/2025*): Led 8-dev team; built shared UI design system, AI usage analytics, RAG prompt management; Spotlight & Client Excellence Awards
+- **70+ Language Text & Voice Translation + Chrome/CRM Plugins** (*TELUS International, 05/2020 – 07/2025*): Next.js + Node.js REST platform, MV3 Chrome Extension, Zendesk/Helpshift plugins, low-latency Voice app
+- **Passkey/Pago AWS APIs & First React Migration** (*Cvent, 05/2017 – 12/2018*): Cut cloud deployment costs by 15% and led first production migration to React.js
+- **GSK JD Portal SPA** (*Cognizant, 05/2014 – 05/2017*): 50,000+ global users; +30% HR workflow efficiency
+<!-- RESUME_PROFILE_END -->
 
 ---
 
@@ -53,8 +73,9 @@ Whenever you learn a new topic or add interview questions from a live loop:
    - New System Design blueprint -> `staff-architect-forge/05-month4-staff-system-design/`
    - New Mock Score / Gap -> `staff-architect-forge/06-month5-behavioral-and-mocks/03-mock-interview-scorecard-log.md`
 2. **Update the folder's `README.md`** and add the file path to `PARTS` inside [scripts/build-textbook.mjs](./scripts/build-textbook.mjs).
-3. **Verify & Rebuild PDFs before pushing:**
+3. **Sync profile, verify & rebuild PDFs before pushing:**
    ```bash
-   npm test && npm run build:book
+   npm run sync:resume && npm test && npm run build:book
    ```
+   *(If you edit your resume in `resume/`, `npm run sync:resume` detects the SHA-256 change, bumps `version` in [profile/resume-profile.json](./profile/resume-profile.json), updates all file headers, and propagates your updated snapshot to `README.md`, `PRD.md`, STAR stories, and both PDFs.)*
 4. **Commit & Push** to GitHub so both your code assertions and PDF Textbook/PRD stay in sync.

@@ -1,5 +1,6 @@
 # System Design 03 — Ephemeral K8s Developer Sandboxes for 3,000+ Customers (Alkami SDK Style)
 
+> **Tracking:** `Version: v2027.1.0 | Year: 2027 (#Year-2027) | Last-Read: Unread | Status: [ ] Unread`
 > **Tags:** `#2027-Plan` `#M4-Apr2027` `#R2-R3-HLD` `#Resume-Anchor` `#Kubernetes` `#AWS` | **Status:** `[ ] Whiteboard-Ready`
 
 > **Interview Framing (45 min):** "Design a self-service developer sandbox platform on Kubernetes & AWS where 3,000+ financial institution customers and external developers can spin up isolated environments from a containerized SDK to build, test, and preview extensions daily."

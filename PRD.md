@@ -1,5 +1,6 @@
 # PRD — Yogendra Singh: 2027 Staff Full Stack & AI Architect Interview Atlas
 
+> **Tracking:** `Version: v2027.1.0 | Year: 2027 (#Year-2027) | Last-Read: Unread | Status: [ ] Unread`
 > **Project Code:** `yogendra-staff-ai-interview-atlas` | **Owner:** Yogendra Singh (`13 YOE`, AWS SAA-C03)
 > **Timeline:** 20 Weeks (**Jan – May 2027**) | **Target Launch Window:** Q1–Q2 2027
 
@@ -7,6 +8,22 @@
 
 ## 1. Objective & Problem Statement
 Transition into **Staff Full Stack & AI Engineer**, **Lead AI Solution Engineer**, or **Solutions Architect** roles across Tier-1 Indian product companies, global AI consultancies, and remote US/EU/GCC teams by systematically closing coding, system design, Applied AI, and bar-raiser gaps over a structured 4–5 month cycle.
+
+### Verified Profile Baseline (Auto-Synced)
+<!-- RESUME_PROFILE_START -->
+> **Synced Resume Snapshot:** `v2027.1.0` | **Prep Year:** `2027` | **Source:** `resume/Yogenddra_Resume_Latest_2027.docx` (`sha256:dfbde8a7e6a1`) | **Last Synced:** `2026-12-20`
+- **Candidate:** Yogendra Singh — Staff Full Stack & AI Engineer | Solutions Architect (13 years (05/2014 – Present))
+- **Certification:** AWS Certified Solutions Architect – Associate (SAA-C03)
+- **Core Stack:** React.js, Next.js, Micro-Frontends, TypeScript, JavaScript (ES6+), Redux, Design Systems, Node.js, Express.js, REST APIs, Microservices, AWS, Kubernetes, Docker, CI/CD, RAG (Retrieval-Augmented Generation), Multi-Agent Systems, LLM Integration (Claude, OpenAI), Vector Databases, PostgreSQL, MongoDB, Redis, RabbitMQ, Datadog, Jest
+- **Target Roles:** Staff Full Stack & AI Engineer | Lead AI Solution Engineer | Solutions Architect
+- **Anchor Projects:**
+- **ADEPT Multi-Agent & RAG Production Log Triage** (*Alkami Technology, 07/2025 – Present*): Automated log analysis and root-cause triage; Spec-Driven Development with Claude & GitHub Copilot
+- **Alkami SDK Dockerization & K8s Ephemeral Environments** (*Alkami Technology, 07/2025 – Present*): Used daily by 3,000+ financial institution customers; Seek the Answer Award (2026) & Fan Favorite Hackathon (2026)
+- **Fuel-ix Enterprise AI Platform & Shared Design System** (*TELUS International, 05/2020 – 07/2025*): Led 8-dev team; built shared UI design system, AI usage analytics, RAG prompt management; Spotlight & Client Excellence Awards
+- **70+ Language Text & Voice Translation + Chrome/CRM Plugins** (*TELUS International, 05/2020 – 07/2025*): Next.js + Node.js REST platform, MV3 Chrome Extension, Zendesk/Helpshift plugins, low-latency Voice app
+- **Passkey/Pago AWS APIs & First React Migration** (*Cvent, 05/2017 – 12/2018*): Cut cloud deployment costs by 15% and led first production migration to React.js
+- **GSK JD Portal SPA** (*Cognizant, 05/2014 – 05/2017*): 50,000+ global users; +30% HR workflow efficiency
+<!-- RESUME_PROFILE_END -->
 
 ---
 
