@@ -10,6 +10,7 @@
  */
 
 import { execFileSync } from 'node:child_process';
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -19,6 +20,8 @@ import { Marked } from 'marked';
 const ROOT = path.resolve(import.meta.dirname, '..');
 const PROFILE = JSON.parse(fs.readFileSync(path.join(ROOT, 'profile/resume-profile.json'), 'utf8'));
 const OUT_DIR = path.join(ROOT, 'book');
+const ARCHIVE_DIR = path.join(OUT_DIR, 'archive');
+const MANIFEST_PATH = path.join(ARCHIVE_DIR, 'manifest.json');
 const HTML_OUT = path.join(OUT_DIR, 'FullStack-AI-Architect-Atlas.html');
 const PDF_OUT = path.join(OUT_DIR, 'FullStack-AI-Architect-Atlas.pdf');
 const PRD_HTML_OUT = path.join(OUT_DIR, 'Career-Prep-PRD.html');
@@ -212,7 +215,8 @@ function buildHtml(parts, { badge, title, subtitle }) {
     `);
   }
 
-  const builtOn = new Date().toISOString().slice(0, 10);
+  const now = new Date();
+  const builtOn = `${now.toISOString().slice(0, 10)} ${now.toTimeString().slice(0, 8)}`;
   const hljsCssPath = path.join(ROOT, 'node_modules/highlight.js/styles/github.min.css');
   const hljsCss = fs.existsSync(hljsCssPath) ? fs.readFileSync(hljsCssPath, 'utf8') : '';
 
@@ -443,7 +447,48 @@ function findChrome() {
   return null;
 }
 
-function compileDocument(parts, htmlOut, pdfOut, meta, chromePath) {
+function sha256(filePath) {
+  return crypto.createHash('sha256').update(fs.readFileSync(filePath)).digest('hex');
+}
+
+function archivePreviousPdf(pdfPath, version) {
+  if (!fs.existsSync(pdfPath)) return;
+  fs.mkdirSync(ARCHIVE_DIR, { recursive: true });
+  const manifest = fs.existsSync(MANIFEST_PATH)
+    ? JSON.parse(fs.readFileSync(MANIFEST_PATH, 'utf8'))
+    : [];
+
+  const currentHash = sha256(pdfPath);
+  const baseName = path.basename(pdfPath, '.pdf');
+  const lastForBase = [...manifest].reverse().find((m) => m.baseName === baseName);
+  if (lastForBase && lastForBase.sha256 === currentHash) {
+    return; // Exact PDF already archived
+  }
+
+  const stat = fs.statSync(pdfPath);
+  const d = stat.mtime;
+  const pad = (n) => String(n).padStart(2, '0');
+  const stamp = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}_${pad(d.getHours())}-${pad(d.getMinutes())}-${pad(d.getSeconds())}`;
+  const archiveName = `${baseName}_${version}_${stamp}.pdf`;
+  const archiveDest = path.join(ARCHIVE_DIR, archiveName);
+
+  fs.copyFileSync(pdfPath, archiveDest);
+  manifest.push({
+    baseName,
+    archiveFile: archiveName,
+    version,
+    archivedAt: stamp,
+    sizeBytes: stat.size,
+    sha256: currentHash,
+  });
+  fs.writeFileSync(MANIFEST_PATH, JSON.stringify(manifest, null, 2) + '\n', 'utf8');
+  console.log(`Archived previous PDF -> book/archive/${archiveName}`);
+}
+
+function compileDocument(parts, htmlOut, pdfOut, meta, chromePath, skipArchive) {
+  if (!skipArchive) {
+    archivePreviousPdf(pdfOut, PROFILE.version);
+  }
   const html = buildHtml(parts, meta);
   fs.writeFileSync(htmlOut, html, 'utf8');
   console.log(`Generated HTML: ${path.relative(ROOT, htmlOut)} (${Math.round(Buffer.byteLength(html) / 1024)} KB)`);
@@ -467,6 +512,15 @@ function compileDocument(parts, htmlOut, pdfOut, meta, chromePath) {
 }
 
 fs.mkdirSync(OUT_DIR, { recursive: true });
+const skipArchive = process.argv.includes('--skip-archive');
+const archiveOnly = process.argv.includes('--archive-only');
+
+if (archiveOnly) {
+  archivePreviousPdf(PDF_OUT, PROFILE.version);
+  archivePreviousPdf(PRD_PDF_OUT, PROFILE.version);
+  process.exit(0);
+}
+
 const chromePath = findChrome();
 if (!chromePath) {
   console.warn('Chrome/Chromium binary not found; open generated HTML files in your browser and Print -> Save as PDF.');
@@ -484,7 +538,8 @@ compileDocument(
     title: `${escapeHtml(projTitle)}<br/>Engineering &amp; Systems Playbook`,
     subtitle: projTagline,
   },
-  chromePath
+  chromePath,
+  skipArchive
 );
 
 compileDocument(
@@ -496,5 +551,6 @@ compileDocument(
     title: `${escapeHtml(projTitle)}<br/>Preparation PRD &amp; Execution Plan`,
     subtitle: `${PROFILE.project?.prepCycleLabel || PROFILE.prepYear} • Target Roles, Company Loops, Pass Gates & Scorecard`,
   },
-  chromePath
+  chromePath,
+  skipArchive
 );

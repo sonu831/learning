@@ -172,6 +172,7 @@ function syncTemplatedBlock(relPath, markerName, blockContent) {
 }
 
 function main() {
+  const shouldBump = process.argv.includes('--bump');
   const profile = JSON.parse(fs.readFileSync(PROFILE_PATH, 'utf8'));
   const resumeAbs = path.join(ROOT, profile.resumeSource);
   let resumeChanged = false;
@@ -186,6 +187,12 @@ function main() {
       console.log(`Resume binary changed! Bumped profile version -> ${profile.version} (sha256:${liveHash.slice(0, 12)})`);
       console.log('Reminder: Update candidate/skills/anchorProjects in profile/resume-profile.json if your resume bullets changed, then run `npm run sync:resume && npm run build:book`.');
     }
+  }
+
+  if (shouldBump && !resumeChanged) {
+    profile.version = bumpPatch(profile.version);
+    profile.lastSynced = new Date().toISOString().slice(0, 10);
+    console.log(`Release bump -> ${profile.version}`);
   }
 
   profile.readingProgress = profile.readingProgress || {};

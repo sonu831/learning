@@ -133,6 +133,8 @@ architect-atlas/
 ├── package.json                               # npm scripts & marked/highlight.js build deps
 ├── requirements.txt                           # Optional Python AI/eval dependencies
 ├── .env.example                               # Node.js, Python, DB, LLM & OTel env template
+├── .githooks/
+│   └── pre-push                               # Archives old PDFs (version+date/time), tests & builds new PDFs on push
 ├── .gitignore
 ├── profile/
 │   ├── resume-profile.json                    # Single source of truth (project, owner, skills, read log)
@@ -140,13 +142,14 @@ architect-atlas/
 ├── resume/
 │   └── Yogenddra_Resume_Latest_2027.docx      # Resume source tracked via SHA-256
 ├── scripts/
-│   ├── build-textbook.mjs                     # Compiles repo into Textbook PDF + PRD PDF
+│   ├── build-textbook.mjs                     # Compiles repo into Textbook PDF + PRD PDF (with timestamped archiving)
 │   ├── sync-profile-and-tags.mjs              # Syncs resume snapshot & v2027.x/year/read tags
 │   ├── mark-read.mjs                          # CLI tracker (`make read FILE=...` / `make list`)
 │   └── watch-and-build.mjs                    # File watcher (`make watch`)
 ├── book/
-│   ├── FullStack-AI-Architect-Atlas.pdf       # Compiled 120+ page Textbook PDF
-│   └── Career-Prep-PRD.pdf                    # Compiled Preparation PRD PDF
+│   ├── FullStack-AI-Architect-Atlas.pdf       # Latest compiled Textbook PDF
+│   ├── Career-Prep-PRD.pdf                    # Latest compiled Preparation PRD PDF
+│   └── archive/                               # Previous PDF versions tagged with version + YYYY-MM-DD_HH-mm-ss
 ├── JS/                                        # Core JS Q&As, Polyfills + Legacy DSA Archives
 │   ├── README.md
 │   ├── 01-js-core-closures-this-prototypes-qna.md
@@ -185,11 +188,11 @@ architect-atlas/
 
 1. **Place the file in the right folder** (`JS/`, `react/`, `nodejs/`, `aws/`, or `staff-architect-forge/01..06/`).
 2. **Update that folder's `README.md`** and the **root `README.md`** TOC, plus add the file to `TRACKED_FILES` in [scripts/sync-profile-and-tags.mjs](./scripts/sync-profile-and-tags.mjs) and `PARTS` in [scripts/build-textbook.mjs](./scripts/build-textbook.mjs).
-3. **Sync, test & rebuild PDFs:**
+3. **Sync, test & rebuild PDFs (or just commit & `git push` — `.githooks/pre-push` automates this):**
    ```bash
    make sync && make test && make pdf
    ```
-4. **Commit & Push** to GitHub.
+4. **Commit & Push** to GitHub (`pre-push` automatically archives previous PDFs into `book/archive/<name>_<version>_<YYYY-MM-DD_HH-mm-ss>.pdf`, bumps patch version, runs `npm test`, and builds the latest PDFs — bypass with `SKIP_PDF_HOOK=1 git push` if ever needed).
 
 ---
 

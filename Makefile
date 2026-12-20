@@ -25,8 +25,10 @@ help: ## Show available interview atlas commands
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  make %-10s %s\n", $$1, $$2}'
 	@echo ""
 
-setup: ## Initialize .env from .env.example and install npm dependencies
+setup: ## Initialize .env, install npm dependencies, and activate Git pre-push hook
 	@test -f .env || cp .env.example .env
+	git config core.hooksPath .githooks
+	chmod +x .githooks/pre-push
 	npm install
 	@node -v && python3 --version
 
