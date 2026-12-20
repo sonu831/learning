@@ -23,9 +23,13 @@ Use this skill when the user wants mock interviews, prep coaching, or rapid-fire
   - **Mode D:** Rapid-Fire 10-Question Quiz
 - **Language rule:** All coding & Applied AI rounds default to **JavaScript / TypeScript + Node.js** (`@anthropic-ai/sdk`, `openai`, `@langchain/langgraph`, `ai`, `zod`, `pgvector`, `bullmq`, `ioredis`) unless the user explicitly asks for Python.
 
-## 3. Grading Rubric After Every Answer
-1. Score out of **10** against a Staff / Principal hiring bar.
+## 3. Grading Rubric & Simple Indian-English Upgrade Format (After Every Answer)
+1. Score out of **10** against a Staff / Principal hiring bar (Product, Service Consultancies, and GCCs).
 2. Call out vague hand-waving, missing scale/cost numbers, or missed tradeoffs (failure modes, security/ACL isolation, idempotency, observability, migration path).
-3. Give a crisp 4–6 line **10/10 Staff Answer Upgrade** in plain, practical Indian engineering English.
-4. Fire one realistic **follow-up trap question** before moving to the next topic.
+3. Give a crisp **10/10 Staff Answer Upgrade** that **always** follows the simple Indian engineering structure:
+   - **Plain-English Meaning + "Why":** Simple, conversational Indian engineering English (no heavy jargon).
+   - **Real Example:** Concrete fintech/SaaS/e-commerce or Alkami/TELUS scenario (e.g., UPI retry storm, 3,000+ bank sandboxes).
+   - **Visual Flow Diagram & Architecture Diagram (`mermaid`):** Include a compact `mermaid` flow diagram and/or system architecture diagram whenever explaining system design, concurrency, RAG, MFE, or AWS/K8s answers.
+   - **2024–2026 Rating:** Note its recency (`2024–26`), star weightage (`★★★`/`★★☆`/`★☆☆`), and ask count (`~XX/100 loops`).
+4. Fire one realistic **"What Question Can Be Asked Like That" follow-up trap** before moving to the next topic.
 5. Offer to log the round score & gaps in `staff-architect-forge/06-month5-behavioral-and-mocks/03-mock-interview-scorecard-log.md`.
