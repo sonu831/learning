@@ -1,0 +1,491 @@
+#!/usr/bin/env node
+/**
+ * Builds a complete, print-ready HTML + PDF Textbook from the entire
+ * 2027 Staff Full Stack & AI Architect repository.
+ *
+ * Usage: npm run build:book
+ * Output:
+ *   - book/Staff-AI-Architect-2027-Textbook.html
+ *   - book/Staff-AI-Architect-2027-Textbook.pdf
+ */
+
+import { execFileSync } from 'node:child_process';
+import fs from 'node:fs';
+import path from 'node:path';
+import { pathToFileURL } from 'node:url';
+import hljs from 'highlight.js';
+import { Marked } from 'marked';
+
+const ROOT = path.resolve(import.meta.dirname, '..');
+const OUT_DIR = path.join(ROOT, 'book');
+const HTML_OUT = path.join(OUT_DIR, 'Staff-AI-Architect-2027-Textbook.html');
+const PDF_OUT = path.join(OUT_DIR, 'Staff-AI-Architect-2027-Textbook.pdf');
+const PRD_HTML_OUT = path.join(OUT_DIR, 'Staff-AI-Architect-2027-PRD.html');
+const PRD_PDF_OUT = path.join(OUT_DIR, 'Staff-AI-Architect-2027-PRD.pdf');
+
+const CHROME_CANDIDATES = [
+  '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+  '/Applications/Chromium.app/Contents/MacOS/Chromium',
+  '/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge',
+];
+
+const PRD_PARTS = [
+  {
+    partTitle: 'Product Requirements Document — 2027 Interview Atlas',
+    chapters: [
+      { title: '2027 Preparation PRD (Scope, Personas, Gates & KPIs)', file: 'PRD.md' },
+      { title: '20-Week (Jan–May 2027) Execution Plan', file: 'staff-architect-forge/00-START-HERE-2027-PLAN.md' },
+      { title: 'Indian & Global Round 1–2 Playbook', file: 'staff-architect-forge/01-market-playbook/00-round1-round2-indian-global-playbook.md' },
+      { title: '2026–2027 Company-by-Company Coding Matrix', file: 'staff-architect-forge/01-market-playbook/01-2026-2027-company-coding-matrix.md' },
+      { title: 'Master 2027 Coding & System Design Checklist', file: 'staff-architect-forge/06-month5-behavioral-and-mocks/02-master-2027-checklist.md' },
+      { title: 'Mock Interview Scorecard Log', file: 'staff-architect-forge/06-month5-behavioral-and-mocks/03-mock-interview-scorecard-log.md' },
+    ],
+  },
+];
+
+const PARTS = [
+  {
+    partTitle: 'Part I — 2027 PRD, Master Plan & Market Playbook',
+    chapters: [
+      { title: '2027 Preparation PRD (Objectives, Scope & KPIs)', file: 'PRD.md' },
+      { title: '20-Week (Jan–May 2027) Execution Plan', file: 'staff-architect-forge/00-START-HERE-2027-PLAN.md' },
+      { title: 'Indian & Global Round 1–2 Playbook', file: 'staff-architect-forge/01-market-playbook/00-round1-round2-indian-global-playbook.md' },
+      { title: '2026–2027 Company-by-Company Coding Matrix', file: 'staff-architect-forge/01-market-playbook/01-2026-2027-company-coding-matrix.md' },
+    ],
+  },
+  {
+    partTitle: 'Part II — JavaScript & TypeScript Foundations',
+    chapters: [
+      { title: 'JS Core: Closures, This, Prototypes & Event Loop Q&As', file: 'JS/01-js-core-closures-this-prototypes-qna.md' },
+      { title: 'JS Polyfills, DeepMerge/Freeze & Output Puzzles (Runnable)', file: 'JS/02-js-polyfills-and-output-puzzles.js' },
+      { title: 'TypeScript Staff Challenges (Runnable)', file: 'staff-architect-forge/02-month1-core-dsa-and-js/04-typescript-staff-challenges.ts' },
+    ],
+  },
+  {
+    partTitle: 'Part III — React, Next.js & Micro-Frontends',
+    chapters: [
+      { title: 'React Core, Hooks, Fiber & Performance Q&As', file: 'react/01-react-core-hooks-and-fiber-qna.md' },
+      { title: 'Next.js App Router, RSC & Micro-Frontends', file: 'react/02-nextjs-rsc-and-microfrontends.md' },
+      { title: 'React & TypeScript Live UI Coding Drills (10 Patterns)', file: 'staff-architect-forge/03-month2-lld-react-python-db/03-react-ui-coding-drills.md' },
+      { title: 'Frontend, Next.js & MFE Deep-Dive Q&As (15 Questions)', file: 'staff-architect-forge/04-month3-theory-and-applied-ai/02-frontend-react-nextjs-mfe.md' },
+    ],
+  },
+  {
+    partTitle: 'Part IV — Node.js, Databases, AWS & Kubernetes',
+    chapters: [
+      { title: 'Node.js Internals, libuv, Streams & Graceful Shutdown', file: 'nodejs/01-nodejs-internals-eventloop-streams.md' },
+      { title: 'Node.js Event Loop Traps & Backpressure Code (Runnable)', file: 'nodejs/02-nodejs-coding-and-output-traps.js' },
+      { title: 'MongoDB & PostgreSQL Coding/Query Drills', file: 'staff-architect-forge/03-month2-lld-react-python-db/05-db-mongo-postgres-coding-drills.md' },
+      { title: 'AWS Solutions Architect (SAA-C03) & Cloud Cost Q&As', file: 'aws/01-aws-saa-and-microservices-qna.md' },
+      { title: 'Kubernetes (EKS) & Docker Ephemeral Environments', file: 'aws/02-kubernetes-eks-ephemeral-envs.md' },
+      { title: 'Backend, Node.js, AWS & K8s Deep-Dive Q&As (15 Questions)', file: 'staff-architect-forge/04-month3-theory-and-applied-ai/03-backend-nodejs-aws-k8s.md' },
+    ],
+  },
+  {
+    partTitle: 'Part V — Applied AI, RAG & Multi-Agent Systems',
+    chapters: [
+      { title: 'Applied AI, RAG, Multi-Agent & n8n Q&As (15 Questions)', file: 'staff-architect-forge/04-month3-theory-and-applied-ai/01-applied-ai-rag-multi-agent.md' },
+      { title: 'Python AI Bridge Drills: RRF, Async Pool & Chunking (Runnable)', file: 'staff-architect-forge/03-month2-lld-react-python-db/04-python-ai-bridge-drills.py' },
+    ],
+  },
+  {
+    partTitle: 'Part VI — DSA, Async Concurrency & India Round 2 Machine Coding',
+    chapters: [
+      { title: 'Basic-to-Intermediate DSA (15 Problems + Tests)', file: 'staff-architect-forge/02-month1-core-dsa-and-js/01-basic-to-intermediate-dsa.js' },
+      { title: 'Advanced DSA: Trees, Graphs, Heaps & DP (12 Problems)', file: 'staff-architect-forge/02-month1-core-dsa-and-js/02-advanced-dsa-trees-graphs-dp.js' },
+      { title: 'JS Async, Rate Limiters & Concurrency Core (18 Suites)', file: 'staff-architect-forge/02-month1-core-dsa-and-js/03-js-async-machine-coding.js' },
+      { title: 'India Round 2 LLD / Machine Coding Solutions (4 Suites)', file: 'staff-architect-forge/03-month2-lld-react-python-db/01-lld-machine-coding-solutions.js' },
+      { title: '2026 India Product-to-Service Coding Pack (9 Suites)', file: 'staff-architect-forge/03-month2-lld-react-python-db/02-2026-india-profile-coding-pack.js' },
+    ],
+  },
+  {
+    partTitle: 'Part VII — Staff System Design (10 Complete Blueprints)',
+    chapters: [
+      { title: '45-Min Staff Whiteboard Framework & Decision Matrix', file: 'system-design/README.md' },
+      { title: 'Design 01: Multi-Tenant RAG & Prompt Platform (Fuel-ix)', file: 'staff-architect-forge/05-month4-staff-system-design/01-fuelix-multi-tenant-rag-platform.md' },
+      { title: 'Design 02: Multi-Agent Log Triage (ADEPT)', file: 'staff-architect-forge/05-month4-staff-system-design/02-adept-multi-agent-log-triage.md' },
+      { title: 'Design 03: Ephemeral K8s Sandboxes for 3,000+ Customers (Alkami)', file: 'staff-architect-forge/05-month4-staff-system-design/03-alkami-k8s-ephemeral-sandboxes.md' },
+      { title: 'Design 04: Real-Time 70+ Lang Text & Voice Translation (TELUS)', file: 'staff-architect-forge/05-month4-staff-system-design/04-telus-realtime-text-voice-translation.md' },
+      { title: 'Design 05: Distributed Rate Limiter & API Gateway', file: 'staff-architect-forge/05-month4-staff-system-design/05-distributed-rate-limiter-and-api-gateway.md' },
+      { title: 'Design 06: Idempotent Payment & Double-Entry Ledger', file: 'staff-architect-forge/05-month4-staff-system-design/06-idempotent-payment-and-ledger-system.md' },
+      { title: 'Design 07: URL Shortener & ClickHouse Analytics', file: 'staff-architect-forge/05-month4-staff-system-design/07-url-shortener-and-analytics-pipeline.md' },
+      { title: 'Design 08: Real-Time Notifications & Activity Feed', file: 'staff-architect-forge/05-month4-staff-system-design/08-realtime-notifications-and-activity-feed.md' },
+      { title: 'Design 09: Distributed Webhook Delivery & Job Scheduler', file: 'staff-architect-forge/05-month4-staff-system-design/09-distributed-webhook-and-job-scheduler.md' },
+      { title: 'Design 10: Scalable Autocomplete & Hybrid Search', file: 'staff-architect-forge/05-month4-staff-system-design/10-scalable-autocomplete-and-hybrid-search.md' },
+    ],
+  },
+  {
+    partTitle: 'Part VIII — Behavioral STAR Bank, Resume Audit & Checklist',
+    chapters: [
+      { title: 'STAR Stories & Resume Reality Check', file: 'staff-architect-forge/06-month5-behavioral-and-mocks/01-star-stories-and-resume-audit.md' },
+      { title: 'Master 2027 Coding & System Design Checklist', file: 'staff-architect-forge/06-month5-behavioral-and-mocks/02-master-2027-checklist.md' },
+      { title: 'Mock Interview Scorecard Log', file: 'staff-architect-forge/06-month5-behavioral-and-mocks/03-mock-interview-scorecard-log.md' },
+    ],
+  },
+];
+
+function escapeHtml(str) {
+  return str
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;');
+}
+
+const marked = new Marked({
+  gfm: true,
+  breaks: false,
+  renderer: {
+    code({ text, lang }) {
+      const cleanLang = (lang || '').trim().toLowerCase();
+      if (cleanLang === 'mermaid') {
+        return `<div class="mermaid-box"><div class="mermaid-label">Architecture Diagram (Mermaid)</div><pre class="mermaid-code">${escapeHtml(text)}</pre></div>`;
+      }
+      let highlighted;
+      if (cleanLang && hljs.getLanguage(cleanLang)) {
+        highlighted = hljs.highlight(text, { language: cleanLang }).value;
+      } else {
+        highlighted = hljs.highlightAuto(text).value;
+      }
+      return `<pre class="code-block"><code class="hljs language-${escapeHtml(cleanLang || 'text')}">${highlighted}</code></pre>`;
+    },
+  },
+});
+
+function readChapterAsHtml(relPath) {
+  const fullPath = path.join(ROOT, relPath);
+  if (!fs.existsSync(fullPath)) {
+    throw new Error(`Missing chapter file: ${relPath}`);
+  }
+  const raw = fs.readFileSync(fullPath, 'utf8');
+  const ext = path.extname(relPath).toLowerCase();
+
+  if (ext === '.md') {
+    return marked.parse(raw);
+  }
+  const langMap = { '.js': 'javascript', '.ts': 'typescript', '.py': 'python' };
+  const lang = langMap[ext] || 'text';
+  return marked.parse(`\`\`\`${lang}\n${raw}\n\`\`\``);
+}
+
+function buildHtml(parts, { badge, title, subtitle }) {
+  let chapterCounter = 0;
+  const tocParts = [];
+  const bodyParts = [];
+
+  for (const part of parts) {
+    const tocItems = [];
+    const chapterHtmlList = [];
+
+    for (const ch of part.chapters) {
+      chapterCounter++;
+      const anchor = `ch-${chapterCounter}`;
+      tocItems.push(
+        `<li><a href="#${anchor}"><span class="toc-num">Ch. ${String(chapterCounter).padStart(2, '0')}</span> ${escapeHtml(ch.title)}</a><span class="toc-path">${escapeHtml(ch.file)}</span></li>`
+      );
+      const rendered = readChapterAsHtml(ch.file);
+      chapterHtmlList.push(`
+        <section class="chapter" id="${anchor}">
+          <div class="chapter-meta">Chapter ${chapterCounter} &bull; <code>${escapeHtml(ch.file)}</code></div>
+          ${rendered}
+        </section>
+      `);
+    }
+
+    tocParts.push(`
+      <div class="toc-part">
+        <h3>${escapeHtml(part.partTitle)}</h3>
+        <ul>${tocItems.join('\n')}</ul>
+      </div>
+    `);
+
+    bodyParts.push(`
+      <div class="part-divider">
+        <div class="part-kicker">Yogendra Singh &bull; 2027 Staff &amp; AI Architect Atlas</div>
+        <h1>${escapeHtml(part.partTitle)}</h1>
+      </div>
+      ${chapterHtmlList.join('\n')}
+    `);
+  }
+
+  const builtOn = new Date().toISOString().slice(0, 10);
+  const hljsCssPath = path.join(ROOT, 'node_modules/highlight.js/styles/github.min.css');
+  const hljsCss = fs.existsSync(hljsCssPath) ? fs.readFileSync(hljsCssPath, 'utf8') : '';
+
+  return `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>${escapeHtml(title)}</title>
+  <style>
+    ${hljsCss}
+    @page {
+      size: A4;
+      margin: 16mm 14mm 18mm 14mm;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      color: #111827;
+      font-size: 10.2pt;
+      line-height: 1.55;
+      margin: 0;
+      padding: 0;
+      background: #ffffff;
+    }
+    .cover {
+      page-break-after: always;
+      padding: 36mm 14mm 20mm 14mm;
+      border-top: 8px solid #1d4ed8;
+    }
+    .cover-badge {
+      display: inline-block;
+      background: #eff6ff;
+      color: #1d4ed8;
+      border: 1px solid #bfdbfe;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 9pt;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    .cover h1 {
+      font-size: 28pt;
+      line-height: 1.15;
+      margin: 18px 0 10px;
+      color: #0f172a;
+    }
+    .cover-sub {
+      font-size: 13pt;
+      color: #334155;
+      margin-bottom: 24px;
+    }
+    .cover-card {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 16px 18px;
+      margin-top: 18px;
+      font-size: 9.8pt;
+    }
+    .cover-card p { margin: 6px 0; }
+    .toc {
+      page-break-after: always;
+      padding: 6px 4px;
+    }
+    .toc h2 {
+      font-size: 18pt;
+      border-bottom: 2px solid #1d4ed8;
+      padding-bottom: 6px;
+      margin-bottom: 14px;
+    }
+    .toc-part { margin-bottom: 14px; break-inside: avoid; }
+    .toc-part h3 {
+      font-size: 11pt;
+      color: #1e3a8a;
+      margin: 8px 0 4px;
+    }
+    .toc-part ul { list-style: none; padding: 0; margin: 0; }
+    .toc-part li {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 2px 0;
+      border-bottom: 1px dotted #e2e8f0;
+      font-size: 9pt;
+    }
+    .toc-part a { color: #0f172a; text-decoration: none; }
+    .toc-num { font-weight: 700; color: #1d4ed8; margin-right: 4px; }
+    .toc-path { color: #64748b; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 7.8pt; }
+    .part-divider {
+      page-break-before: always;
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 18px 20px;
+      border-radius: 8px;
+      margin-bottom: 18px;
+    }
+    .part-kicker {
+      font-size: 8.5pt;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #93c5fd;
+      margin-bottom: 4px;
+    }
+    .part-divider h1 {
+      margin: 0;
+      font-size: 18pt;
+      color: #ffffff;
+    }
+    .chapter {
+      margin-bottom: 22px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .chapter + .chapter { page-break-before: always; }
+    .chapter-meta {
+      font-size: 8.5pt;
+      color: #475569;
+      background: #f1f5f9;
+      padding: 4px 10px;
+      border-radius: 4px;
+      margin-bottom: 10px;
+    }
+    h1, h2, h3, h4 {
+      color: #0f172a;
+      break-after: avoid;
+      page-break-after: avoid;
+    }
+    h1 { font-size: 16pt; margin: 10px 0 8px; }
+    h2 { font-size: 13pt; border-bottom: 1px solid #e2e8f0; padding-bottom: 3px; margin-top: 16px; }
+    h3 { font-size: 11pt; color: #1e3a8a; margin-top: 12px; }
+    blockquote {
+      margin: 10px 0;
+      padding: 8px 12px;
+      background: #f8fafc;
+      border-left: 4px solid #2563eb;
+      color: #334155;
+      font-size: 9.5pt;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 10px 0;
+      font-size: 8.8pt;
+      break-inside: avoid;
+    }
+    th, td {
+      border: 1px solid #cbd5e1;
+      padding: 5px 7px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th { background: #f1f5f9; font-weight: 700; }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 8.6pt;
+      background: #f1f5f9;
+      padding: 1px 4px;
+      border-radius: 3px;
+    }
+    pre.code-block {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+      padding: 9px 11px;
+      overflow-x: hidden;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+      font-size: 8pt;
+      line-height: 1.42;
+    }
+    pre.code-block code { background: transparent; padding: 0; font-size: inherit; }
+    .mermaid-box {
+      border: 1px dashed #60a5fa;
+      background: #eff6ff;
+      border-radius: 6px;
+      padding: 8px 10px;
+      margin: 10px 0;
+      break-inside: avoid;
+    }
+    .mermaid-label {
+      font-size: 8pt;
+      font-weight: 700;
+      color: #1d4ed8;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+    .mermaid-code {
+      margin: 0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 7.8pt;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+    a { color: #1d4ed8; }
+  </style>
+</head>
+<body>
+  <section class="cover">
+    <span class="cover-badge">${escapeHtml(badge)}</span>
+    <h1>${title}</h1>
+    <div class="cover-sub">${escapeHtml(subtitle)}</div>
+    <div class="cover-card">
+      <p><strong>Author / Owner:</strong> Yogendra Singh (13 YOE &bull; Staff Full Stack &amp; AI Engineer | AWS SAA-C03)</p>
+      <p><strong>Target Roles:</strong> Staff Full Stack &amp; AI Engineer, Lead AI Solution Engineer, Solutions Architect</p>
+      <p><strong>Target Loops:</strong> Razorpay, Atlassian, MongoDB, Flipkart, Swiggy, EPAM, Global Remote AI SaaS</p>
+      <p><strong>Coverage:</strong> ${chapterCounter} Chapters across ${parts.length} Parts &bull; 79 Runnable Test Suites (<code>npm test</code>)</p>
+      <p><strong>Compiled:</strong> ${builtOn}</p>
+    </div>
+  </section>
+
+  <section class="toc">
+    <h2>Table of Contents</h2>
+    ${tocParts.join('\n')}
+  </section>
+
+  ${bodyParts.join('\n')}
+</body>
+</html>`;
+}
+
+function findChrome() {
+  for (const p of CHROME_CANDIDATES) {
+    if (fs.existsSync(p)) return p;
+  }
+  return null;
+}
+
+function compileDocument(parts, htmlOut, pdfOut, meta, chromePath) {
+  const html = buildHtml(parts, meta);
+  fs.writeFileSync(htmlOut, html, 'utf8');
+  console.log(`Generated HTML: ${path.relative(ROOT, htmlOut)} (${Math.round(Buffer.byteLength(html) / 1024)} KB)`);
+
+  if (!chromePath) return;
+
+  execFileSync(
+    chromePath,
+    [
+      '--headless',
+      '--disable-gpu',
+      '--no-pdf-header-footer',
+      `--print-to-pdf=${pdfOut}`,
+      pathToFileURL(htmlOut).href,
+    ],
+    { stdio: 'inherit' }
+  );
+
+  const stats = fs.statSync(pdfOut);
+  console.log(`Generated PDF:  ${path.relative(ROOT, pdfOut)} (${(stats.size / (1024 * 1024)).toFixed(2)} MB)`);
+}
+
+fs.mkdirSync(OUT_DIR, { recursive: true });
+const chromePath = findChrome();
+if (!chromePath) {
+  console.warn('Chrome/Chromium binary not found; open generated HTML files in your browser and Print -> Save as PDF.');
+}
+
+compileDocument(
+  PARTS,
+  HTML_OUT,
+  PDF_OUT,
+  {
+    badge: '2027 Interview Master Textbook',
+    title: 'Staff Full Stack &amp; AI Architect<br/>Complete Preparation Guide',
+    subtitle: '20-Week Roadmap (Jan – May 2027) • JavaScript, React, Node.js, AWS/K8s, Applied AI, DSA, LLD & 10 System Designs',
+  },
+  chromePath
+);
+
+compileDocument(
+  PRD_PARTS,
+  PRD_HTML_OUT,
+  PRD_PDF_OUT,
+  {
+    badge: '2027 Interview Preparation PRD',
+    title: 'Yogendra Singh — 2027 Interview Atlas<br/>Product Requirements &amp; Execution Plan',
+    subtitle: 'Target Roles, Company Loops, Weekly Pass Gates, Coding Matrix & Scorecard',
+  },
+  chromePath
+);

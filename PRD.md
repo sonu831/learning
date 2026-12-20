@@ -1,0 +1,43 @@
+# PRD — Yogendra Singh: 2027 Staff Full Stack & AI Architect Interview Atlas
+
+> **Project Code:** `yogendra-staff-ai-interview-atlas` | **Owner:** Yogendra Singh (`13 YOE`, AWS SAA-C03)
+> **Timeline:** 20 Weeks (**Jan – May 2027**) | **Target Launch Window:** Q1–Q2 2027
+
+---
+
+## 1. Objective & Problem Statement
+Transition into **Staff Full Stack & AI Engineer**, **Lead AI Solution Engineer**, or **Solutions Architect** roles across Tier-1 Indian product companies, global AI consultancies, and remote US/EU/GCC teams by systematically closing coding, system design, Applied AI, and bar-raiser gaps over a structured 4–5 month cycle.
+
+---
+
+## 2. Target User Personas (Interview Loops)
+1. **Product Fintech & Scale (Razorpay, Atlassian, Flipkart, Swiggy):** Tests clean OOP/LLD Machine Coding, React UI architecture, idempotency, and `O(N)` DSA under 60–90 min timers.
+2. **Data & Infrastructure Product Cos (MongoDB, SaaS Infra):** Tests pointers/ring buffers, compound ESR indexing, shard key design, CAP/consistency, and `explain()`.
+3. **Hybrid AI Consultancies & Global AI SaaS (EPAM, Global GCCs, Series B+ AI):** Tests production RAG (Hybrid BM25 + Vector + RRF, RAGAS evals), bounded Multi-Agent orchestration (timeouts/retries/HITL), and TypeScript/Python async execution.
+
+---
+
+## 3. Functional Scope (Repository Modules & Deliverables)
+
+| Pillar | Folder | Acceptance Criteria (Done = Pass) |
+|---|---|---|
+| **M1: Core DSA, JS & TS** | `JS/`, `staff-architect-forge/02-month1-*` | 55 runnable test suites green (`npm run test:month1`); 2 random R1 problems solved blank in <= 45 min |
+| **M2: LLD, React, Node, DB, Python** | `react/`, `nodejs/`, `staff-architect-forge/03-month2-*` | 24 runnable suites green (`npm run test:month2`); 1 Backend LLD + 1 React UI build <= 75 min |
+| **M3: Deep Theory & Cloud** | `aws/`, `staff-architect-forge/04-month3-*` | >= 8.5/10 on Mode D rapid-fire across AI/RAG, React/MFE, Node/AWS/K8s |
+| **M4: Staff System Design** | `system-design/`, `staff-architect-forge/05-month4-*` | All 10 blueprints whiteboard-ready in 45 min (4 resume anchors + 6 fintech/scale) |
+| **M5: Behavioral & Loops** | `staff-architect-forge/06-month5-*` | 6 crisp STAR stories, metric-backed resume PDF, scorecard tracking |
+| **Knowledge Compiler** | `scripts/build-textbook.mjs`, `book/` | Single command `npm run build:book` compiles repo into Textbook PDF + PRD PDF |
+
+---
+
+## 4. Non-Functional Requirements & Guardrails
+- **Zero Fluff / Profile-Strict:** Every problem must map directly to verified resume stack (`React`, `Next.js`, `MFE`, `TS/JS`, `Node.js`, `Postgres`, `MongoDB`, `Redis`, `RabbitMQ`, `AWS/K8s`, `RAG/Agents`).
+- **Offline Study Portability:** Everything builds cleanly into `book/Staff-AI-Architect-2027-Textbook.pdf` and `book/Staff-AI-Architect-2027-PRD.pdf`.
+- **Automated Verification:** `npm test` must exit `0` across all JS, Node.js, TypeScript, and Python assertions before any push.
+
+---
+
+## 5. Success Metrics (KPIs)
+- **Automated Code Coverage:** `79/79` coding & LLD assertion suites passing (`npm test`).
+- **Mock Bar-Raiser Threshold:** `>= 8.5/10` across Mode B (System Design), Mode C (Live Coding), and Mode D (Rapid-Fire) logged in `03-mock-interview-scorecard-log.md`.
+- **Timeline Adherence:** 100% completion of Month 1–5 Pass Gates by **May 2027**.
