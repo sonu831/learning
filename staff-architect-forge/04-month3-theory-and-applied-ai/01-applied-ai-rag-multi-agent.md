@@ -1,7 +1,6 @@
 # 01 — Applied AI, RAG, Multi-Agent Systems & Automation (15 Questions)
 
-> **Tracking:** `Version: v2027.1.8 | Year: 2027 (#Year-2027) | Last-Read: Unread | Status: [ ] Unread`
-> **Tags:** `#2027-Plan` `#M3-Mar2027` `#R1-Screen` `#R2-R3-HLD` `#AppliedAI` `#RAG` `#MultiAgent` `#EPAM` | **Status:** `[ ] Mastered`
+> **Tracking:** `Version: v1.0.0 | Year: 2027 | Last-Read: Unread | Status: [ ] Unread`
 
 ### Production JavaScript / Node.js AI Stack & Libraries (Know Every Library & Why)
 Since **JavaScript / TypeScript + Node.js** is your primary runtime, explain RAG and Multi-Agent architectures using JS production tooling (while noting Python bridges like LangGraph/RAGAS only when asked):
@@ -33,7 +32,7 @@ flowchart LR
 
 ---
 
-### 1. Why does naive "chunk-and-embed" RAG fail in production, and how do you fix it?
+### 1. Why does naive "chunk-and-embed" RAG fail in production, and how do you fix it? `★★★`
 **Strong Answer:**
 Naive fixed-token chunking splits tables, code blocks, and cross-references mid-thought, and pure dense vector similarity misses exact identifiers (error codes, SKUs, function names, account IDs).
 - **Ingestion:** Use structure-aware / semantic chunking (respect markdown headers, AST boundaries for code, row/header context for tables), attach rich metadata (`source`, `tenant_id`, `timestamp`, `section`), and use parent-child indexing (retrieve small child chunks, pass parent context to the LLM).
@@ -42,7 +41,7 @@ Naive fixed-token chunking splits tables, code blocks, and cross-references mid-
 
 ---
 
-### 2. How do you evaluate a RAG pipeline quantitatively before and after deployment?
+### 2. How do you evaluate a RAG pipeline quantitatively before and after deployment? `★★★`
 **Strong Answer:**
 Split evaluation into **Retrieval** and **Generation** using a curated golden dataset (adversarial, multi-hop, unanswerable, and common queries):
 - **Retrieval metrics:** `Recall@K`, `MRR` (Mean Reciprocal Rank), `NDCG@K`, and Context Precision/Recall.
@@ -51,7 +50,7 @@ Split evaluation into **Retrieval** and **Generation** using a curated golden da
 
 ---
 
-### 3. How do you design a Multi-Agent system so it doesn't loop infinitely or burn runaway tokens?
+### 3. How do you design a Multi-Agent system so it doesn't loop infinitely or burn runaway tokens? `★★★`
 **Why this matters:** In Node.js/JS agent loops (`@langchain/langgraph` or custom `while` loops), a tool error can cause the LLM to retry the exact same query 50 times in 60 seconds, burning API quota.
 
 ```mermaid
@@ -75,7 +74,7 @@ Treat multi-agent orchestration like a deterministic state machine (e.g., `@lang
 
 ---
 
-### 4. Walk through designing an automated log-analysis & root-cause triage system (like ADEPT).
+### 4. Walk through designing an automated log-analysis & root-cause triage system (like ADEPT). `★★★`
 **Strong Answer:**
 1. **Trigger & Normalization:** Ingest alert/incident payload (service name, timeframe, trace ID, error signature) and sanitize PII/secrets.
 2. **Parallel Evidence Gathering:** Specialized tools/agents fetch recent logs (Datadog/Splunk), recent deployments/git commits, metrics spikes, and historical postmortems/runbooks via hybrid RAG.
@@ -84,7 +83,7 @@ Treat multi-agent orchestration like a deterministic state machine (e.g., `@lang
 
 ---
 
-### 5. How do you prevent Prompt Injection and Data Leakage in multi-tenant enterprise RAG?
+### 5. How do you prevent Prompt Injection and Data Leakage in multi-tenant enterprise RAG? `★★★`
 **Strong Answer:**
 - **Tenant ACLs at retrieval time (never post-filter in the prompt):** Enforce `tenant_id` and user RBAC/ABAC filters inside the vector/search query itself before any chunks reach the LLM.
 - **PII & secret redaction:** Run regex + NER scrubbing before indexing and before sending logs/documents to external LLM APIs.
@@ -93,7 +92,7 @@ Treat multi-agent orchestration like a deterministic state machine (e.g., `@lang
 
 ---
 
-### 6. How do you optimize LLM latency and token cost at scale?
+### 6. How do you optimize LLM latency and token cost at scale? `★★★`
 **Strong Answer:**
 - **Model routing (tiering):** Route classification, extraction, and simple queries to small/fast models; escalate only complex reasoning to frontier models.
 - **Prompt caching & semantic caching:** Cache static system instructions/few-shot blocks at provider level and cache recurring semantically identical queries in Redis with TTL + tenant scoping.
@@ -102,7 +101,7 @@ Treat multi-agent orchestration like a deterministic state machine (e.g., `@lang
 
 ---
 
-### 7. When should you use Prompt Engineering vs. RAG vs. Fine-Tuning?
+### 7. When should you use Prompt Engineering vs. RAG vs. Fine-Tuning? `★★★`
 **Strong Answer:**
 - **Prompt Engineering + Structured Outputs:** First choice for formatting, tone, classification, and reasoning workflows. Fast iteration, zero training infra.
 - **RAG:** When answers depend on dynamic, proprietary, frequently updated, or permissioned knowledge where citations matter.
@@ -110,7 +109,7 @@ Treat multi-agent orchestration like a deterministic state machine (e.g., `@lang
 
 ---
 
-### 8. How do you handle embedding model upgrades or chunking changes without downtime?
+### 8. How do you handle embedding model upgrades or chunking changes without downtime? `★★☆`
 **Strong Answer:**
 You cannot mix vectors from different embedding models or dimensions in the same index.
 - Use **versioned indexes/collections** (`docs_v1`, `docs_v2`) behind an alias or router.
@@ -119,7 +118,7 @@ You cannot mix vectors from different embedding models or dimensions in the same
 
 ---
 
-### 9. How do you design production n8n / workflow automation architectures for enterprise clients?
+### 9. How do you design production n8n / workflow automation architectures for enterprise clients? `★★☆`
 **Strong Answer:**
 Avoid single-instance SQLite happy-path workflows:
 - **Queue Mode:** Run n8n with **Redis** (BullMQ queue) + **PostgreSQL** + horizontally scaled worker containers, with separate webhook-receiver pods.
@@ -129,7 +128,7 @@ Avoid single-instance SQLite happy-path workflows:
 
 ---
 
-### 10. How do you make tool calling / MCP integrations deterministic and resilient?
+### 10. How do you make tool calling / MCP integrations deterministic and resilient? `★★★`
 **Strong Answer:**
 - Keep tool schemas minimal, descriptive, and strongly typed (enums, explicit units/formats, concise parameter docs—too many overlapping tools degrade tool-selection accuracy).
 - Validate every LLM-generated tool payload against JSON Schema / Zod before execution; return actionable validation error messages back to the model so it can self-correct.
@@ -137,14 +136,14 @@ Avoid single-instance SQLite happy-path workflows:
 
 ---
 
-### 11. What is Context Rot / "Lost in the Middle", and how do you mitigate it?
+### 11. What is Context Rot / "Lost in the Middle", and how do you mitigate it? `★★☆`
 **Strong Answer:**
 Even with 128K–1M+ token windows, LLMs show degraded recall for information buried in the middle of huge prompts, plus higher latency and cost.
 - Mitigate by reranking strictly, placing the highest-relevance chunks at the beginning/end of the context block, trimming irrelevant boilerplate, and using map-reduce or agentic file/search tools instead of dumping entire corpora into one prompt.
 
 ---
 
-### 12. How do you handle streaming structured JSON to a React frontend while keeping UI responsive?
+### 12. How do you handle streaming structured JSON to a React frontend while keeping UI responsive? `★★★`
 **Strong Answer:**
 - Use Server-Sent Events (SSE) or WebSockets from Node.js/Next.js API routes.
 - Either stream plain text chunks and finalize structured metadata at `[DONE]`, or use an incremental/partial JSON parser on the client to progressively render fields (`title`, `summary`, `items[]`) with schema validation on completion.
@@ -152,7 +151,7 @@ Even with 128K–1M+ token windows, LLMs show degraded recall for information bu
 
 ---
 
-### 13. How do you approach AI-assisted Spec-Driven Development across an engineering team?
+### 13. How do you approach AI-assisted Spec-Driven Development across an engineering team? `★★☆`
 **Strong Answer:**
 1. Write a concise, unambiguous **spec** first (API contracts, DB schema changes, edge cases, acceptance criteria, non-goals) before generating code.
 2. Feed the spec + repo conventions (`CLAUDE.md` / `.cursorrules`) to coding assistants (Claude / GitHub Copilot) to scaffold implementation and unit/integration tests in small, reviewable diffs.
@@ -160,14 +159,14 @@ Even with 128K–1M+ token windows, LLMs show degraded recall for information bu
 
 ---
 
-### 14. Explain Hybrid Vector + Metadata Indexing tradeoffs (pgvector vs. dedicated Vector DBs).
+### 14. Explain Hybrid Vector + Metadata Indexing tradeoffs (pgvector vs. dedicated Vector DBs). `★★☆`
 **Strong Answer:**
 - **PostgreSQL + `pgvector`:** Ideal when you already run Postgres and need **ACID transactions** between relational metadata/permissions and embeddings, moderate scale (millions of vectors with HNSW indexing), and simpler ops.
 - **Dedicated Vector DB (Qdrant, Pinecone, Milvus, Weaviate):** Better when you have tens/hundreds of millions of vectors, need ultra-low-latency distributed sharding, built-in sparse+dense hybrid vectors, or high-throughput concurrent updates isolated from OLTP Postgres.
 
 ---
 
-### 15. How do you handle LLM provider outages or rate limits in a live customer-facing app?
+### 15. How do you handle LLM provider outages or rate limits in a live customer-facing app? `★★★`
 **Strong Answer:**
 - Implement a gateway/abstraction layer supporting **multi-provider fallback** (e.g., primary Anthropic/OpenAI -> secondary Bedrock/Vertex/alternative model) with compatible prompt templates.
 - Enforce per-tenant token-bucket rate limits, bounded retries with jitter on `429`/`503`, and graceful degradation (e.g., falling back to lexical search results with a clear message rather than a raw 500 error).

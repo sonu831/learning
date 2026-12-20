@@ -1,7 +1,6 @@
 # 2027 Staff & AI Architect Interview Plan (20 Weeks: Jan – May 2027)
 
-> **Tracking:** `Version: v2027.1.8 | Year: 2027 (#Year-2027) | Last-Read: Unread | Status: [ ] Unread`
-> **Tags:** `#2027-Plan` `#Roadmap` `#Master-Tracker`
+> **Tracking:** `Version: v1.0.0 | Year: 2027 | Last-Read: Unread | Status: [ ] Unread`
 > **Target Roles:** Staff Full Stack & AI Engineer | Lead AI Solution Engineer | Solutions Architect
 > **Target Companies:** Tier-1 Product (Atlassian, Razorpay, MongoDB, Flipkart, Swiggy), Global AI Consultancies (EPAM, Publicis Sapient), US/EU/GCC Remote AI SaaS
 > **Weekly Budget:** ~8–10 hrs/week (**60 min Mon–Fri** + **2–3 hrs Sat/Sun**) alongside your Alkami role.

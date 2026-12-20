@@ -1,11 +1,10 @@
 # Next.js App Router, RSC & Micro-Frontends Architecture
 
-> **Tags:** `#2027-Plan` `#M3-Mar2027` `#NextJS` `#MFE` `#Architecture` | **Status:** `[ ] Mastered`
-> **Tracking:** `Version: v2027.1.8 | Year: 2027 (#Year-2027) | Last-Read: Unread | Status: [ ] Unread`
+> **Tracking:** `Version: v1.0.0 | Year: 2027 | Last-Read: Unread | Status: [ ] Unread`
 
 ---
 
-### 1. Micro-Frontend (MFE) Banking Shell Architecture (Alkami / TELUS Pattern)
+### 1. Micro-Frontend (MFE) Banking Shell Architecture (Alkami / TELUS Pattern) `★★★`
 **Why we use MFEs:** Not to make one page faster—we use MFEs so 4–6 independent teams (Payments, Accounts, AI Diagnostics, Admin) can build, test, and deploy without stepping on each other's release schedule.
 
 ```mermaid
@@ -25,14 +24,14 @@ flowchart TB
 
 ---
 
-### 2. React Server Components (RSC) vs. SSR vs. Client Components
+### 2. React Server Components (RSC) vs. SSR vs. Client Components `★★★`
 - **SSR:** Renders HTML on the server, **still downloads the component JS bundle** to the browser for hydration.
 - **RSC:** Executes **only on the server**—sends zero component JS to the browser, can talk directly to Postgres/internal APIs/secrets, and streams UI chunks via `<Suspense>`.
 - **Rule of Thumb:** Keep pages, layouts, and data fetching in Server Components; push `'use client'` down to small interactive buttons/inputs at the leaves.
 
 ---
 
-### 3. Next.js 4 Caching Layers (Why Stale Data Bugs Happen)
+### 3. Next.js 4 Caching Layers (Why Stale Data Bugs Happen) `★★★`
 | Layer | Where It Lives | What It Caches | Common Production Bug |
 |---|---|---|---|
 | **1. Request Memoization** | Server (single request) | Identical `GET fetch()` calls | Safe per request; avoid mutating shared objects |

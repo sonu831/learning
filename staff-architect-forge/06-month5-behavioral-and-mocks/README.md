@@ -1,4 +1,4 @@
-# 06 — Month 5: Behavioral Bar-Raiser, Audit & Scorecard (`#M5-May2027`)
+# 06 — Month 5: Behavioral Bar-Raiser, Audit & Scorecard
 
 [Root README](../../README.md) | [Forge Hub](../README.md)
 

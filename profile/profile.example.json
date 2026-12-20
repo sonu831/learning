@@ -7,7 +7,7 @@
     "prepCycleLabel": "20 Weeks: Jan – May 2027"
   },
   "prepYear": 2027,
-  "version": "v2027.1.0",
+  "version": "v1.0.0",
   "lastSynced": "2027-01-01",
   "resumeSource": "resume/Your_Resume.pdf",
   "resumeSha256": "replace-by-running-make-sync",

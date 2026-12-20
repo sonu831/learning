@@ -1,11 +1,10 @@
 # AWS Solutions Architect (SAA-C03) & Cloud Cost Optimization Q&As
 
-> **Tags:** `#2027-Plan` `#M3-Mar2027` `#AWS` `#SAA-C03` `#SolutionsArchitect` | **Status:** `[ ] Mastered`
-> **Tracking:** `Version: v2027.1.8 | Year: 2027 (#Year-2027) | Last-Read: Unread | Status: [ ] Unread`
+> **Tracking:** `Version: v1.0.0 | Year: 2027 | Last-Read: Unread | Status: [ ] Unread`
 
 ---
 
-### 1. Cutting AWS NAT Gateway & Compute Costs (Cvent -15% & Alkami K8s Pattern)
+### 1. Cutting AWS NAT Gateway & Compute Costs (Cvent -15% & Alkami K8s Pattern) `★★★`
 **Why cloud bills explode unexpectedly:** Private EKS/ECS pods pulling 500 MB Docker images from ECR or reading/writing RAG documents in S3 by default route through the **NAT Gateway**, which charges **$0.045/GB processed** + hourly fees!
 
 ```mermaid
@@ -22,7 +21,7 @@ flowchart LR
 
 ---
 
-### 2. ECS Fargate vs. EKS (Kubernetes) vs. AWS Lambda
+### 2. ECS Fargate vs. EKS (Kubernetes) vs. AWS Lambda `★★★`
 | Compute | Pick When... | Real Example from Profile | Watch-Out |
 |---|---|---|---|
 | **Lambda** | Bursty event triggers (< 15 min) | S3 upload -> SQS -> chunk/embed trigger | Cold starts + exhausting Postgres `max_connections` -> put **RDS Proxy / PgBouncer** in front! |
@@ -31,14 +30,14 @@ flowchart LR
 
 ---
 
-### 3. ALB vs. NLB vs. API Gateway
+### 3. ALB vs. NLB vs. API Gateway `★★☆`
 - **API Gateway:** Best when you want managed API keys, per-tenant usage plans, JWT/Cognito authorizers, and throttling out-of-the-box—but expensive at sustained high RPS.
 - **ALB (Layer 7):** Wildcard host routing (`*.sandbox.platform.com`), WebSockets, gRPC, SSE streaming, path routing—far cheaper than API Gateway at high traffic.
 - **NLB (Layer 4):** Ultra-low-latency TCP passthrough, static IP addresses, and AWS PrivateLink service exposure for enterprise banks.
 
 ---
 
-### 4. Resumable Large File Uploads (Browser -> Node -> S3 Presigned Multipart)
+### 4. Resumable Large File Uploads (Browser -> Node -> S3 Presigned Multipart) `★★★`
 **What Question Can Be Asked Like That:** *"A user wants to upload a 2 GB PDF knowledge base from React to S3. Should it go through your Express/Node server?"*
 - **Answer:** **Never!** Proxying 2 GB through Node wastes pod RAM, bandwidth, and blocks scaling. Instead:
   1. React calls `POST /api/uploads/presign` (Node verifies JWT, tenant quota, file size/MIME).
@@ -48,6 +47,6 @@ flowchart LR
 
 ---
 
-### 5. AWS Container Security: IMDSv2 & IRSA (Fintech Mandatory)
+### 5. AWS Container Security: IMDSv2 & IRSA (Fintech Mandatory) `★★★`
 - **IMDSv2 (`HttpTokens: required`, hop limit `1`):** Blocks SSRF bugs inside a customer sandbox or webhook worker from curling `http://169.254.169.254/latest/meta-data/` to steal EC2 node IAM credentials!
 - **IRSA (IAM Roles for Service Accounts):** Gives each pod its *own* minimal IAM role (e.g., S3 read-only on `tenant-A/*`) rather than letting all pods share the EC2 worker node's broad IAM role.

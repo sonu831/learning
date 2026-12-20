@@ -37,14 +37,14 @@ const PRD_PARTS = [
   {
     partTitle: 'Product Requirements Document — 2027 Interview Atlas',
     chapters: [
-      { title: '2027 Preparation PRD (Scope, Personas, Gates & KPIs)', file: 'PRD.md' },
-      { title: '20-Week (Jan–May 2027) Execution Plan', file: 'staff-architect-forge/00-START-HERE-2027-PLAN.md' },
-      { title: 'Indian & Global Round 1–2 Playbook', file: 'staff-architect-forge/01-market-playbook/00-round1-round2-indian-global-playbook.md' },
-      { title: '2026–2027 Company-by-Company Coding Matrix', file: 'staff-architect-forge/01-market-playbook/01-2026-2027-company-coding-matrix.md' },
-      { title: 'Complete 74-Question Skill Bank & Star Ratings (Product / Service / GCC)', file: 'staff-architect-forge/01-market-playbook/02-complete-skill-question-bank-with-star-ratings.md' },
-      { title: 'TCS, Wipro, Infosys, Mid-Size & GCC Playbook', file: 'staff-architect-forge/01-market-playbook/03-tcs-wipro-infosys-midsize-gcc-guide.md' },
-      { title: 'Master 2027 Coding & System Design Checklist', file: 'staff-architect-forge/06-month5-behavioral-and-mocks/02-master-2027-checklist.md' },
-      { title: 'Mock Interview Scorecard Log', file: 'staff-architect-forge/06-month5-behavioral-and-mocks/03-mock-interview-scorecard-log.md' },
+      { title: '2027 Preparation PRD (Scope, Personas, Gates & KPIs)', file: 'PRD.md', stars: '★★★' },
+      { title: '20-Week (Jan–May 2027) Execution Plan', file: 'staff-architect-forge/00-START-HERE-2027-PLAN.md', stars: '★★★' },
+      { title: 'Indian & Global Round 1–2 Playbook', file: 'staff-architect-forge/01-market-playbook/00-round1-round2-indian-global-playbook.md', stars: '★★★' },
+      { title: '2026–2027 Company-by-Company Coding Matrix', file: 'staff-architect-forge/01-market-playbook/01-2026-2027-company-coding-matrix.md', stars: '★★★' },
+      { title: 'Complete 74-Question Skill Bank & Star Ratings (Product / Service / GCC)', file: 'staff-architect-forge/01-market-playbook/02-complete-skill-question-bank-with-star-ratings.md', stars: '★★★' },
+      { title: 'TCS, Wipro, Infosys, Mid-Size & GCC Playbook', file: 'staff-architect-forge/01-market-playbook/03-tcs-wipro-infosys-midsize-gcc-guide.md', stars: '★★★' },
+      { title: 'Master 2027 Coding & System Design Checklist', file: 'staff-architect-forge/06-month5-behavioral-and-mocks/02-master-2027-checklist.md', stars: '★★★' },
+      { title: 'Mock Interview Scorecard Log', file: 'staff-architect-forge/06-month5-behavioral-and-mocks/03-mock-interview-scorecard-log.md', stars: '★★☆' },
     ],
   },
 ];
@@ -53,83 +53,83 @@ const PARTS = [
   {
     partTitle: 'Part I — 2027 PRD, Master Plan & Market Playbook',
     chapters: [
-      { title: '2027 Preparation PRD (Objectives, Scope & KPIs)', file: 'PRD.md' },
-      { title: '20-Week (Jan–May 2027) Execution Plan', file: 'staff-architect-forge/00-START-HERE-2027-PLAN.md' },
-      { title: 'Indian & Global Round 1–2 Playbook', file: 'staff-architect-forge/01-market-playbook/00-round1-round2-indian-global-playbook.md' },
-      { title: '2026–2027 Company-by-Company Coding Matrix', file: 'staff-architect-forge/01-market-playbook/01-2026-2027-company-coding-matrix.md' },
-      { title: 'Complete 74-Question Skill Bank & Star Ratings (Product / Service / GCC)', file: 'staff-architect-forge/01-market-playbook/02-complete-skill-question-bank-with-star-ratings.md' },
-      { title: 'TCS, Wipro, Infosys, Mid-Size & GCC Playbook', file: 'staff-architect-forge/01-market-playbook/03-tcs-wipro-infosys-midsize-gcc-guide.md' },
+      { title: '2027 Preparation PRD (Objectives, Scope & KPIs)', file: 'PRD.md', stars: '★★★' },
+      { title: '20-Week (Jan–May 2027) Execution Plan', file: 'staff-architect-forge/00-START-HERE-2027-PLAN.md', stars: '★★★' },
+      { title: 'Indian & Global Round 1–2 Playbook', file: 'staff-architect-forge/01-market-playbook/00-round1-round2-indian-global-playbook.md', stars: '★★★' },
+      { title: '2026–2027 Company-by-Company Coding Matrix', file: 'staff-architect-forge/01-market-playbook/01-2026-2027-company-coding-matrix.md', stars: '★★★' },
+      { title: 'Complete 74-Question Skill Bank & Star Ratings (Product / Service / GCC)', file: 'staff-architect-forge/01-market-playbook/02-complete-skill-question-bank-with-star-ratings.md', stars: '★★★' },
+      { title: 'TCS, Wipro, Infosys, Mid-Size & GCC Playbook', file: 'staff-architect-forge/01-market-playbook/03-tcs-wipro-infosys-midsize-gcc-guide.md', stars: '★★★' },
     ],
   },
   {
     partTitle: 'Part II — JavaScript & TypeScript Foundations',
     chapters: [
-      { title: 'JS Core: Closures, This, Prototypes & Event Loop Q&As', file: 'JS/01-js-core-closures-this-prototypes-qna.md' },
-      { title: 'JS Polyfills, DeepMerge/Freeze & Output Puzzles (Runnable)', file: 'JS/02-js-polyfills-and-output-puzzles.js' },
-      { title: 'TypeScript Staff Challenges (Runnable)', file: 'staff-architect-forge/02-month1-core-dsa-and-js/04-typescript-staff-challenges.ts' },
+      { title: 'JS Core: Closures, This, Prototypes & Event Loop Q&As', file: 'JS/01-js-core-closures-this-prototypes-qna.md', stars: '★★★' },
+      { title: 'JS Polyfills, CreateStore, DeepMerge & Output Puzzles (Runnable)', file: 'JS/02-js-polyfills-and-output-puzzles.js', stars: '★★★' },
+      { title: 'TypeScript Staff Challenges (Runnable)', file: 'staff-architect-forge/02-month1-core-dsa-and-js/04-typescript-staff-challenges.ts', stars: '★★★' },
     ],
   },
   {
     partTitle: 'Part III — React, Next.js & Micro-Frontends',
     chapters: [
-      { title: 'React Core, Hooks, Fiber & Performance Q&As', file: 'react/01-react-core-hooks-and-fiber-qna.md' },
-      { title: 'Next.js App Router, RSC & Micro-Frontends', file: 'react/02-nextjs-rsc-and-microfrontends.md' },
-      { title: 'React & TypeScript Live UI Coding Drills (10 Patterns)', file: 'staff-architect-forge/03-month2-lld-react-python-db/03-react-ui-coding-drills.md' },
-      { title: 'Frontend, Next.js & MFE Deep-Dive Q&As (15 Questions)', file: 'staff-architect-forge/04-month3-theory-and-applied-ai/02-frontend-react-nextjs-mfe.md' },
+      { title: 'React Core, Hooks, Fiber & Performance Q&As', file: 'react/01-react-core-hooks-and-fiber-qna.md', stars: '★★★' },
+      { title: 'Next.js App Router, RSC & Micro-Frontends', file: 'react/02-nextjs-rsc-and-microfrontends.md', stars: '★★★' },
+      { title: 'React & TypeScript Live UI Coding Drills (10 Patterns)', file: 'staff-architect-forge/03-month2-lld-react-python-db/03-react-ui-coding-drills.md', stars: '★★★' },
+      { title: 'Frontend, Next.js & MFE Deep-Dive Q&As (15 Questions)', file: 'staff-architect-forge/04-month3-theory-and-applied-ai/02-frontend-react-nextjs-mfe.md', stars: '★★★' },
     ],
   },
   {
     partTitle: 'Part IV — Node.js, Databases, AWS & Kubernetes',
     chapters: [
-      { title: 'Node.js Internals, libuv, Streams & Graceful Shutdown', file: 'nodejs/01-nodejs-internals-eventloop-streams.md' },
-      { title: 'Node.js Event Loop Traps & Backpressure Code (Runnable)', file: 'nodejs/02-nodejs-coding-and-output-traps.js' },
-      { title: 'MongoDB & PostgreSQL Coding/Query Drills', file: 'staff-architect-forge/03-month2-lld-react-python-db/05-db-mongo-postgres-coding-drills.md' },
-      { title: 'AWS Solutions Architect (SAA-C03) & Cloud Cost Q&As', file: 'aws/01-aws-saa-and-microservices-qna.md' },
-      { title: 'Kubernetes (EKS) & Docker Ephemeral Environments', file: 'aws/02-kubernetes-eks-ephemeral-envs.md' },
-      { title: 'Backend, Node.js, AWS & K8s Deep-Dive Q&As (15 Questions)', file: 'staff-architect-forge/04-month3-theory-and-applied-ai/03-backend-nodejs-aws-k8s.md' },
+      { title: 'Node.js Internals, libuv, Streams & Graceful Shutdown', file: 'nodejs/01-nodejs-internals-eventloop-streams.md', stars: '★★★' },
+      { title: 'Node.js Event Loop Traps & Backpressure Code (Runnable)', file: 'nodejs/02-nodejs-coding-and-output-traps.js', stars: '★★★' },
+      { title: 'MongoDB & PostgreSQL Coding/Query Drills', file: 'staff-architect-forge/03-month2-lld-react-python-db/05-db-mongo-postgres-coding-drills.md', stars: '★★★' },
+      { title: 'AWS Solutions Architect (SAA-C03) & Cloud Cost Q&As', file: 'aws/01-aws-saa-and-microservices-qna.md', stars: '★★★' },
+      { title: 'Kubernetes (EKS) & Docker Ephemeral Environments', file: 'aws/02-kubernetes-eks-ephemeral-envs.md', stars: '★★★' },
+      { title: 'Backend, Node.js, AWS & K8s Deep-Dive Q&As (15 Questions)', file: 'staff-architect-forge/04-month3-theory-and-applied-ai/03-backend-nodejs-aws-k8s.md', stars: '★★★' },
     ],
   },
   {
     partTitle: 'Part V — Applied AI, RAG & Multi-Agent Systems (JS-First)',
     chapters: [
-      { title: 'Applied AI, RAG, Multi-Agent & JS Libraries Guide (15 Q&As)', file: 'staff-architect-forge/04-month3-theory-and-applied-ai/01-applied-ai-rag-multi-agent.md' },
-      { title: 'Pure JavaScript Applied AI, RAG & Multi-Agent Drills (Runnable)', file: 'staff-architect-forge/03-month2-lld-react-python-db/06-js-applied-ai-rag-agents-drills.js' },
-      { title: 'Real-World Production Scenarios (2025–2027)', file: 'staff-architect-forge/04-month3-theory-and-applied-ai/04-real-world-scenarios-2025-2027.md' },
-      { title: 'Python AI Bridge Drills (Optional Secondary Bridge)', file: 'staff-architect-forge/03-month2-lld-react-python-db/04-python-ai-bridge-drills.py' },
+      { title: 'Applied AI, RAG, Multi-Agent & JS Libraries Guide (15 Q&As)', file: 'staff-architect-forge/04-month3-theory-and-applied-ai/01-applied-ai-rag-multi-agent.md', stars: '★★★' },
+      { title: 'Pure JavaScript Applied AI, RAG & Multi-Agent Drills (Runnable)', file: 'staff-architect-forge/03-month2-lld-react-python-db/06-js-applied-ai-rag-agents-drills.js', stars: '★★★' },
+      { title: 'Real-World Production Scenarios (2025–2027)', file: 'staff-architect-forge/04-month3-theory-and-applied-ai/04-real-world-scenarios-2025-2027.md', stars: '★★★' },
+      { title: 'Python AI Bridge Drills (Optional Secondary Bridge)', file: 'staff-architect-forge/03-month2-lld-react-python-db/04-python-ai-bridge-drills.py', stars: '★☆☆' },
     ],
   },
   {
     partTitle: 'Part VI — DSA, Async Concurrency & India Round 2 Machine Coding',
     chapters: [
-      { title: 'Basic-to-Intermediate DSA (15 Problems + Tests)', file: 'staff-architect-forge/02-month1-core-dsa-and-js/01-basic-to-intermediate-dsa.js' },
-      { title: 'Advanced DSA: Trees, Graphs, Heaps & DP (12 Problems)', file: 'staff-architect-forge/02-month1-core-dsa-and-js/02-advanced-dsa-trees-graphs-dp.js' },
-      { title: 'JS Async, Rate Limiters & Concurrency Core (18 Suites)', file: 'staff-architect-forge/02-month1-core-dsa-and-js/03-js-async-machine-coding.js' },
-      { title: 'India Round 2 LLD / Machine Coding Solutions (4 Suites)', file: 'staff-architect-forge/03-month2-lld-react-python-db/01-lld-machine-coding-solutions.js' },
-      { title: '2026 India Product-to-Service Coding Pack (9 Suites)', file: 'staff-architect-forge/03-month2-lld-react-python-db/02-2026-india-profile-coding-pack.js' },
+      { title: 'Basic-to-Intermediate DSA (15 Problems + Tests)', file: 'staff-architect-forge/02-month1-core-dsa-and-js/01-basic-to-intermediate-dsa.js', stars: '★★★' },
+      { title: 'Advanced DSA: Trees, Graphs, Heaps & DP (12 Problems)', file: 'staff-architect-forge/02-month1-core-dsa-and-js/02-advanced-dsa-trees-graphs-dp.js', stars: '★★☆' },
+      { title: 'JS Async, Rate Limiters & Concurrency Core (18 Suites)', file: 'staff-architect-forge/02-month1-core-dsa-and-js/03-js-async-machine-coding.js', stars: '★★★' },
+      { title: 'India Round 2 LLD / Machine Coding Solutions (4 Suites)', file: 'staff-architect-forge/03-month2-lld-react-python-db/01-lld-machine-coding-solutions.js', stars: '★★★' },
+      { title: '2026 India Product-to-Service Coding Pack (9 Suites)', file: 'staff-architect-forge/03-month2-lld-react-python-db/02-2026-india-profile-coding-pack.js', stars: '★★★' },
     ],
   },
   {
     partTitle: 'Part VII — Staff System Design (10 Complete Blueprints)',
     chapters: [
-      { title: '45-Min Staff Whiteboard Framework & Decision Matrix', file: 'system-design/README.md' },
-      { title: 'Design 01: Multi-Tenant RAG & Prompt Platform (Fuel-ix)', file: 'staff-architect-forge/05-month4-staff-system-design/01-fuelix-multi-tenant-rag-platform.md' },
-      { title: 'Design 02: Multi-Agent Log Triage (ADEPT)', file: 'staff-architect-forge/05-month4-staff-system-design/02-adept-multi-agent-log-triage.md' },
-      { title: 'Design 03: Ephemeral K8s Sandboxes for 3,000+ Customers (Alkami)', file: 'staff-architect-forge/05-month4-staff-system-design/03-alkami-k8s-ephemeral-sandboxes.md' },
-      { title: 'Design 04: Real-Time 70+ Lang Text & Voice Translation (TELUS)', file: 'staff-architect-forge/05-month4-staff-system-design/04-telus-realtime-text-voice-translation.md' },
-      { title: 'Design 05: Distributed Rate Limiter & API Gateway', file: 'staff-architect-forge/05-month4-staff-system-design/05-distributed-rate-limiter-and-api-gateway.md' },
-      { title: 'Design 06: Idempotent Payment & Double-Entry Ledger', file: 'staff-architect-forge/05-month4-staff-system-design/06-idempotent-payment-and-ledger-system.md' },
-      { title: 'Design 07: URL Shortener & ClickHouse Analytics', file: 'staff-architect-forge/05-month4-staff-system-design/07-url-shortener-and-analytics-pipeline.md' },
-      { title: 'Design 08: Real-Time Notifications & Activity Feed', file: 'staff-architect-forge/05-month4-staff-system-design/08-realtime-notifications-and-activity-feed.md' },
-      { title: 'Design 09: Distributed Webhook Delivery & Job Scheduler', file: 'staff-architect-forge/05-month4-staff-system-design/09-distributed-webhook-and-job-scheduler.md' },
-      { title: 'Design 10: Scalable Autocomplete & Hybrid Search', file: 'staff-architect-forge/05-month4-staff-system-design/10-scalable-autocomplete-and-hybrid-search.md' },
+      { title: '45-Min Staff Whiteboard Framework & Decision Matrix', file: 'system-design/README.md', stars: '★★★' },
+      { title: 'Design 01: Multi-Tenant RAG & Prompt Platform (Fuel-ix)', file: 'staff-architect-forge/05-month4-staff-system-design/01-fuelix-multi-tenant-rag-platform.md', stars: '★★★' },
+      { title: 'Design 02: Multi-Agent Log Triage (ADEPT)', file: 'staff-architect-forge/05-month4-staff-system-design/02-adept-multi-agent-log-triage.md', stars: '★★★' },
+      { title: 'Design 03: Ephemeral K8s Sandboxes for 3,000+ Customers (Alkami)', file: 'staff-architect-forge/05-month4-staff-system-design/03-alkami-k8s-ephemeral-sandboxes.md', stars: '★★★' },
+      { title: 'Design 04: Real-Time 70+ Lang Text & Voice Translation (TELUS)', file: 'staff-architect-forge/05-month4-staff-system-design/04-telus-realtime-text-voice-translation.md', stars: '★★☆' },
+      { title: 'Design 05: Distributed Rate Limiter & API Gateway', file: 'staff-architect-forge/05-month4-staff-system-design/05-distributed-rate-limiter-and-api-gateway.md', stars: '★★★' },
+      { title: 'Design 06: Idempotent Payment & Double-Entry Ledger', file: 'staff-architect-forge/05-month4-staff-system-design/06-idempotent-payment-and-ledger-system.md', stars: '★★★' },
+      { title: 'Design 07: URL Shortener & ClickHouse Analytics', file: 'staff-architect-forge/05-month4-staff-system-design/07-url-shortener-and-analytics-pipeline.md', stars: '★★★' },
+      { title: 'Design 08: Real-Time Notifications & Activity Feed', file: 'staff-architect-forge/05-month4-staff-system-design/08-realtime-notifications-and-activity-feed.md', stars: '★★★' },
+      { title: 'Design 09: Distributed Webhook Delivery & Job Scheduler', file: 'staff-architect-forge/05-month4-staff-system-design/09-distributed-webhook-and-job-scheduler.md', stars: '★★★' },
+      { title: 'Design 10: Scalable Autocomplete & Hybrid Search', file: 'staff-architect-forge/05-month4-staff-system-design/10-scalable-autocomplete-and-hybrid-search.md', stars: '★★★' },
     ],
   },
   {
     partTitle: 'Part VIII — Behavioral STAR Bank, Resume Audit & Checklist',
     chapters: [
-      { title: 'STAR Stories & Resume Reality Check', file: 'staff-architect-forge/06-month5-behavioral-and-mocks/01-star-stories-and-resume-audit.md' },
-      { title: 'Master 2027 Coding & System Design Checklist', file: 'staff-architect-forge/06-month5-behavioral-and-mocks/02-master-2027-checklist.md' },
-      { title: 'Mock Interview Scorecard Log', file: 'staff-architect-forge/06-month5-behavioral-and-mocks/03-mock-interview-scorecard-log.md' },
+      { title: 'STAR Stories & Resume Reality Check', file: 'staff-architect-forge/06-month5-behavioral-and-mocks/01-star-stories-and-resume-audit.md', stars: '★★★' },
+      { title: 'Master 2027 Coding & System Design Checklist', file: 'staff-architect-forge/06-month5-behavioral-and-mocks/02-master-2027-checklist.md', stars: '★★★' },
+      { title: 'Mock Interview Scorecard Log', file: 'staff-architect-forge/06-month5-behavioral-and-mocks/03-mock-interview-scorecard-log.md', stars: '★★☆' },
     ],
   },
 ];
@@ -174,7 +174,11 @@ function readChapterAsHtml(relPath) {
   const ext = path.extname(relPath).toLowerCase();
 
   if (ext === '.md') {
-    return marked.parse(raw);
+    const cleaned = raw
+      .split('\n')
+      .filter((line) => !/^\s*>\s*\*\*(Tracking|Tags):\*\*/.test(line))
+      .join('\n');
+    return marked.parse(cleaned);
   }
   const langMap = { '.js': 'javascript', '.ts': 'typescript', '.py': 'python' };
   const lang = langMap[ext] || 'text';
@@ -193,16 +197,15 @@ function buildHtml(parts, { badge, title, subtitle }) {
     for (const ch of part.chapters) {
       chapterCounter++;
       const anchor = `ch-${chapterCounter}`;
-      const readInfo = PROFILE.readingProgress?.[ch.file];
-      const readTag = readInfo?.lastRead ? `Read ${readInfo.lastRead}` : 'Unread';
+      const starBadge = ch.stars || '★★★';
       tocItems.push(
-        `<li><a href="#${anchor}"><span class="toc-num">Ch. ${String(chapterCounter).padStart(2, '0')}</span> ${escapeHtml(ch.title)}</a><span class="toc-path">${escapeHtml(ch.file)} (${escapeHtml(readTag)})</span></li>`
+        `<li><a href="#${anchor}"><span class="toc-num">Ch. ${String(chapterCounter).padStart(2, '0')}</span> <span class="toc-stars">${starBadge}</span> ${escapeHtml(ch.title)}</a><span class="toc-path">${escapeHtml(ch.file)}</span></li>`
       );
       const rendered = readChapterAsHtml(ch.file);
       chapterHtmlList.push(`
         <section class="chapter" id="${anchor}">
           <div class="chapter-meta">
-            <span><strong>Ch. ${chapterCounter}</strong> &bull; <code>${escapeHtml(ch.file)}</code></span>
+            <span><strong>Ch. ${chapterCounter}</strong> <span class="toc-stars">${starBadge}</span> &bull; <code>${escapeHtml(ch.file)}</code></span>
             <span class="chapter-sec">${escapeHtml(part.partTitle)}</span>
           </div>
           ${rendered}
@@ -342,6 +345,7 @@ function buildHtml(parts, { badge, title, subtitle }) {
     }
     .toc-part a { color: #0f172a; text-decoration: none; }
     .toc-num { font-weight: 700; color: #1d4ed8; margin-right: 4px; }
+    .toc-stars { color: #b45309; font-weight: 700; letter-spacing: 0.02em; margin-right: 4px; }
     .toc-path { color: #64748b; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 7.4pt; }
     .part-divider {
       page-break-before: always;

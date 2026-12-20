@@ -1,7 +1,6 @@
 # 03 — TCS, Wipro, Infosys, Mid-Size & GCC Interview Playbook (2025–2027)
 
-> **Tracking:** `Version: v2027.1.8 | Year: 2027 (#Year-2027) | Last-Read: Unread | Status: [ ] Unread`
-> **Tags:** `#2027-Plan` `#TCS` `#Wipro` `#Infosys` `#Nagarro` `#Persistent` `#LTIMindtree` `#GCC` `#SolutionsArchitect` | **Status:** `[ ] Mastered`
+> **Tracking:** `Version: v1.0.0 | Year: 2027 | Last-Read: Unread | Status: [ ] Unread`
 
 Google-verified 2025–2026 interview patterns for **10–14 YOE Technical Architect / Lead Full Stack & AI** roles across:
 - **Large IT Services:** TCS, Wipro, Infosys, Cognizant, Accenture, Deloitte

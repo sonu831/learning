@@ -83,8 +83,7 @@ function syncFileHeader(relPath, profile, entry) {
     ? '[x] Read'
     : '[ ] Unread';
   const readVal = entry.lastRead || 'Unread';
-  const yearTag = `#Year-${profile.prepYear}`;
-  const metaBody = `Version: ${profile.version} | Year: ${profile.prepYear} (${yearTag}) | Last-Read: ${readVal} | Status: ${statusLabel}`;
+  const metaBody = `Version: ${profile.version} | Year: ${profile.prepYear} | Last-Read: ${readVal} | Status: ${statusLabel}`;
 
   const markerRegex = /Version:\s*v?\d+\.\d+\.\d+\s*\|\s*Year:\s*\d{4}/;
   const existingIdx = lines.findIndex((l) => markerRegex.test(l));

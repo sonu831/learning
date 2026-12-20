@@ -1,4 +1,4 @@
-# 04 — Month 3: Deep Theory, Applied AI & Real-World Scenarios (`#M3-Mar2027`)
+# 04 — Month 3: Deep Theory, Applied AI & Real-World Scenarios
 
 [Root README](../../README.md) | [Forge Hub](../README.md)
 

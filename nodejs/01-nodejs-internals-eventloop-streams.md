@@ -1,11 +1,10 @@
 # Node.js Internals, Event Loop, Streams & Production Reliability
 
-> **Tags:** `#2027-Plan` `#M3-Mar2027` `#R1-Screen` `#NodeJS` | **Status:** `[ ] Mastered`
-> **Tracking:** `Version: v2027.1.8 | Year: 2027 (#Year-2027) | Last-Read: Unread | Status: [ ] Unread`
+> **Tracking:** `Version: v1.0.0 | Year: 2027 | Last-Read: Unread | Status: [ ] Unread`
 
 ---
 
-### 1. How Node.js `libuv` Event Loop Works (Visual Flow)
+### 1. How Node.js `libuv` Event Loop Works (Visual Flow) `★★★`
 **Why this matters:** Node.js uses **one** JavaScript thread to serve thousands of concurrent API calls. Understanding *what* runs on the main thread vs OS kernel vs thread pool is essential for debugging p99 latency spikes.
 
 ```mermaid
@@ -24,20 +23,20 @@ flowchart LR
 
 ---
 
-### 2. `worker_threads` vs `cluster` vs Kubernetes Pods
+### 2. `worker_threads` vs `cluster` vs Kubernetes Pods `★★★`
 - **`worker_threads`:** Spawn separate V8 threads inside the same process (can share `SharedArrayBuffer`) to offload **CPU-heavy work** (PDF text extraction, image resizing, AST code chunking) so HTTP healthchecks never stall.
 - **`cluster`:** Forks multiple Node processes on one machine. **In Docker / Kubernetes (Alkami/TELUS), do NOT use `cluster` inside a container**—run 1 clean Node process per container and let Kubernetes HPA scale pods across nodes!
 
 ---
 
-### 3. Streams & Backpressure (`stream.pipeline` — Why `.pipe()` Leaks)
+### 3. Streams & Backpressure (`stream.pipeline` — Why `.pipe()` Leaks) `★★★`
 **Real Example (Swiggy / Log Ingestion):** You need to read a 4 GB CSV/NDJSON log file from S3, transform each line, and write batches into Postgres.
 - **Bad approach (`fs.readFile` or `.pipe()`):** Reading into RAM crashes with **OOM (`heap out of memory`)**. And `src.pipe(dst)` does **not** close `src` if `dst` errors, leaking file descriptors!
 - **Production Fix:** Use `await pipeline(src, transform, dst)` from `'stream/promises'`. When Postgres writes slowly, `writable.write()` returns `false`, automatically pausing `src` until `'drain'` fires—keeping RAM flat (`~20–50 MB`) even for a 50 GB file!
 
 ---
 
-### 4. Zero-Downtime `SIGTERM` Graceful Shutdown (Kubernetes Deploys)
+### 4. Zero-Downtime `SIGTERM` Graceful Shutdown (Kubernetes Deploys) `★★★`
 **Why pods drop 502 errors during deploy:** When Kubernetes rolls out a new version, it sends `SIGTERM` to old pods. If Node exits immediately (`process.exit(0)`), active banking/checkout requests fail mid-flight!
 ```mermaid
 sequenceDiagram

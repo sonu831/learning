@@ -1,7 +1,6 @@
 /**
  * 06 — Pure JavaScript Applied AI, RAG & Multi-Agent Drills (Runnable)
- * Version: v2027.1.8 | Year: 2027 (#Year-2027) | Last-Read: Unread | Status: [ ] Unread
- * Tags: #2027-Plan #M2-Feb2027 #AppliedAI #JavaScript #RAG #MultiAgent #EPAM #Alkami
+ * Version: v1.0.0 | Year: 2027 | Last-Read: Unread | Status: [ ] Unread
  * Run: node staff-architect-forge/03-month2-lld-react-python-db/06-js-applied-ai-rag-agents-drills.js
  *
  * Production JS Libraries Mapping:

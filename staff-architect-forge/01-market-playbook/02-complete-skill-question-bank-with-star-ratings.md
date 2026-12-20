@@ -1,7 +1,6 @@
 # 02 — Complete Skill-by-Skill Question Bank & Weightage Ratings (`★★★` / `★★☆` / `★☆☆`)
 
-> **Tracking:** `Version: v2027.1.8 | Year: 2027 (#Year-2027) | Last-Read: Unread | Status: [ ] Unread`
-> **Tags:** `#2027-Plan` `#R1-Screen` `#R2-MachineCoding` `#R2-R3-HLD` `#Product` `#Service` `#GCC` | **Status:** `[ ] Mastered`
+> **Tracking:** `Version: v1.0.0 | Year: 2027 | Last-Read: Unread | Status: [ ] Unread`
 
 Covering **100% of your verified resume skills** across **Product Companies**, **Service-Based Consultancies** (EPAM, Publicis Sapient, Thoughtworks, Accenture, Deloitte, Cognizant), and **India GCCs** (US/EU Banking, Fintech & Retail GCCs like JPMorgan, Visa, Walmart, Target, Optum, Alkami-style engineering centers).
 

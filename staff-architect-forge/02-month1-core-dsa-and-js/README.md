@@ -1,4 +1,4 @@
-# 02 — Month 1: Core DSA, JS Async & TypeScript (`#M1-Jan2027`)
+# 02 — Month 1: Core DSA, JS Async & TypeScript
 
 [Root README](../../README.md) | [Forge Hub](../README.md) | Run all: `npm run test:month1`
 

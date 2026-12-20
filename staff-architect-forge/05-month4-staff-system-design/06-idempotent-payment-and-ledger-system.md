@@ -1,7 +1,6 @@
-# System Design 06 — Idempotent Payment & Double-Entry Ledger System
+# System Design 06 — Idempotent Payment & Double-Entry Ledger System `★★★`
 
-> **Tracking:** `Version: v2027.1.8 | Year: 2027 (#Year-2027) | Last-Read: Unread | Status: [ ] Unread`
-> **Tags:** `#2027-Plan` `#M4-Apr2027` `#R2-R3-HLD` `#Fintech` `#Razorpay` `#Alkami` `#PostgreSQL` | **Status:** `[ ] Whiteboard-Ready`
+> **Tracking:** `Version: v1.0.0 | Year: 2027 | Last-Read: Unread | Status: [ ] Unread`
 
 > **Asked at:** Razorpay, Zeta, PhonePe, Stripe, and Fintech Staff interviews (directly relevant to Alkami!).
 

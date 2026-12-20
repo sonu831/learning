@@ -1,4 +1,4 @@
-# 03 — Month 2: India LLD, React UI, Python AI & Databases (`#M2-Feb2027`)
+# 03 — Month 2: India LLD, React UI, Python AI & Databases
 
 [Root README](../../README.md) | [Forge Hub](../README.md) | Run code suites: `npm run test:month2`
 

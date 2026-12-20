@@ -1,4 +1,4 @@
-# 01 — Market Playbook (`#R1-Screen` `#R2-MachineCoding`)
+# 01 — Market Playbook
 
 [Root README](../../README.md) | [Forge Hub](../README.md) | [2027 Plan](../00-START-HERE-2027-PLAN.md)
 

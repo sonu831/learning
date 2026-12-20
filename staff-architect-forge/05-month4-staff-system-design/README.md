@@ -1,4 +1,4 @@
-# 05 — Month 4: Staff System Design Blueprints (`#M4-Apr2027`)
+# 05 — Month 4: Staff System Design Blueprints
 
 [Root README](../../README.md) | [Forge Hub](../README.md) | [System Design Framework](../../system-design/README.md)
 

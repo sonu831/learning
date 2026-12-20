@@ -1,7 +1,6 @@
 # Round 1 & Round 2 Playbook — Indian Market & Global Product/AI Companies
 
-> **Tracking:** `Version: v2027.1.8 | Year: 2027 (#Year-2027) | Last-Read: Unread | Status: [ ] Unread`
-> **Tags:** `#2027-Plan` `#R1-Screen` `#R2-MachineCoding` `#EPAM` `#MongoDB` `#Atlassian` `#Razorpay` `#Flipkart` | **Status:** `[ ] Reviewed`
+> **Tracking:** `Version: v1.0.0 | Year: 2027 | Last-Read: Unread | Status: [ ] Unread`
 
 Tailored for **10–14 YOE Staff Full Stack Engineer**, **Lead AI Solution Engineer**, and **Solutions Architect** profiles.
 

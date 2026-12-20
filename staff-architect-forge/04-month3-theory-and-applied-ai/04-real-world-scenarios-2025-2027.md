@@ -1,7 +1,6 @@
 # 04 — Real-World Production Scenarios (2025–2026 Asked & 2027 Forecast)
 
-> **Tracking:** `Version: v2027.1.8 | Year: 2027 (#Year-2027) | Last-Read: Unread | Status: [ ] Unread`
-> **Tags:** `#2027-Plan` `#M3-Mar2027` `#RealWorld` `#R2-R3-HLD` `#EPAM` `#MongoDB` `#Razorpay` `#Atlassian` | **Status:** `[ ] Mastered`
+> **Tracking:** `Version: v1.0.0 | Year: 2027 | Last-Read: Unread | Status: [ ] Unread`
 
 Scenario-based grilling is the #1 differentiator for **Staff / Lead** roles in 2025–2027. Every scenario below includes **the production incident, why it happened, the architecture diagram, and exact follow-up questions interviewers ask**.
 
@@ -16,7 +15,7 @@ flowchart LR
 
 ---
 
-### Scenario 1: Multi-Tenant AI Copilot Leaking Cross-Tenant Citations & Blocking Node.js
+### Scenario 1: Multi-Tenant AI Copilot Leaking Cross-Tenant Citations & Blocking Node.js `★★★`
 **Asked in 2025–2026 (Fuel-ix / AI SaaS / EPAM):**
 *"Our 50-tenant React + Node.js AI Copilot uses hybrid RAG. Under peak load, users occasionally see citations from another tenant, and the Node.js API event loop stalls during document ingestion and large SSE streams. Fix both."*
 **Staff Answer:**
@@ -25,7 +24,7 @@ flowchart LR
 
 ---
 
-### Scenario 2: Standardizing 20+ Internal Tools via Model Context Protocol (MCP) + Multi-Agent Graph
+### Scenario 2: Standardizing 20+ Internal Tools via Model Context Protocol (MCP) + Multi-Agent Graph `★★★`
 **High-Frequency in 2026–2027 (ADEPT / Agentic Platforms / EPAM):**
 *"Our diagnostic multi-agent system connects to Datadog, GitHub, Jira, Postgres, and internal runbooks, but hardcoded tool schemas break every time a service changes. Design a secure MCP-based architecture on Kubernetes."*
 **Staff Answer:**
@@ -35,7 +34,7 @@ flowchart LR
 
 ---
 
-### Scenario 3: Rogue Multi-Agent Loop Burns \$5,000 in 20 Minutes & p95 Hits 14s
+### Scenario 3: Rogue Multi-Agent Loop Burns \$5,000 in 20 Minutes & p95 Hits 14s `★★★`
 **Asked in 2025–2026 (Staff AI / Solutions Architect Bar-Raiser):**
 *"After a release, an agent entered a recursive tool-calling loop, burning \$5,000 in 20 minutes while spiking p95 latency to 14s. What guardrails and observability prevent this?"*
 **Staff Answer:**
@@ -46,7 +45,7 @@ flowchart LR
 
 ---
 
-### Scenario 4: Micro-Frontend White-Screen & React Singleton Mismatch in Banking Prod
+### Scenario 4: Micro-Frontend White-Screen & React Singleton Mismatch in Banking Prod `★★★`
 **Asked at Alkami / Atlassian / Enterprise Fintech (2025–2026):**
 *"Team B deployed a new remote banking MFE with React 19 while the host shell uses React 18, causing 'Invalid hook call' crashes across the dashboard. How do you prevent and recover?"*
 **Staff Answer:**
@@ -55,7 +54,7 @@ flowchart LR
 
 ---
 
-### Scenario 5: Next.js App Router Stale Cache Leaks User A's Portfolio to User B
+### Scenario 5: Next.js App Router Stale Cache Leaks User A's Portfolio to User B `★★★`
 **Asked in 2025–2026 (Senior/Staff Full Stack):**
 *"After migrating a dashboard to Next.js App Router, User B briefly saw User A's cached account summary. Diagnose which cache layer caused it and fix it."*
 **Staff Answer:**
@@ -65,7 +64,7 @@ flowchart LR
 
 ---
 
-### Scenario 6: Ephemeral K8s Sandbox Cluster OOM + Surprise AWS NAT Gateway Bill
+### Scenario 6: Ephemeral K8s Sandbox Cluster OOM + Surprise AWS NAT Gateway Bill `★★★`
 **Asked at Alkami / Cloud Architect Loops (2025–2027):**
 *"3,000 customers spin up ephemeral SDK sandboxes daily. Last month, one customer's buggy loop OOM'd shared nodes and our AWS NAT Gateway bill tripled. Fix both."*
 **Staff Answer:**
@@ -74,7 +73,7 @@ flowchart LR
 
 ---
 
-### Scenario 7: Payment Double-Charge on Retry & Poison Message Blocking RabbitMQ
+### Scenario 7: Payment Double-Charge on Retry & Poison Message Blocking RabbitMQ `★★★`
 **Asked at Razorpay / Fintech / Alkami (2025–2026):**
 *"A mobile client retried a timed-out `POST /transfer` call and charged a user twice, while a malformed JSON event jammed a RabbitMQ consumer in an infinite requeue loop. Fix both."*
 **Staff Answer:**
@@ -83,7 +82,7 @@ flowchart LR
 
 ---
 
-### Scenario 8: Spec-Driven AI PR Introduced a Subtle Tenant Security Bug (2026–2027 Leadership Bar)
+### Scenario 8: Spec-Driven AI PR Introduced a Subtle Tenant Security Bug (2026–2027 Leadership Bar) `★★☆`
 **Forecasted 2027 Bar-Raiser Question (Alkami / EPAM / US Remote):**
 *"Your team uses Claude / GitHub Copilot heavily, PR velocity doubled, but a recent AI-generated PR slipped past review with a missing `tenant_id` filter and tests that mocked out the DB query. What guardrails do you institute as Staff Lead?"*
 **Staff Answer:**
