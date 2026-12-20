@@ -8,7 +8,7 @@ Read these three files first before modifying anything or coaching the user:
 ---
 
 ## Essential Commands
-- `make test` (`npm test`) — Run all 85 JS, Node.js, TypeScript (Node 26 native erasable TS), and Python suites.
+- `make test` (`npm test`) — Run all 87 JS, Node.js, TypeScript (Node 26 native erasable TS), and Python suites.
 - `make sync` (`npm run sync:resume`) — Detect resume binary changes, sync `PROJECT_HEADER` & `RESUME_PROFILE` blocks, and stamp `Version | Year | Last-Read | Status` across tracked files.
 - `make pdf` (`npm run build:book`) — Build `book/FullStack-AI-Architect-Atlas.pdf` & `book/Career-Prep-PRD.pdf` with visual Mermaid SVGs, `@top-right` header, and `@bottom-center` page numbers.
 - `make read FILE=<query>` / `make list` — Track study dates in `profile/resume-profile.json`.

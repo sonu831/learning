@@ -1,7 +1,7 @@
 # AWS Solutions Architect (SAA-C03) & Cloud Cost Optimization Q&As
 
 > **Tags:** `#2027-Plan` `#M3-Mar2027` `#AWS` `#SAA-C03` `#SolutionsArchitect` | **Status:** `[ ] Mastered`
-> **Tracking:** `Version: v2027.1.7 | Year: 2027 (#Year-2027) | Last-Read: Unread | Status: [ ] Unread`
+> **Tracking:** `Version: v2027.1.8 | Year: 2027 (#Year-2027) | Last-Read: Unread | Status: [ ] Unread`
 
 ---
 

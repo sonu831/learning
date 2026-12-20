@@ -1,5 +1,5 @@
 /**
- * Version: v2027.1.7 | Year: 2027 (#Year-2027) | Last-Read: Unread | Status: [ ] Unread
+ * Version: v2027.1.8 | Year: 2027 (#Year-2027) | Last-Read: Unread | Status: [ ] Unread
  * JavaScript Polyfills, Object Utilities & Async Output Puzzles (Runnable)
  * Tags: #2027-Plan #M1-Jan2027 #R1-Screen #JavaScript
  * Run: node JS/02-js-polyfills-and-output-puzzles.js
@@ -62,9 +62,12 @@ function flattenArray(arr, depth = 1) {
 // ---------------------------------------------------------------------------
 // 3. Deep Merge & Deep Freeze (Completes JS/SaiRamSomanaboina interview list)
 // ---------------------------------------------------------------------------
+const FORBIDDEN_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
+
 function deepMerge(target, source) {
   const out = { ...target };
   for (const [k, v] of Object.entries(source)) {
+    if (FORBIDDEN_KEYS.has(k)) continue; // Prevent prototype pollution!
     if (
       v !== null &&
       typeof v === 'object' &&
@@ -141,6 +144,38 @@ async function verifyEventLoopOrder() {
 }
 
 // ---------------------------------------------------------------------------
+// 7. Lightweight Redux / Zustand Store (Nagarro / Persistent / Mid-Size Round 1-2)
+// ---------------------------------------------------------------------------
+function createStore(reducer, initialState) {
+  let state = initialState;
+  const listeners = new Set();
+
+  return {
+    getState: () => state,
+    dispatch: (action) => {
+      state = reducer(state, action);
+      for (const fn of [...listeners]) fn(state);
+      return action;
+    },
+    subscribe: (fn) => {
+      listeners.add(fn);
+      return () => listeners.delete(fn);
+    },
+  };
+}
+
+// ---------------------------------------------------------------------------
+// 8. Async Series Runner (Sequential Pipeline Passing Output -> Next Step)
+// ---------------------------------------------------------------------------
+async function runSeries(tasks, initialValue) {
+  let acc = initialValue;
+  for (const task of tasks) {
+    acc = await task(acc);
+  }
+  return acc;
+}
+
+// ---------------------------------------------------------------------------
 // Self-Tests
 // ---------------------------------------------------------------------------
 async function runTests() {
@@ -170,7 +205,39 @@ async function runTests() {
   assert.strictEqual(doubleThenAdd1(5), 11);
 
   await verifyEventLoopOrder();
-  console.log('All 6 JavaScript polyfill & output puzzle suites passed.');
+
+  // Prototype pollution guard check
+  const malicious = JSON.parse('{"__proto__":{"polluted":true},"safe":1}');
+  const mergedSafe = deepMerge({}, malicious);
+  assert.strictEqual(({}).polluted, undefined);
+  assert.strictEqual(mergedSafe.safe, 1);
+
+  // 7. createStore
+  const store = createStore(
+    (s, a) => (a.type === 'INC' ? { count: s.count + 1 } : s),
+    { count: 0 }
+  );
+  const seenCounts = [];
+  const unsub = store.subscribe((s) => seenCounts.push(s.count));
+  store.dispatch({ type: 'INC' });
+  store.dispatch({ type: 'INC' });
+  unsub();
+  store.dispatch({ type: 'INC' });
+  assert.deepStrictEqual(seenCounts, [1, 2]);
+  assert.strictEqual(store.getState().count, 3);
+
+  // 8. runSeries
+  const seriesRes = await runSeries(
+    [
+      async (x) => x + 1,
+      async (x) => x * 10,
+      async (x) => `val=${x}`,
+    ],
+    2
+  );
+  assert.strictEqual(seriesRes, 'val=30');
+
+  console.log('All 8 JavaScript polyfill, store & output puzzle suites passed.');
 }
 
 runTests().catch((e) => {

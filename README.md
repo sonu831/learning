@@ -13,7 +13,7 @@
 
 ```bash
 make setup                            # Copy .env.example -> .env & install dependencies
-make test                             # Run all 85 JS, Node.js, TypeScript & Python suites
+make test                             # Run all 87 JS, Node.js, TypeScript & Python suites
 make pdf                              # Smart incremental rebuild of Textbook & PRD PDFs
 make watch                            # Auto-rebuild PDFs whenever any study file changes
 make sync                             # Sync resume profile & v2027.x year/read tags across repo
@@ -26,7 +26,7 @@ make read FILE=react/01               # Mark a file as read today
 ## 2. Live Resume Profile (Auto-Synced from `profile/resume-profile.json`)
 
 <!-- RESUME_PROFILE_START -->
-> **Synced Resume Snapshot:** `v2027.1.7` | **Prep Year:** `2027` | **Source:** `resume/Yogenddra_Resume_Latest_2027.docx` (`sha256:dfbde8a7e6a1`) | **Last Synced:** `2026-12-20`
+> **Synced Resume Snapshot:** `v2027.1.8` | **Prep Year:** `2027` | **Source:** `resume/Yogenddra_Resume_Latest_2027.docx` (`sha256:dfbde8a7e6a1`) | **Last Synced:** `2026-12-20`
 - **Candidate:** Yogendra Singh — Staff Full Stack & AI Engineer | Solutions Architect (13 years (05/2014 – Present))
 - **Certification:** AWS Certified Solutions Architect – Associate (SAA-C03)
 - **Core Stack:** React.js, Next.js, Micro-Frontends (Module Federation), TypeScript, JavaScript (ES6+), Redux, Design Systems, Node.js, Express.js, REST APIs, Microservices, AWS (SAA-C03), Kubernetes (EKS), Docker, CI/CD, RAG (Hybrid BM25 + Vector + RRF), Multi-Agent Systems (LangGraph.js / Custom DAG), LLM SDKs (@anthropic-ai/sdk, openai, Vercel AI SDK), Schema & Guardrails (Zod, HITL, OTel), Vector Databases (pgvector, Qdrant), Workflow Automation (n8n Queue Mode, BullMQ), PostgreSQL, MongoDB, Redis, RabbitMQ, Datadog, OpenTelemetry, Jest
@@ -55,6 +55,7 @@ make read FILE=react/01               # Mark a file as read today
 | [00-round1-round2-indian-global-playbook.md](./staff-architect-forge/01-market-playbook/00-round1-round2-indian-global-playbook.md) | India & Global Round 1–2 breakdown (EPAM, MongoDB, Atlassian, Razorpay, Flipkart, Swiggy) | `#R1-Screen` `#R2-MachineCoding` |
 | [01-2026-2027-company-coding-matrix.md](./staff-architect-forge/01-market-playbook/01-2026-2027-company-coding-matrix.md) | Company-by-company coding matrix (Product, Service & GCC) mapped to your profile | `#Company-Matrix` `#GCC` |
 | [02-complete-skill-question-bank-with-star-ratings.md](./staff-architect-forge/01-market-playbook/02-complete-skill-question-bank-with-star-ratings.md) | **74-Question Master Bank** with `★★★` / `★★☆` / `★☆☆` weightage across Product, Service & GCC | `#Star-Ratings` `#All-Skills` |
+| [03-tcs-wipro-infosys-midsize-gcc-guide.md](./staff-architect-forge/01-market-playbook/03-tcs-wipro-infosys-midsize-gcc-guide.md) | **TCS, Wipro, Infosys, Mid-Size & GCC Playbook** (AWS 3-Tier VPC, OAuth2 Rotation, RFPs, Prototype Pollution) | `#TCS` `#Wipro` `#Infosys` `#GCC` |
 
 ### B. JavaScript, TypeScript, React, Node.js, AWS & Kubernetes (Domain Tracks)
 | File | Description | Tags |

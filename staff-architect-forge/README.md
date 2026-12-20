@@ -22,6 +22,7 @@ staff-architect-forge/
 - [01-market-playbook/00-round1-round2-indian-global-playbook.md](./01-market-playbook/00-round1-round2-indian-global-playbook.md) — Round 1 & Round 2 expectations across India & global loops
 - [01-market-playbook/01-2026-2027-company-coding-matrix.md](./01-market-playbook/01-2026-2027-company-coding-matrix.md) — Company-by-company coding matrix (Product, Service & GCC)
 - [01-market-playbook/02-complete-skill-question-bank-with-star-ratings.md](./01-market-playbook/02-complete-skill-question-bank-with-star-ratings.md) — All 74 skill questions with `★★★`/`★★☆`/`★☆☆` weightage across Product, Service & GCC
+- [01-market-playbook/03-tcs-wipro-infosys-midsize-gcc-guide.md](./01-market-playbook/03-tcs-wipro-infosys-midsize-gcc-guide.md) — TCS, Wipro, Infosys, Nagarro, Persistent, LTIMindtree & GCC deep-dive
 
 ### 1. Month 1: Core DSA, JS Async & TypeScript ([02-month1-core-dsa-and-js/README.md](./02-month1-core-dsa-and-js/README.md))
 - [01-basic-to-intermediate-dsa.js](./02-month1-core-dsa-and-js/01-basic-to-intermediate-dsa.js) (15 suites)

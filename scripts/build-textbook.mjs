@@ -42,6 +42,7 @@ const PRD_PARTS = [
       { title: 'Indian & Global Round 1–2 Playbook', file: 'staff-architect-forge/01-market-playbook/00-round1-round2-indian-global-playbook.md' },
       { title: '2026–2027 Company-by-Company Coding Matrix', file: 'staff-architect-forge/01-market-playbook/01-2026-2027-company-coding-matrix.md' },
       { title: 'Complete 74-Question Skill Bank & Star Ratings (Product / Service / GCC)', file: 'staff-architect-forge/01-market-playbook/02-complete-skill-question-bank-with-star-ratings.md' },
+      { title: 'TCS, Wipro, Infosys, Mid-Size & GCC Playbook', file: 'staff-architect-forge/01-market-playbook/03-tcs-wipro-infosys-midsize-gcc-guide.md' },
       { title: 'Master 2027 Coding & System Design Checklist', file: 'staff-architect-forge/06-month5-behavioral-and-mocks/02-master-2027-checklist.md' },
       { title: 'Mock Interview Scorecard Log', file: 'staff-architect-forge/06-month5-behavioral-and-mocks/03-mock-interview-scorecard-log.md' },
     ],
@@ -57,6 +58,7 @@ const PARTS = [
       { title: 'Indian & Global Round 1–2 Playbook', file: 'staff-architect-forge/01-market-playbook/00-round1-round2-indian-global-playbook.md' },
       { title: '2026–2027 Company-by-Company Coding Matrix', file: 'staff-architect-forge/01-market-playbook/01-2026-2027-company-coding-matrix.md' },
       { title: 'Complete 74-Question Skill Bank & Star Ratings (Product / Service / GCC)', file: 'staff-architect-forge/01-market-playbook/02-complete-skill-question-bank-with-star-ratings.md' },
+      { title: 'TCS, Wipro, Infosys, Mid-Size & GCC Playbook', file: 'staff-architect-forge/01-market-playbook/03-tcs-wipro-infosys-midsize-gcc-guide.md' },
     ],
   },
   {

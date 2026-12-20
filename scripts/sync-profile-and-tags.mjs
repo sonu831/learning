@@ -28,6 +28,7 @@ const TRACKED_FILES = [
   'staff-architect-forge/01-market-playbook/00-round1-round2-indian-global-playbook.md',
   'staff-architect-forge/01-market-playbook/01-2026-2027-company-coding-matrix.md',
   'staff-architect-forge/01-market-playbook/02-complete-skill-question-bank-with-star-ratings.md',
+  'staff-architect-forge/01-market-playbook/03-tcs-wipro-infosys-midsize-gcc-guide.md',
   'staff-architect-forge/02-month1-core-dsa-and-js/01-basic-to-intermediate-dsa.js',
   'staff-architect-forge/02-month1-core-dsa-and-js/02-advanced-dsa-trees-graphs-dp.js',
   'staff-architect-forge/02-month1-core-dsa-and-js/03-js-async-machine-coding.js',

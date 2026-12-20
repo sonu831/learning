@@ -1,5 +1,5 @@
 /**
- * Version: v2027.1.7 | Year: 2027 (#Year-2027) | Last-Read: Unread | Status: [ ] Unread
+ * Version: v2027.1.8 | Year: 2027 (#Year-2027) | Last-Read: Unread | Status: [ ] Unread
  * Tags: #2027-Plan #M1-Jan2027 #R1-Screen #TypeScript #EPAM #Staff
  * 09 — TypeScript Staff-Level Challenges (Runnable natively on Node 26+)
  * Run: node staff-architect-forge/coding/09-typescript-staff-challenges.ts
