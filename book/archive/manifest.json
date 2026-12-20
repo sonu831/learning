@@ -14,5 +14,21 @@
     "archivedAt": "2026-12-20_10-58-43",
     "sizeBytes": 1253023,
     "sha256": "dded7acfd0b4a8067d787acd9bdb6b51256d1236bfce7699a44454a3e90ba6d0"
+  },
+  {
+    "baseName": "FullStack-AI-Architect-Atlas",
+    "archiveFile": "FullStack-AI-Architect-Atlas_v2027.1.1_2026-12-20_11-00-32.pdf",
+    "version": "v2027.1.1",
+    "archivedAt": "2026-12-20_11-00-32",
+    "sizeBytes": 5215059,
+    "sha256": "c60196bca9f190c0a74a9cd7175bbcc28d3d7a14f725b75268de800d3dd8be8a"
+  },
+  {
+    "baseName": "Career-Prep-PRD",
+    "archiveFile": "Career-Prep-PRD_v2027.1.1_2026-12-20_11-00-33.pdf",
+    "version": "v2027.1.1",
+    "archivedAt": "2026-12-20_11-00-33",
+    "sizeBytes": 1255884,
+    "sha256": "1a02e133b9042a7310525521e637a3cb3fd41cce48ad00681e891d1f22a3c44a"
   }
 ]

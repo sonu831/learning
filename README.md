@@ -26,7 +26,7 @@ make read FILE=react/01               # Mark a file as read today
 ## 2. Live Resume Profile (Auto-Synced from `profile/resume-profile.json`)
 
 <!-- RESUME_PROFILE_START -->
-> **Synced Resume Snapshot:** `v2027.1.1` | **Prep Year:** `2027` | **Source:** `resume/Yogenddra_Resume_Latest_2027.docx` (`sha256:dfbde8a7e6a1`) | **Last Synced:** `2026-12-20`
+> **Synced Resume Snapshot:** `v2027.1.2` | **Prep Year:** `2027` | **Source:** `resume/Yogenddra_Resume_Latest_2027.docx` (`sha256:dfbde8a7e6a1`) | **Last Synced:** `2026-12-20`
 - **Candidate:** Yogendra Singh — Staff Full Stack & AI Engineer | Solutions Architect (13 years (05/2014 – Present))
 - **Certification:** AWS Certified Solutions Architect – Associate (SAA-C03)
 - **Core Stack:** React.js, Next.js, Micro-Frontends, TypeScript, JavaScript (ES6+), Redux, Design Systems, Node.js, Express.js, REST APIs, Microservices, AWS, Kubernetes, Docker, CI/CD, RAG (Retrieval-Augmented Generation), Multi-Agent Systems, LLM Integration (Claude, OpenAI), Vector Databases, PostgreSQL, MongoDB, Redis, RabbitMQ, Datadog, Jest
@@ -134,7 +134,8 @@ architect-atlas/
 ├── requirements.txt                           # Optional Python AI/eval dependencies
 ├── .env.example                               # Node.js, Python, DB, LLM & OTel env template
 ├── .githooks/
-│   └── pre-push                               # Archives old PDFs (version+date/time), tests & builds new PDFs on push
+│   ├── pre-commit                             # Archives old PDFs (version+date/time), bumps version & builds latest PDFs
+│   └── pre-push                               # Runs all 79 test suites (`npm test`) before pushing to GitHub
 ├── .gitignore
 ├── profile/
 │   ├── resume-profile.json                    # Single source of truth (project, owner, skills, read log)
@@ -188,11 +189,7 @@ architect-atlas/
 
 1. **Place the file in the right folder** (`JS/`, `react/`, `nodejs/`, `aws/`, or `staff-architect-forge/01..06/`).
 2. **Update that folder's `README.md`** and the **root `README.md`** TOC, plus add the file to `TRACKED_FILES` in [scripts/sync-profile-and-tags.mjs](./scripts/sync-profile-and-tags.mjs) and `PARTS` in [scripts/build-textbook.mjs](./scripts/build-textbook.mjs).
-3. **Sync, test & rebuild PDFs (or just commit & `git push` — `.githooks/pre-push` automates this):**
-   ```bash
-   make sync && make test && make pdf
-   ```
-4. **Commit & Push** to GitHub (`pre-push` automatically archives previous PDFs into `book/archive/<name>_<version>_<YYYY-MM-DD_HH-mm-ss>.pdf`, bumps patch version, runs `npm test`, and builds the latest PDFs — bypass with `SKIP_PDF_HOOK=1 git push` if ever needed).
+3. **Commit & Push** (`.githooks/pre-commit` automatically archives previous PDFs into `book/archive/<name>_<version>_<YYYY-MM-DD_HH-mm-ss>.pdf`, bumps patch version, and builds the latest PDFs; `.githooks/pre-push` runs `npm test` before pushing — bypass with `SKIP_PDF_HOOK=1` if needed).
 
 ---
 

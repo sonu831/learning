@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Emergency bypass: SKIP_PDF_HOOK=1 git commit ...
+if [ "${SKIP_PDF_HOOK:-0}" = "1" ]; then
+  exit 0
+fi
+
+# Only rebuild & archive PDFs when non-book files are being committed
+staged_non_book=$(git diff --cached --name-only | grep -v '^book/' || true)
+if [ -z "$staged_non_book" ]; then
+  exit 0
+fi
+
+echo "[pre-commit] Archiving previous PDFs with version + date/time..."
+node scripts/build-textbook.mjs --archive-only
+
+echo "[pre-commit] Bumping version & syncing tags across repo..."
+node scripts/sync-profile-and-tags.mjs --bump
+
+echo "[pre-commit] Building latest Textbook & PRD PDFs..."
+node scripts/build-textbook.mjs --skip-archive
+
+# Stage newly archived PDFs, latest PDFs, profile JSON, and synced headers into this commit
+git add -u
+git add book/
