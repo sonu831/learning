@@ -1,6 +1,6 @@
 # JavaScript Core Interview Q&As (Senior / Staff Bar)
 
-> **Tracking:** `Version: v2027.1.0 | Year: 2027 (#Year-2027) | Last-Read: Unread | Status: [ ] Unread`
+> **Tracking:** `Version: v2027.1.1 | Year: 2027 (#Year-2027) | Last-Read: Unread | Status: [ ] Unread`
 > **Tags:** `#2027-Plan` `#M1-Jan2027` `#R1-Screen` `#JavaScript` | **Status:** `[ ] Mastered`
 
 ---

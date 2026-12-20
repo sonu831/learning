@@ -1,6 +1,6 @@
 # 03 — Backend, Node.js, Databases, AWS & Kubernetes (15 Questions)
 
-> **Tracking:** `Version: v2027.1.0 | Year: 2027 (#Year-2027) | Last-Read: Unread | Status: [ ] Unread`
+> **Tracking:** `Version: v2027.1.1 | Year: 2027 (#Year-2027) | Last-Read: Unread | Status: [ ] Unread`
 > **Tags:** `#2027-Plan` `#M3-Mar2027` `#R1-Screen` `#R2-R3-HLD` `#NodeJS` `#AWS` `#Kubernetes` | **Status:** `[ ] Mastered`
 
 ### 1. How does Node.js handle high concurrency on a single thread, and when does it block?
