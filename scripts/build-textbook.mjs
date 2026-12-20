@@ -35,101 +35,77 @@ const CHROME_CANDIDATES = [
 
 const PRD_PARTS = [
   {
-    partTitle: 'Product Requirements Document — 2027 Interview Atlas (Last 2–3 Years: 2024–2026 Loops)',
+    partTitle: '10-Week (2–3 Month) Pre-Interview Runbook PRD & Target Matrix (2024–2026 Loops)',
     chapters: [
-      { title: '2027 Preparation PRD (Scope, Personas, Gates & KPIs)', file: 'PRD.md', stars: '★★★', freq: '2024–26 · Core Scope' },
-      { title: '20-Week (Jan–May 2027) Execution Plan', file: 'staff-architect-forge/00-START-HERE-2027-PLAN.md', stars: '★★★', freq: '2024–26 · Master Plan' },
-      { title: 'Indian & Global Round 1–2 Playbook', file: 'staff-architect-forge/01-market-playbook/00-round1-round2-indian-global-playbook.md', stars: '★★★', freq: '2024–26 · ~88/100' },
-      { title: '2026–2027 Company-by-Company Coding Matrix', file: 'staff-architect-forge/01-market-playbook/01-2026-2027-company-coding-matrix.md', stars: '★★★', freq: '2024–26 · ~86/100' },
-      { title: 'Complete 74-Question Skill Bank & Ask Counts (Product / Service / GCC)', file: 'staff-architect-forge/01-market-playbook/02-complete-skill-question-bank-with-star-ratings.md', stars: '★★★', freq: '2024–26 · 74 Qs' },
+      { title: 'Preparation PRD (Scope, Personas, Gates & KPIs)', file: 'PRD.md', stars: '★★★', freq: '2024–26 · Core Scope' },
+      { title: '10-Week (2–3 Month) Daily/Weekly Run Guide', file: 'staff-architect-forge/00-START-HERE-2027-PLAN.md', stars: '★★★', freq: '2024–26 · Runbook' },
+      { title: 'Indian & Global Round 1–2 Eliminator Playbook', file: 'staff-architect-forge/01-market-playbook/00-round1-round2-indian-global-playbook.md', stars: '★★★', freq: '2024–26 · ~88/100' },
+      { title: 'Company-by-Company Coding Matrix + npm test Commands', file: 'staff-architect-forge/01-market-playbook/01-2026-2027-company-coding-matrix.md', stars: '★★★', freq: '2024–26 · ~86/100' },
+      { title: 'Skill-by-Skill Question Bank & Ask Counts (Product / Service / GCC)', file: 'staff-architect-forge/01-market-playbook/02-complete-skill-question-bank-with-star-ratings.md', stars: '★★★', freq: '2024–26 · 74 Qs' },
       { title: 'TCS, Wipro, Infosys, Mid-Size & GCC Playbook', file: 'staff-architect-forge/01-market-playbook/03-tcs-wipro-infosys-midsize-gcc-guide.md', stars: '★★★', freq: '2024–26 · ~80/100' },
-      { title: 'Master 2027 Coding & System Design Checklist', file: 'staff-architect-forge/06-month5-behavioral-and-mocks/02-master-2027-checklist.md', stars: '★★★', freq: '2024–26 · Checklist' },
-      { title: 'Mock Interview Scorecard Log', file: 'staff-architect-forge/06-month5-behavioral-and-mocks/03-mock-interview-scorecard-log.md', stars: '★★☆', freq: '2024–26 · Scorecard' },
+      { title: 'Master Fast-Track Checklist (Product | Service | GCC)', file: 'staff-architect-forge/06-month5-behavioral-and-mocks/02-master-2027-checklist.md', stars: '★★★', freq: '2024–26 · Checklist' },
     ],
   },
 ];
 
 const PARTS = [
   {
-    partTitle: 'Part I — 2027 PRD, Master Plan & Market Playbook (2024–2026 Loops)',
+    partTitle: 'Part I — 2–3 Month Pre-Interview Run Guide & Market Matrix (2024–2026)',
     chapters: [
-      { title: '2027 Preparation PRD (Objectives, Scope & KPIs)', file: 'PRD.md', stars: '★★★', freq: '2024–26 · Core Scope' },
-      { title: '20-Week (Jan–May 2027) Execution Plan', file: 'staff-architect-forge/00-START-HERE-2027-PLAN.md', stars: '★★★', freq: '2024–26 · Master Plan' },
+      { title: 'Preparation PRD (Scope, Target Personas & Pass Gates)', file: 'PRD.md', stars: '★★★', freq: '2024–26 · Core Scope' },
+      { title: '10-Week (2–3 Month) Focused Execution Run Guide', file: 'staff-architect-forge/00-START-HERE-2027-PLAN.md', stars: '★★★', freq: '2024–26 · Runbook' },
       { title: 'Indian & Global Round 1–2 Playbook', file: 'staff-architect-forge/01-market-playbook/00-round1-round2-indian-global-playbook.md', stars: '★★★', freq: '2024–26 · ~88/100' },
-      { title: '2026–2027 Company-by-Company Coding Matrix', file: 'staff-architect-forge/01-market-playbook/01-2026-2027-company-coding-matrix.md', stars: '★★★', freq: '2024–26 · ~86/100' },
-      { title: 'Complete 74-Question Skill Bank & Ask Counts (Product / Service / GCC)', file: 'staff-architect-forge/01-market-playbook/02-complete-skill-question-bank-with-star-ratings.md', stars: '★★★', freq: '2024–26 · 74 Qs' },
+      { title: 'Company-by-Company Coding Matrix (Run via npm test)', file: 'staff-architect-forge/01-market-playbook/01-2026-2027-company-coding-matrix.md', stars: '★★★', freq: '2024–26 · ~86/100' },
+      { title: 'Complete Skill Question Bank & Ask Counts (Product / Service / GCC)', file: 'staff-architect-forge/01-market-playbook/02-complete-skill-question-bank-with-star-ratings.md', stars: '★★★', freq: '2024–26 · 74 Qs' },
       { title: 'TCS, Wipro, Infosys, Mid-Size & GCC Playbook', file: 'staff-architect-forge/01-market-playbook/03-tcs-wipro-infosys-midsize-gcc-guide.md', stars: '★★★', freq: '2024–26 · ~80/100' },
     ],
   },
   {
-    partTitle: 'Part II — JavaScript & TypeScript Foundations (2024–2026)',
+    partTitle: 'Part II — JavaScript, React, Next.js & MFE Must-Know Concepts',
     chapters: [
       { title: 'JS Core: Closures, This, Prototypes & Event Loop Q&As', file: 'JS/01-js-core-closures-this-prototypes-qna.md', stars: '★★★', freq: '2024–26 · ~90/100' },
-      { title: 'JS Polyfills, CreateStore, DeepMerge & Output Puzzles (Runnable)', file: 'JS/02-js-polyfills-and-output-puzzles.js', stars: '★★★', freq: '2024–26 · ~80/100' },
-      { title: 'TypeScript Staff Challenges (Runnable)', file: 'staff-architect-forge/02-month1-core-dsa-and-js/04-typescript-staff-challenges.ts', stars: '★★★', freq: '2024–26 · ~78/100' },
-    ],
-  },
-  {
-    partTitle: 'Part III — React, Next.js & Micro-Frontends (2024–2026)',
-    chapters: [
       { title: 'React Core, Hooks, Fiber & Performance Q&As', file: 'react/01-react-core-hooks-and-fiber-qna.md', stars: '★★★', freq: '2024–26 · ~88/100' },
       { title: 'Next.js App Router, RSC & Micro-Frontends', file: 'react/02-nextjs-rsc-and-microfrontends.md', stars: '★★★', freq: '2024–26 · ~74/100' },
       { title: 'React & TypeScript Live UI Coding Drills (10 Patterns)', file: 'staff-architect-forge/03-month2-lld-react-python-db/03-react-ui-coding-drills.md', stars: '★★★', freq: '2024–26 · ~82/100' },
-      { title: 'Frontend, Next.js & MFE Deep-Dive Q&As (15 Questions)', file: 'staff-architect-forge/04-month3-theory-and-applied-ai/02-frontend-react-nextjs-mfe.md', stars: '★★★', freq: '2024–26 · ~80/100' },
+      { title: 'Frontend, Design Systems, Security & Testing Q&As', file: 'staff-architect-forge/04-month3-theory-and-applied-ai/02-frontend-react-nextjs-mfe.md', stars: '★★★', freq: '2024–26 · ~80/100' },
     ],
   },
   {
-    partTitle: 'Part IV — Node.js, Databases, AWS & Kubernetes (2024–2026)',
+    partTitle: 'Part III — Node.js, Databases, AWS & Kubernetes Must-Know Concepts',
     chapters: [
       { title: 'Node.js Internals, libuv, Streams & Graceful Shutdown', file: 'nodejs/01-nodejs-internals-eventloop-streams.md', stars: '★★★', freq: '2024–26 · ~86/100' },
-      { title: 'Node.js Event Loop Traps & Backpressure Code (Runnable)', file: 'nodejs/02-nodejs-coding-and-output-traps.js', stars: '★★★', freq: '2024–26 · ~82/100' },
       { title: 'MongoDB & PostgreSQL Coding/Query Drills', file: 'staff-architect-forge/03-month2-lld-react-python-db/05-db-mongo-postgres-coding-drills.md', stars: '★★★', freq: '2024–26 · ~80/100' },
       { title: 'AWS Solutions Architect (SAA-C03) & Cloud Cost Q&As', file: 'aws/01-aws-saa-and-microservices-qna.md', stars: '★★★', freq: '2024–26 · ~76/100' },
       { title: 'Kubernetes (EKS) & Docker Ephemeral Environments', file: 'aws/02-kubernetes-eks-ephemeral-envs.md', stars: '★★★', freq: '2024–26 · ~72/100' },
-      { title: 'Backend, Node.js, AWS & K8s Deep-Dive Q&As (15 Questions)', file: 'staff-architect-forge/04-month3-theory-and-applied-ai/03-backend-nodejs-aws-k8s.md', stars: '★★★', freq: '2024–26 · ~82/100' },
+      { title: 'Backend, Idempotency, Redis Stampede & Saga Q&As', file: 'staff-architect-forge/04-month3-theory-and-applied-ai/03-backend-nodejs-aws-k8s.md', stars: '★★★', freq: '2024–26 · ~82/100' },
     ],
   },
   {
-    partTitle: 'Part V — Applied AI, RAG & Multi-Agent Systems (2024–2026 JS-First)',
+    partTitle: 'Part IV — Applied AI, RAG & Multi-Agent Runbook (2024–2026 Core)',
     chapters: [
       { title: 'Applied AI, RAG, Multi-Agent & JS Libraries Guide (15 Q&As)', file: 'staff-architect-forge/04-month3-theory-and-applied-ai/01-applied-ai-rag-multi-agent.md', stars: '★★★', freq: '2024–26 · ~90/100' },
-      { title: 'Pure JavaScript Applied AI, RAG & Multi-Agent Drills (Runnable)', file: 'staff-architect-forge/03-month2-lld-react-python-db/06-js-applied-ai-rag-agents-drills.js', stars: '★★★', freq: '2024–26 · ~86/100' },
-      { title: 'Real-World Production Scenarios (2025–2027)', file: 'staff-architect-forge/04-month3-theory-and-applied-ai/04-real-world-scenarios-2025-2027.md', stars: '★★★', freq: '2025–26 · ~80/100' },
-      { title: 'Python AI Bridge Drills (Optional Secondary Bridge)', file: 'staff-architect-forge/03-month2-lld-react-python-db/04-python-ai-bridge-drills.py', stars: '★☆☆', freq: '2024–26 · ~30/100' },
+      { title: 'Real-World Production Incident & Security Scenarios (2025–2026)', file: 'staff-architect-forge/04-month3-theory-and-applied-ai/04-real-world-scenarios-2025-2027.md', stars: '★★★', freq: '2025–26 · ~80/100' },
     ],
   },
   {
-    partTitle: 'Part VI — DSA, Async Concurrency & Round 2 Machine Coding (2024–2026)',
-    chapters: [
-      { title: 'Basic-to-Intermediate DSA (15 Problems + Tests)', file: 'staff-architect-forge/02-month1-core-dsa-and-js/01-basic-to-intermediate-dsa.js', stars: '★★★', freq: '2024–26 · ~84/100' },
-      { title: 'Advanced DSA: Trees, Graphs, Heaps & DP (12 Problems)', file: 'staff-architect-forge/02-month1-core-dsa-and-js/02-advanced-dsa-trees-graphs-dp.js', stars: '★★☆', freq: '2024–26 · ~60/100' },
-      { title: 'JS Async, Rate Limiters & Concurrency Core (18 Suites)', file: 'staff-architect-forge/02-month1-core-dsa-and-js/03-js-async-machine-coding.js', stars: '★★★', freq: '2024–26 · ~90/100' },
-      { title: 'India Round 2 LLD / Machine Coding Solutions (4 Suites)', file: 'staff-architect-forge/03-month2-lld-react-python-db/01-lld-machine-coding-solutions.js', stars: '★★★', freq: '2024–26 · ~82/100' },
-      { title: '2026 India Product-to-Service Coding Pack (9 Suites)', file: 'staff-architect-forge/03-month2-lld-react-python-db/02-2026-india-profile-coding-pack.js', stars: '★★★', freq: '2024–26 · ~84/100' },
-    ],
-  },
-  {
-    partTitle: 'Part VII — Staff System Design (10 Complete 2024–2026 Blueprints)',
+    partTitle: 'Part V — Core Staff System Design Runbook (★★★ High-ROI Blueprints)',
     chapters: [
       { title: '45-Min Staff Whiteboard Framework & Decision Matrix', file: 'system-design/README.md', stars: '★★★', freq: '2024–26 · ~90/100' },
       { title: 'Design 01: Multi-Tenant RAG & Prompt Platform (Fuel-ix)', file: 'staff-architect-forge/05-month4-staff-system-design/01-fuelix-multi-tenant-rag-platform.md', stars: '★★★', freq: '2024–26 · ~88/100' },
       { title: 'Design 02: Multi-Agent Log Triage (ADEPT)', file: 'staff-architect-forge/05-month4-staff-system-design/02-adept-multi-agent-log-triage.md', stars: '★★★', freq: '2024–26 · ~78/100' },
       { title: 'Design 03: Ephemeral K8s Sandboxes for 3,000+ Customers (Alkami)', file: 'staff-architect-forge/05-month4-staff-system-design/03-alkami-k8s-ephemeral-sandboxes.md', stars: '★★★', freq: '2024–26 · ~72/100' },
-      { title: 'Design 04: Real-Time 70+ Lang Text & Voice Translation (TELUS)', file: 'staff-architect-forge/05-month4-staff-system-design/04-telus-realtime-text-voice-translation.md', stars: '★★☆', freq: '2024–26 · ~44/100' },
       { title: 'Design 05: Distributed Rate Limiter & API Gateway', file: 'staff-architect-forge/05-month4-staff-system-design/05-distributed-rate-limiter-and-api-gateway.md', stars: '★★★', freq: '2024–26 · ~86/100' },
       { title: 'Design 06: Idempotent Payment & Double-Entry Ledger', file: 'staff-architect-forge/05-month4-staff-system-design/06-idempotent-payment-and-ledger-system.md', stars: '★★★', freq: '2024–26 · ~84/100' },
-      { title: 'Design 07: URL Shortener & ClickHouse Analytics', file: 'staff-architect-forge/05-month4-staff-system-design/07-url-shortener-and-analytics-pipeline.md', stars: '★★★', freq: '2024–26 · ~74/100' },
       { title: 'Design 08: Real-Time Notifications & Activity Feed', file: 'staff-architect-forge/05-month4-staff-system-design/08-realtime-notifications-and-activity-feed.md', stars: '★★★', freq: '2024–26 · ~80/100' },
       { title: 'Design 09: Distributed Webhook Delivery & Job Scheduler', file: 'staff-architect-forge/05-month4-staff-system-design/09-distributed-webhook-and-job-scheduler.md', stars: '★★★', freq: '2024–26 · ~76/100' },
       { title: 'Design 10: Scalable Autocomplete & Hybrid Search', file: 'staff-architect-forge/05-month4-staff-system-design/10-scalable-autocomplete-and-hybrid-search.md', stars: '★★★', freq: '2024–26 · ~78/100' },
     ],
   },
   {
-    partTitle: 'Part VIII — Behavioral STAR Bank, Resume Audit & Checklist',
+    partTitle: 'Part VI — Behavioral STAR Bank, Resume Audit & Fast-Track Checklist',
     chapters: [
       { title: 'STAR Stories & Resume Reality Check', file: 'staff-architect-forge/06-month5-behavioral-and-mocks/01-star-stories-and-resume-audit.md', stars: '★★★', freq: '2024–26 · ~90/100' },
-      { title: 'Master 2027 Coding & System Design Checklist', file: 'staff-architect-forge/06-month5-behavioral-and-mocks/02-master-2027-checklist.md', stars: '★★★', freq: '2024–26 · Checklist' },
-      { title: 'Mock Interview Scorecard Log', file: 'staff-architect-forge/06-month5-behavioral-and-mocks/03-mock-interview-scorecard-log.md', stars: '★★☆', freq: '2024–26 · Scorecard' },
+      { title: 'Master 2–3 Month Pre-Interview Fast-Track Checklist', file: 'staff-architect-forge/06-month5-behavioral-and-mocks/02-master-2027-checklist.md', stars: '★★★', freq: '2024–26 · Checklist' },
     ],
   },
 ];
@@ -620,9 +596,9 @@ compileDocument(
   HTML_OUT,
   PDF_OUT,
   {
-    badge: `${projTitle} (${PROFILE.prepYear})`,
-    title: `${escapeHtml(projTitle)}<br/>Engineering &amp; Systems Playbook`,
-    subtitle: projTagline,
+    badge: `${projTitle} (${PROFILE.prepYear}) • 2–3 Month Runbook`,
+    title: `${escapeHtml(projTitle)}<br/>2–3 Month Pre-Interview Runbook`,
+    subtitle: `${PROFILE.project?.prepCycleLabel || '10-Week Runbook'} • Only Specific 2024–2026 High-ROI Concepts, Questions &amp; System Designs`,
   },
   chromePath,
   skipArchive

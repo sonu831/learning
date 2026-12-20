@@ -31,7 +31,7 @@ Use this skill whenever adding study content, updating resume details, or modify
    - *(Note: All `mermaid` blocks compile cleanly to SVG inside `make pdf` via Chrome headless—avoid HTML tags inside Mermaid node labels and quote labels containing parentheses/brackets.)*
 3. **Register the file everywhere:**
    - Add to `TRACKED_FILES` in `scripts/sync-profile-and-tags.mjs` (so it gets `Version | Year | Last-Read` tracking).
-   - Add to `PARTS` (and `PRD_PARTS` if roadmap/PRD-related) in `scripts/build-textbook.mjs`.
+   - Add to `PARTS` (and `PRD_PARTS` if roadmap/PRD-related) in `scripts/build-textbook.mjs` **only** if it is a core `★★★` pre-interview concept/Q&A/HLD for the 2–3 month runbook PDF (keep raw `.js`/`.ts`/`.py` drills in `npm test`, not in the PDF).
    - Link it in the local folder's `README.md` AND root `README.md` (if runnable, wire into `package.json` `test:month1` or `test:month2`).
 4. **Verify:**
    ```bash

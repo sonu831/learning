@@ -4,7 +4,7 @@
 > **Project:** `learning-interview-readiness-2027` — **Learning & Interview Readiness 2027**
 > **Owner:** Yogendra Singh | Staff Full Stack & AI Engineer | Solutions Architect (`13 years (05/2014 – Present)`, AWS Certified Solutions Architect – Associate (SAA-C03))
 > **Focus:** Staff Full Stack & AI Architect Atlas — Production Engineering, Distributed Systems, Applied AI & Coding Suites
-> **Active Cycle:** `2027` (20 Weeks: Jan – May 2027) — reusable across future cycles via [profile/resume-profile.json](./profile/resume-profile.json)
+> **Active Cycle:** `2027` (10-Week Focused Runbook (2–3 Months, 2027)) — reusable across future cycles via [profile/resume-profile.json](./profile/resume-profile.json)
 <!-- PROJECT_HEADER_END -->
 
 ---

@@ -5,13 +5,13 @@
 > **Project:** `learning-interview-readiness-2027` — **Learning & Interview Readiness 2027**
 > **Owner:** Yogendra Singh | Staff Full Stack & AI Engineer | Solutions Architect (`13 years (05/2014 – Present)`, AWS Certified Solutions Architect – Associate (SAA-C03))
 > **Focus:** Staff Full Stack & AI Architect Atlas — Production Engineering, Distributed Systems, Applied AI & Coding Suites
-> **Active Cycle:** `2027` (20 Weeks: Jan – May 2027) — reusable across future cycles via [profile/resume-profile.json](./profile/resume-profile.json)
+> **Active Cycle:** `2027` (10-Week Focused Runbook (2–3 Months, 2027)) — reusable across future cycles via [profile/resume-profile.json](./profile/resume-profile.json)
 <!-- PROJECT_HEADER_END -->
 
 ---
 
 ## 1. Objective & Problem Statement
-Transition into **Staff Full Stack & AI Engineer**, **Lead AI Solution Engineer**, or **Solutions Architect** roles across Tier-1 Indian product companies, global AI consultancies, and remote US/EU/GCC teams by systematically closing coding, system design, Applied AI, and bar-raiser gaps over a structured 4–5 month cycle.
+Transition into **Staff Full Stack & AI Engineer**, **Lead AI Solution Engineer**, or **Solutions Architect** roles across Tier-1 Indian product companies, global AI consultancies, and GCCs using a **focused 2–3 Month (10-Week) Pre-Interview Runbook**—covering ONLY high-ROI `2024–2026` (`★★★`) concepts, architectures, and coding drills instead of an endless study loop.
 
 ### Verified Profile Baseline (Auto-Synced)
 <!-- RESUME_PROFILE_START -->
@@ -42,12 +42,11 @@ Transition into **Staff Full Stack & AI Engineer**, **Lead AI Solution Engineer*
 
 | Pillar | Folder | Acceptance Criteria (Done = Pass) |
 |---|---|---|
-| **M1: Core DSA, JS & TS** | `JS/`, `staff-architect-forge/02-month1-*` | 57 runnable test suites green (`npm run test:month1`); 2 random R1 problems solved blank in <= 45 min |
-| **M2: LLD, React, Node, DB, JS AI** | `react/`, `nodejs/`, `staff-architect-forge/03-month2-*` | 30 runnable suites green (`npm run test:month2`); 1 Backend LLD + 1 React UI build <= 75 min |
-| **M3: Deep Theory & Cloud** | `aws/`, `staff-architect-forge/04-month3-*` | >= 8.5/10 on Mode D rapid-fire across AI/RAG, React/MFE, Node/AWS/K8s |
-| **M4: Staff System Design** | `system-design/`, `staff-architect-forge/05-month4-*` | All 10 blueprints whiteboard-ready in 45 min (4 resume anchors + 6 fintech/scale) |
-| **M5: Behavioral & Loops** | `staff-architect-forge/06-month5-*` | 6 crisp STAR stories, metric-backed resume PDF, scorecard tracking |
-| **Knowledge Compiler** | `scripts/build-textbook.mjs`, `book/` | Single command `npm run build:book` compiles repo into Textbook PDF + PRD PDF |
+| **W1–W3: Core JS/TS, DSA & React** | `JS/`, `react/`, `02-month1-*` | Run `npm run test:month1` green; master top `★★★` JS/React/Async drills |
+| **W4–W6: Node, DB, AWS/K8s & LLD** | `nodejs/`, `aws/`, `03-month2-*` | Run `npm run test:month2` green; master Idempotency, Postgres/Mongo, EKS & 2 LLD patterns |
+| **W7–W8: Applied AI & Core HLD** | `04-month3-*`, `05-month4-*` | Drill Hybrid RAG/Agents (`★★★`) + whiteboard top 8 `★★★` HLD blueprints in 45m |
+| **W9–W10: STAR Stories & Mocks** | `06-month5-*`, `01-market-playbook/` | 6 metric-backed STAR stories + Mode B/C/D mocks `>= 8.5/10` |
+| **Runbook PDF Compiler** | `scripts/build-textbook.mjs`, `book/` | `npm run build:book` compiles ONLY must-know `★★★` concepts & architectures (zero test-code bloat) |
 
 ---
 
@@ -61,4 +60,4 @@ Transition into **Staff Full Stack & AI Engineer**, **Lead AI Solution Engineer*
 ## 5. Success Metrics (KPIs)
 - **Automated Code Coverage:** `87/87` coding, Applied AI JS & LLD assertion suites passing (`npm test`).
 - **Mock Bar-Raiser Threshold:** `>= 8.5/10` across Mode B (System Design), Mode C (Live Coding), and Mode D (Rapid-Fire) logged in `03-mock-interview-scorecard-log.md`.
-- **Timeline Adherence:** 100% completion of Month 1–5 Pass Gates by **May 2027**.
+- **Timeline Adherence:** Complete Weeks 1–10 Runbook Pass Gates in **2–3 Months** and enter live interview loops immediately.
