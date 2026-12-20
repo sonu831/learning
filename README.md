@@ -9,11 +9,13 @@
 ## 1. Quick Commands
 
 ```bash
-npm test                                  # Run all 79 JS, Node.js, TypeScript & Python suites
-npm run sync:resume                       # Detect resume changes & sync version/year/read tags across repo
-npm run mark:read -- --list               # View reading progress & dates for all 38 chapters
-npm run mark:read -- react/01             # Mark a file as read today (or add `mastered`)
-npm run build:book                        # Sync profile + compile Textbook PDF & PRD PDF in book/
+make setup                            # Copy .env.example -> .env & install dependencies
+make test                             # Run all 79 JS, Node.js, TypeScript & Python suites
+make pdf                              # Smart incremental rebuild of Textbook & PRD PDFs
+make watch                            # Auto-rebuild PDFs whenever any study file changes
+make sync                             # Sync resume profile & v2027.x year/read tags across repo
+make list                             # View 2027 reading progress & dates for all 39 chapters
+make read FILE=react/01               # Mark a file as read today
 ```
 
 ---
@@ -56,6 +58,7 @@ npm run build:book                        # Sync profile + compile Textbook PDF 
 | **`system-design/`** | `#SystemDesign` `#HLD` | [system-design/README.md](./system-design/README.md) — 45-min pacing framework, DB/Cache/Queue matrix & links to all 10 blueprints |
 | **`scripts/`** | `#Automation` | [build-textbook.mjs](./scripts/build-textbook.mjs) — Compiles all repo chapters into PDF Textbook & PDF PRD |
 | **`book/`** | `#PDF` `#OfflineStudy` | [Staff-AI-Architect-2027-Textbook.pdf](./book/Staff-AI-Architect-2027-Textbook.pdf) & [Staff-AI-Architect-2027-PRD.pdf](./book/Staff-AI-Architect-2027-PRD.pdf) |
+| **`Makefile` & `.env.example`** | `#Automation` `#NodeJS` `#Python` | [Makefile](./Makefile), [.env.example](./.env.example), [requirements.txt](./requirements.txt) — One-command test/PDF watch & Python/Node env template |
 | **`resume/`** | `#Profile` | Updated resume source ([Yogenddra_Resume_Latest_2027.docx](./resume/Yogenddra_Resume_Latest_2027.docx)) |
 
 ---

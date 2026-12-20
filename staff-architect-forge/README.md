@@ -28,6 +28,7 @@
 - [01-applied-ai-rag-multi-agent.md](./04-month3-theory-and-applied-ai/01-applied-ai-rag-multi-agent.md) — `#M3-Mar2027` `#AppliedAI` `#RAG`
 - [02-frontend-react-nextjs-mfe.md](./04-month3-theory-and-applied-ai/02-frontend-react-nextjs-mfe.md) — `#M3-Mar2027` `#Frontend` `#MFE`
 - [03-backend-nodejs-aws-k8s.md](./04-month3-theory-and-applied-ai/03-backend-nodejs-aws-k8s.md) — `#M3-Mar2027` `#NodeJS` `#AWS` `#K8s`
+- [04-real-world-scenarios-2025-2027.md](./04-month3-theory-and-applied-ai/04-real-world-scenarios-2025-2027.md) — `#M3-Mar2027` `#RealWorld` `#2025-2027`
 
 ## 4. Month 4 (Apr 2027): 45-Min Staff System Design (`05-month4-staff-system-design/`)
 - [01-fuelix-multi-tenant-rag-platform.md](./05-month4-staff-system-design/01-fuelix-multi-tenant-rag-platform.md) — `#M4-Apr2027` `#Resume-Anchor`

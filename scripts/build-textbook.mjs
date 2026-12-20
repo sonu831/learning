@@ -86,6 +86,7 @@ const PARTS = [
     partTitle: 'Part V — Applied AI, RAG & Multi-Agent Systems',
     chapters: [
       { title: 'Applied AI, RAG, Multi-Agent & n8n Q&As (15 Questions)', file: 'staff-architect-forge/04-month3-theory-and-applied-ai/01-applied-ai-rag-multi-agent.md' },
+      { title: 'Real-World Production Scenarios (2025–2027)', file: 'staff-architect-forge/04-month3-theory-and-applied-ai/04-real-world-scenarios-2025-2027.md' },
       { title: 'Python AI Bridge Drills: RRF, Async Pool & Chunking (Runnable)', file: 'staff-architect-forge/03-month2-lld-react-python-db/04-python-ai-bridge-drills.py' },
     ],
   },

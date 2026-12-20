@@ -1,0 +1,58 @@
+.DEFAULT_GOAL := help
+
+TEXTBOOK_PDF := book/Staff-AI-Architect-2027-Textbook.pdf
+PRD_PDF      := book/Staff-AI-Architect-2027-PRD.pdf
+
+SOURCE_FILES := \
+	PRD.md \
+	profile/resume-profile.json \
+	scripts/build-textbook.mjs \
+	scripts/sync-profile-and-tags.mjs \
+	$(wildcard JS/*.md JS/*.js) \
+	$(wildcard react/*.md) \
+	$(wildcard nodejs/*.md nodejs/*.js) \
+	$(wildcard aws/*.md) \
+	$(wildcard system-design/*.md) \
+	$(wildcard staff-architect-forge/*.md) \
+	$(wildcard staff-architect-forge/*/*.md staff-architect-forge/*/*.js staff-architect-forge/*/*.ts staff-architect-forge/*/*.py)
+
+.PHONY: help setup test sync pdf book watch read list clean
+
+help: ## Show available interview atlas commands
+	@echo ""
+	@echo "Yogendra Singh — 2027 Staff & AI Architect Interview Atlas"
+	@echo "----------------------------------------------------------"
+	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  make %-10s %s\n", $$1, $$2}'
+	@echo ""
+
+setup: ## Initialize .env from .env.example and install npm dependencies
+	@test -f .env || cp .env.example .env
+	npm install
+	@node -v && python3 --version
+
+test: ## Run all 79 JS, Node.js, TypeScript & Python test suites
+	npm test
+
+sync: ## Sync resume profile, version tags (v2027.x), and read headers
+	npm run sync:resume
+
+$(TEXTBOOK_PDF) $(PRD_PDF): $(SOURCE_FILES)
+	npm run build:book
+
+pdf: $(TEXTBOOK_PDF) ## Rebuild latest Textbook PDF & PRD PDF only if any source changed
+
+book: ## Force-rebuild Textbook PDF & PRD PDF unconditionally
+	npm run build:book
+
+watch: ## Watch repo files and auto-rebuild PDFs whenever anything changes
+	node scripts/watch-and-build.mjs
+
+list: ## Show 2027 reading progress & last-read dates across all chapters
+	npm run mark:read -- --list
+
+read: ## Mark a file read today (usage: make read FILE=react/01)
+	@test -n "$(FILE)" || (echo "Usage: make read FILE=react/01" && exit 1)
+	npm run mark:read -- $(FILE)
+
+clean: ## Remove generated intermediate HTML files in book/
+	rm -f book/*.html

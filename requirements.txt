@@ -1,0 +1,11 @@
+# Core Python AI Bridge drills (`04-python-ai-bridge-drills.py`) use Python 3 stdlib only.
+# Optional packages below are for local RAG / FastAPI / Agent / Eval prototyping:
+# fastapi>=0.115.0
+# pydantic>=2.9.0
+# httpx>=0.27.0
+# openai>=1.50.0
+# anthropic>=0.39.0
+# langgraph>=0.2.0
+# ragas>=0.2.0
+# python-dotenv>=1.0.1
+# pytest>=8.3.0
