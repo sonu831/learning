@@ -182,7 +182,13 @@ function readChapterAsHtml(relPath) {
   }
   const langMap = { '.js': 'javascript', '.ts': 'typescript', '.py': 'python' };
   const lang = langMap[ext] || 'text';
-  return marked.parse(`\`\`\`${lang}\n${raw}\n\`\`\``);
+  const lines = raw.split('\n');
+  const testStartIdx = lines.findIndex((line) => /^\s*(?:\/\/|#)\s*Self-Tests\b/.test(line));
+  const trimmedCode =
+    testStartIdx !== -1
+      ? `${lines.slice(0, testStartIdx).join('\n').trimEnd()}\n\n${ext === '.py' ? '#' : '//'} [Self-test assertions omitted from PDF to save reading time — run: npm test]`
+      : raw;
+  return marked.parse(`\`\`\`${lang}\n${trimmedCode}\n\`\`\``);
 }
 
 function buildHtml(parts, { badge, title, subtitle }) {

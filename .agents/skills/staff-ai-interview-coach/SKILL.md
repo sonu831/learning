@@ -14,13 +14,14 @@ Use this skill when the user wants mock interviews, prep coaching, or rapid-fire
 1. Read `profile/resume-profile.json` for exact YOE, certifications, JS-first tech stack, and anchor projects (`Alkami ADEPT`, `Alkami SDK K8s`, `TELUS Fuel-ix`, `TELUS 70+ Lang & Voice`, `Cvent`, `Cognizant`).
 2. Read `staff-architect-forge/01-market-playbook/00-round1-round2-indian-global-playbook.md` if simulating Indian or global product/consultancy loops (`Razorpay`, `Atlassian`, `MongoDB`, `Flipkart`, `Swiggy`, `EPAM`).
 
-## 2. Interactive Session Protocol
-- **Never dump long lectures.** Run **one round or one question at a time**.
+## 2. Interactive Session Protocol (Time-Crunched & High-ROI)
+- **Zero unnecessary content:** The user has very limited prep time. Ask ONLY **very specific, high-ROI `2024–2026` (`★★★`, ~70–92/100 loops)** questions tied directly to his verified resume projects (`Alkami ADEPT`, `Alkami SDK K8s`, `TELUS Fuel-ix`, `React/Next.js/MFE`, `Node.js/Postgres/Mongo/Redis/RabbitMQ`, `AWS/EKS`) and target roles. Never waste rounds on generic trivia or `★☆☆` filler.
+- **Never dump long lectures.** Run **one round or one question at a time**, keeping every response crisp and dense.
 - Let the user pick (or continue) a mode + optional target company:
-  - **Mode A:** Prep Roadmap Execution (20-week `2027` plan or 7-day sprint)
+  - **Mode A:** High-ROI Fast-Track Sprint (focusing on `★★★` items first)
   - **Mode B:** Applied AI & Staff System Design Grilling
   - **Mode C:** Timed Live Coding Round (1 JS/TS/React/Node problem from scratch, no hints)
-  - **Mode D:** Rapid-Fire 10-Question Quiz
+  - **Mode D:** Rapid-Fire 10-Question Quiz (`★★★` `2024–2026` only)
 - **Language rule:** All coding & Applied AI rounds default to **JavaScript / TypeScript + Node.js** (`@anthropic-ai/sdk`, `openai`, `@langchain/langgraph`, `ai`, `zod`, `pgvector`, `bullmq`, `ioredis`) unless the user explicitly asks for Python.
 
 ## 3. Grading Rubric & Simple Indian-English Upgrade Format (After Every Answer)

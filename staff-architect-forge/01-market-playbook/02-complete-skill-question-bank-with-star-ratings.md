@@ -7,7 +7,8 @@ Covering **100% of your verified resume skills** across **Product Companies**, *
 ---
 
 ## Recency Filter & Ask-Frequency Calibration (Last 2–3 Years Only: `2024–2026`)
-- **Strict 2024–2026 Window:** Outdated pre-2023 trivia is removed. Every question reflects **2024–2026** hiring loops (10–14 YOE Senior/Staff Full Stack & AI Architect).
+- **Strict 2024–2026 Window:** Outdated pre-2023 trivia is removed. Every question reflects **2024–2026** hiring loops (10–14 YOE Senior/Staff Full Stack & AI Architect), strictly tied to your resume.
+- **Short-on-Time Priority Rule:** If you have limited prep time, **cover `★★★` rows first** (~80% of interview passes) and **skip `★☆☆` rows** (`<35/100 loops`) unless required by a specific JD.
 - **How Importance & "How Many Times Asked" Are Labeled:**
   - `★★★` (**Critical Core — Asked `~70–92x` per 100 loops · `2024–26`**): Core pass/fail filter across rounds.
   - `★★☆` (**Key Differentiator — Asked `~40–65x` per 100 loops · `2024–26`**): Separates Staff/Architect from Senior.
