@@ -19,10 +19,10 @@ import { Marked } from 'marked';
 const ROOT = path.resolve(import.meta.dirname, '..');
 const PROFILE = JSON.parse(fs.readFileSync(path.join(ROOT, 'profile/resume-profile.json'), 'utf8'));
 const OUT_DIR = path.join(ROOT, 'book');
-const HTML_OUT = path.join(OUT_DIR, 'Staff-AI-Architect-2027-Textbook.html');
-const PDF_OUT = path.join(OUT_DIR, 'Staff-AI-Architect-2027-Textbook.pdf');
-const PRD_HTML_OUT = path.join(OUT_DIR, 'Staff-AI-Architect-2027-PRD.html');
-const PRD_PDF_OUT = path.join(OUT_DIR, 'Staff-AI-Architect-2027-PRD.pdf');
+const HTML_OUT = path.join(OUT_DIR, 'FullStack-AI-Architect-Atlas.html');
+const PDF_OUT = path.join(OUT_DIR, 'FullStack-AI-Architect-Atlas.pdf');
+const PRD_HTML_OUT = path.join(OUT_DIR, 'Career-Prep-PRD.html');
+const PRD_PDF_OUT = path.join(OUT_DIR, 'Career-Prep-PRD.pdf');
 
 const CHROME_CANDIDATES = [
   '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
@@ -476,9 +476,9 @@ compileDocument(
   HTML_OUT,
   PDF_OUT,
   {
-    badge: '2027 Interview Master Textbook',
-    title: 'Staff Full Stack &amp; AI Architect<br/>Complete Preparation Guide',
-    subtitle: '20-Week Roadmap (Jan – May 2027) • JavaScript, React, Node.js, AWS/K8s, Applied AI, DSA, LLD & 10 System Designs',
+    badge: `Full Stack & AI Architect Atlas (${PROFILE.prepYear})`,
+    title: 'Full Stack &amp; AI Architect Atlas<br/>Engineering &amp; Systems Playbook',
+    subtitle: 'JavaScript, TypeScript, React, Next.js, Node.js, AWS/K8s, Applied AI, DSA, LLD & 10 System Designs',
   },
   chromePath
 );
@@ -488,8 +488,8 @@ compileDocument(
   PRD_HTML_OUT,
   PRD_PDF_OUT,
   {
-    badge: '2027 Interview Preparation PRD',
-    title: 'Yogendra Singh — 2027 Interview Atlas<br/>Product Requirements &amp; Execution Plan',
+    badge: `Career Preparation PRD (${PROFILE.prepYear})`,
+    title: 'Full Stack &amp; AI Architect Atlas<br/>Preparation PRD &amp; Execution Plan',
     subtitle: 'Target Roles, Company Loops, Weekly Pass Gates, Coding Matrix & Scorecard',
   },
   chromePath

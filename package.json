@@ -1,8 +1,8 @@
 {
-  "name": "yogendra-staff-ai-interview-atlas",
+  "name": "architect-atlas",
   "version": "1.0.0",
   "private": true,
-  "description": "Yogendra Singh's 2027 Staff Full Stack & AI Architect Interview Atlas — Learning, Profile, Coding Suites, System Design & Textbook/PRD Compiler",
+  "description": "Full Stack & AI Architect Atlas — Production Engineering, Distributed Systems, Applied AI, Coding Suites & Living Architecture Textbook",
   "scripts": {
     "test:js-core": "node JS/02-js-polyfills-and-output-puzzles.js",
     "test:node-core": "node nodejs/02-nodejs-coding-and-output-traps.js",

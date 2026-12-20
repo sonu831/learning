@@ -1,8 +1,8 @@
-# PRD — Yogendra Singh: 2027 Staff Full Stack & AI Architect Interview Atlas
+# PRD — Full Stack & AI Architect Atlas (`architect-atlas`)
 
 > **Tracking:** `Version: v2027.1.0 | Year: 2027 (#Year-2027) | Last-Read: Unread | Status: [ ] Unread`
-> **Project Code:** `yogendra-staff-ai-interview-atlas` | **Owner:** Yogendra Singh (`13 YOE`, AWS SAA-C03)
-> **Timeline:** 20 Weeks (**Jan – May 2027**) | **Target Launch Window:** Q1–Q2 2027
+> **Project Code:** `architect-atlas` | **Owner:** Yogendra Singh (`13 YOE`, AWS SAA-C03)
+> **Active Cycle:** `prepYear: 2027` (20 Weeks: Jan – May 2027) | **Reusable Across Future Cycles** (`2027`, `2028+`)
 
 ---
 
@@ -49,7 +49,7 @@ Transition into **Staff Full Stack & AI Engineer**, **Lead AI Solution Engineer*
 
 ## 4. Non-Functional Requirements & Guardrails
 - **Zero Fluff / Profile-Strict:** Every problem must map directly to verified resume stack (`React`, `Next.js`, `MFE`, `TS/JS`, `Node.js`, `Postgres`, `MongoDB`, `Redis`, `RabbitMQ`, `AWS/K8s`, `RAG/Agents`).
-- **Offline Study Portability:** Everything builds cleanly into `book/Staff-AI-Architect-2027-Textbook.pdf` and `book/Staff-AI-Architect-2027-PRD.pdf`.
+- **Offline Study Portability:** Everything builds cleanly into `book/FullStack-AI-Architect-Atlas.pdf` and `book/Career-Prep-PRD.pdf`.
 - **Automated Verification:** `npm test` must exit `0` across all JS, Node.js, TypeScript, and Python assertions before any push.
 
 ---

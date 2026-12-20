@@ -1,8 +1,8 @@
-# Yogendra Singh — Staff & AI Architect Interview Atlas (`2027 Prep`)
+# Full Stack & AI Architect Atlas (`architect-atlas`)
 
-> **Project Name:** `yogendra-staff-ai-interview-atlas`
-> **Profile:** Yogendra Singh | Staff Full Stack & AI Engineer | Solutions Architect (`13 YOE`, AWS SAA-C03)
-> **Timeline:** 20 Weeks (**Jan – May 2027**) | **Target Loops:** Razorpay, Atlassian, MongoDB, Flipkart, Swiggy, EPAM, Global Remote AI SaaS
+> **Project Name:** `architect-atlas` (Evergreen Portfolio & Living Engineering Playbook)
+> **Owner:** Yogendra Singh | Staff Full Stack & AI Engineer | Solutions Architect (`13 YOE`, AWS SAA-C03)
+> **Active Prep Cycle:** `2027` (20 Weeks: Jan – May 2027 — reusable across `2028+` by bumping `prepYear` in `profile/resume-profile.json`)
 
 ---
 
@@ -39,7 +39,7 @@ make read FILE=react/01               # Mark a file as read today
 
 ---
 
-## 2. Complete Repository Structure & Content Map
+## 3. Complete Repository Structure & Content Map
 
 | Folder / File | Purpose & Tags | What's Inside |
 |---|---|---|
@@ -57,7 +57,7 @@ make read FILE=react/01               # Mark a file as read today
 | **`aws/`** | `#AWS` `#SAA-C03` `#Kubernetes` | [aws/README.md](./aws/README.md) — ECS/EKS/Lambda, VPC Endpoints, cost levers, EKS `NetworkPolicy`/`ResourceQuota`, multi-stage Docker |
 | **`system-design/`** | `#SystemDesign` `#HLD` | [system-design/README.md](./system-design/README.md) — 45-min pacing framework, DB/Cache/Queue matrix & links to all 10 blueprints |
 | **`scripts/`** | `#Automation` | [build-textbook.mjs](./scripts/build-textbook.mjs) — Compiles all repo chapters into PDF Textbook & PDF PRD |
-| **`book/`** | `#PDF` `#OfflineStudy` | [Staff-AI-Architect-2027-Textbook.pdf](./book/Staff-AI-Architect-2027-Textbook.pdf) & [Staff-AI-Architect-2027-PRD.pdf](./book/Staff-AI-Architect-2027-PRD.pdf) |
+| **`book/`** | `#PDF` `#OfflineStudy` | [FullStack-AI-Architect-Atlas.pdf](./book/FullStack-AI-Architect-Atlas.pdf) & [Career-Prep-PRD.pdf](./book/Career-Prep-PRD.pdf) |
 | **`Makefile` & `.env.example`** | `#Automation` `#NodeJS` `#Python` | [Makefile](./Makefile), [.env.example](./.env.example), [requirements.txt](./requirements.txt) — One-command test/PDF watch & Python/Node env template |
 | **`resume/`** | `#Profile` | Updated resume source ([Yogenddra_Resume_Latest_2027.docx](./resume/Yogenddra_Resume_Latest_2027.docx)) |
 

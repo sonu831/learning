@@ -1,7 +1,7 @@
 .DEFAULT_GOAL := help
 
-TEXTBOOK_PDF := book/Staff-AI-Architect-2027-Textbook.pdf
-PRD_PDF      := book/Staff-AI-Architect-2027-PRD.pdf
+TEXTBOOK_PDF := book/FullStack-AI-Architect-Atlas.pdf
+PRD_PDF      := book/Career-Prep-PRD.pdf
 
 SOURCE_FILES := \
 	PRD.md \
@@ -20,8 +20,8 @@ SOURCE_FILES := \
 
 help: ## Show available interview atlas commands
 	@echo ""
-	@echo "Yogendra Singh — 2027 Staff & AI Architect Interview Atlas"
-	@echo "----------------------------------------------------------"
+	@echo "Full Stack & AI Architect Atlas (architect-atlas)"
+	@echo "-------------------------------------------------"
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  make %-10s %s\n", $$1, $$2}'
 	@echo ""
 
