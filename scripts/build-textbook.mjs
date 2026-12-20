@@ -598,7 +598,7 @@ compileDocument(
   {
     badge: `${projTitle} (${PROFILE.prepYear}) • 2–3 Month Runbook`,
     title: `${escapeHtml(projTitle)}<br/>2–3 Month Pre-Interview Runbook`,
-    subtitle: `${PROFILE.project?.prepCycleLabel || '10-Week Runbook'} • Only Specific 2024–2026 High-ROI Concepts, Questions &amp; System Designs`,
+    subtitle: `${PROFILE.project?.prepCycleLabel || '10-Week Runbook'} • Only Specific 2024–2026 High-ROI Concepts, Questions & System Designs`,
   },
   chromePath,
   skipArchive
