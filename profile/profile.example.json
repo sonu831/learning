@@ -28,10 +28,10 @@
     ]
   },
   "skills": {
-    "frontend": ["React.js", "Next.js", "TypeScript"],
-    "backendAndCloud": ["Node.js", "AWS", "Kubernetes", "Docker"],
-    "appliedAI": ["RAG", "Multi-Agent Systems", "LLM Integration"],
-    "databasesAndTools": ["PostgreSQL", "MongoDB", "Redis", "RabbitMQ"]
+    "frontend": ["React.js", "Next.js", "Micro-Frontends", "TypeScript", "JavaScript (ES6+)"],
+    "backendAndCloud": ["Node.js", "Express.js", "AWS", "Kubernetes", "Docker"],
+    "appliedAI": ["RAG (Hybrid + RRF)", "Multi-Agent Systems (LangGraph.js)", "LLM SDKs (@anthropic-ai/sdk, openai, Vercel AI SDK)", "Zod", "n8n"],
+    "databasesAndTools": ["PostgreSQL (pgvector)", "MongoDB", "Redis", "RabbitMQ", "Datadog", "Jest"]
   },
   "anchorProjects": [
     {

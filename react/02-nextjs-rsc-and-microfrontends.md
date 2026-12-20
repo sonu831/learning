@@ -1,7 +1,7 @@
 # Next.js App Router, RSC & Micro-Frontends Architecture
 
 > **Tags:** `#2027-Plan` `#M3-Mar2027` `#NextJS` `#MFE` `#Architecture` | **Status:** `[ ] Mastered`
-> **Tracking:** `Version: v2027.1.3 | Year: 2027 (#Year-2027) | Last-Read: Unread | Status: [ ] Unread`
+> **Tracking:** `Version: v2027.1.4 | Year: 2027 (#Year-2027) | Last-Read: Unread | Status: [ ] Unread`
 
 ---
 

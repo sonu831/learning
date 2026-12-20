@@ -34,6 +34,7 @@ staff-architect-forge/
 - [03-react-ui-coding-drills.md](./03-month2-lld-react-python-db/03-react-ui-coding-drills.md) (10 patterns)
 - [04-python-ai-bridge-drills.py](./03-month2-lld-react-python-db/04-python-ai-bridge-drills.py) (7 suites)
 - [05-db-mongo-postgres-coding-drills.md](./03-month2-lld-react-python-db/05-db-mongo-postgres-coding-drills.md)
+- [06-js-applied-ai-rag-agents-drills.js](./03-month2-lld-react-python-db/06-js-applied-ai-rag-agents-drills.js) (6 JS AI/RAG suites)
 
 ### 3. Month 3: Deep Theory, Applied AI & Scenarios ([04-month3-theory-and-applied-ai/README.md](./04-month3-theory-and-applied-ai/README.md))
 - [01-applied-ai-rag-multi-agent.md](./04-month3-theory-and-applied-ai/01-applied-ai-rag-multi-agent.md) (15 Q&As)

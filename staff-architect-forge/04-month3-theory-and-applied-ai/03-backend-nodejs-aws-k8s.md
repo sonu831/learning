@@ -1,7 +1,20 @@
 # 03 — Backend, Node.js, Databases, AWS & Kubernetes (15 Questions)
 
-> **Tracking:** `Version: v2027.1.3 | Year: 2027 (#Year-2027) | Last-Read: Unread | Status: [ ] Unread`
+> **Tracking:** `Version: v2027.1.4 | Year: 2027 (#Year-2027) | Last-Read: Unread | Status: [ ] Unread`
 > **Tags:** `#2027-Plan` `#M3-Mar2027` `#R1-Screen` `#R2-R3-HLD` `#NodeJS` `#AWS` `#Kubernetes` | **Status:** `[ ] Mastered`
+
+### Reliable Node.js Backend Flow (Idempotency + Redis Stampede + Transactional Outbox)
+**Why this architecture exists:** In Indian fintech/e-commerce (Razorpay/Flipkart/Alkami), a single payment or order API must survive duplicate client retries, Redis cache expiration spikes, and RabbitMQ worker crashes without charging twice or losing events.
+
+```mermaid
+flowchart LR
+  API["Node.js / Express API (Idempotency-Key + Zod)"] --> Redis["Redis Singleflight Lock (SET NX + TTL Jitter)"]
+  API --> PG[("Postgres ACID: Ledger + outbox_events")]
+  PG -->|Poller / CDC| RMQ["RabbitMQ Exchange -> Consumer (processed_events)"]
+  RMQ -->|Fail > N Retries| DLQ["Dead-Letter Queue + Datadog Alert"]
+```
+
+---
 
 ### 1. How does Node.js handle high concurrency on a single thread, and when does it block?
 **Strong Answer:**

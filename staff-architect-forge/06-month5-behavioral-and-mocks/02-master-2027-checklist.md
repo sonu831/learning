@@ -1,6 +1,6 @@
 # Master Coding & System Design Checklist (Basic -> Advanced -> Staff)
 
-> **Tracking:** `Version: v2027.1.3 | Year: 2027 (#Year-2027) | Last-Read: Unread | Status: [ ] Unread`
+> **Tracking:** `Version: v2027.1.4 | Year: 2027 (#Year-2027) | Last-Read: Unread | Status: [ ] Unread`
 > **Tags:** `#2027-Plan` `#M5-May2027` `#Master-Checklist` | **Status:** `[ ] All-Green`
 
 Mapped to **Indian Market Rounds 1–2** (EPAM, MongoDB, Atlassian, Razorpay, Flipkart/Swiggy) and **Global Staff/Architect** loops.
@@ -46,8 +46,9 @@ Mapped to **Indian Market Rounds 1–2** (EPAM, MongoDB, Atlassian, Razorpay, Fl
 - [ ] Database (`10-db-mongo-postgres-coding-drills.md`): MongoDB ESR, Shard keys, OCC `__v`, Postgres `SKIP LOCKED`
 
 ### Level 6: React UI Machine Coding & Python AI Bridge
-- [ ] React (`05-react-ui-coding-drills.md`): Race-free `useAsyncSearch`, SSE `useStreamingChat`, `RemoteErrorBoundary`, Combobox ARIA, Nested Comments, File Explorer, `useSWR`, Virtualized Data Grid, Masked Fintech Input, Stale-Closure Debugging
-- [ ] Python (`06-python-ai-bridge-drills.py`): `LRUCache`, `async_pool`, `retry_with_backoff`, `reciprocal_rank_fusion`, `SlidingWindowRateLimiter`, `topo_sort`, `cosine_similarity`, `chunk_with_overlap`
+- [ ] **Pure-JS Applied AI & RAG (`06-js-applied-ai-rag-agents-drills.js`):** `chunkTextJS`, `tenantVectorSearchJS`, `lexicalScoreSearchJS` + `reciprocalRankFusionJS`, `BoundedAgentOrchestrator`, `validateLogQueryArgs`, `buildTenantCacheKey`
+- [ ] **React (`03-react-ui-coding-drills.md`):** Race-free `useAsyncSearch`, SSE `useStreamingChat`, `RemoteErrorBoundary`, Combobox ARIA, Nested Comments, File Explorer, `useSWR`, Virtualized Data Grid, Masked Fintech Input, Stale-Closure Debugging
+- [ ] **Python Bridge (`04-python-ai-bridge-drills.py`):** `LRUCache`, `async_pool`, `retry_with_backoff`, `reciprocal_rank_fusion`, `SlidingWindowRateLimiter`, `topo_sort`, `cosine_similarity`, `chunk_with_overlap`
 
 ---
 

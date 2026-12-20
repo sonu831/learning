@@ -1,7 +1,22 @@
 # 01 — Applied AI, RAG, Multi-Agent Systems & Automation (15 Questions)
 
-> **Tracking:** `Version: v2027.1.3 | Year: 2027 (#Year-2027) | Last-Read: Unread | Status: [ ] Unread`
+> **Tracking:** `Version: v2027.1.4 | Year: 2027 (#Year-2027) | Last-Read: Unread | Status: [ ] Unread`
 > **Tags:** `#2027-Plan` `#M3-Mar2027` `#R1-Screen` `#R2-R3-HLD` `#AppliedAI` `#RAG` `#MultiAgent` `#EPAM` | **Status:** `[ ] Mastered`
+
+### Production JavaScript / Node.js AI Stack & Libraries (Know Every Library & Why)
+Since **JavaScript / TypeScript + Node.js** is your primary runtime, explain RAG and Multi-Agent architectures using JS production tooling (while noting Python bridges like LangGraph/RAGAS only when asked):
+
+| Layer | JS / TS Libraries Used | Why We Use It in Production |
+|---|---|---|
+| **LLM SDKs & Streaming** | `@anthropic-ai/sdk`, `openai`, `ai` (Vercel AI SDK) | Native SSE token streaming, tool calling, prompt caching, multi-provider routing |
+| **Agent Orchestration** | `@langchain/langgraph`, custom TS state machine | Bounded cyclic graphs (`maxSteps`, loop detection, Redis/Postgres checkpoints) |
+| **Validation & Guardrails** | `zod`, `ajv` | Strict runtime schema validation on LLM JSON/tool outputs before execution |
+| **Vector & Hybrid Search** | `pg` + `pgvector`, `@qdrant/js-client-rest`, `@pinecone-database/pinecone` | ACID metadata/ACL filtering (`tenant_id`) + HNSW dense + BM25 lexical fusion |
+| **Queues & Workflows** | `bullmq` + `ioredis`, `amqplib` (RabbitMQ), `n8n` (Queue Mode) | Async doc ingestion, retry with exponential backoff, Dead-Letter Queues (DLQ) |
+| **Chunking & Token Counting** | `js-tiktoken`, `@langchain/textsplitters`, `tree-sitter` | Exact token budget enforcement (`400` tokens/chunk) & AST-aware code splitting |
+| **Observability & Evals** | `@opentelemetry/sdk-node`, `dd-trace` (Datadog), `promptfoo` | Per-span token cost, latency p95, and CI golden-dataset regression checks |
+
+*Runnable JS Practice:* [06-js-applied-ai-rag-agents-drills.js](../03-month2-lld-react-python-db/06-js-applied-ai-rag-agents-drills.js)
 
 ### Production Hybrid RAG Pipeline (Visual Flow — Why Each Box Exists)
 Suppose an engineer searches *"Why is `ERR_UPI_504` failing after yesterday's deploy?"*. Pure vector embeddings miss the exact code `ERR_UPI_504`, while pure keyword search misses synonyms like *"payment gateway timeout"*. **Hybrid Search + Reranking** solves both:
@@ -37,13 +52,26 @@ Split evaluation into **Retrieval** and **Generation** using a curated golden da
 ---
 
 ### 3. How do you design a Multi-Agent system so it doesn't loop infinitely or burn runaway tokens?
+**Why this matters:** In Node.js/JS agent loops (`@langchain/langgraph` or custom `while` loops), a tool error can cause the LLM to retry the exact same query 50 times in 60 seconds, burning API quota.
+
+```mermaid
+flowchart LR
+  In["Alert / Query"] --> Router["Supervisor Node (Checks maxSteps <= 8, maxTokens <= 40K)"]
+  Router -->|Parallel Promise.all| W1["Log Tool (Read-Only)"]
+  Router -->|Parallel Promise.all| W2["Git/Deploy Tool"]
+  Router -->|Parallel Promise.all| W3["Runbook RAG Tool"]
+  W1 & W2 & W3 --> Guard["Zod Schema + Loop Hash Check"]
+  Guard -->|Valid & Within Budget| Out["Verified Output / HITL Write Gate"]
+  Guard -->|Repeated Tool+Args| Stop["Circuit Breaker -> Graceful Escalation"]
+```
+
 **Strong Answer:**
-Treat multi-agent orchestration like a deterministic state machine (e.g., supervisor/router + specialized worker agents) rather than unconstrained chat:
-- **Hard execution budgets:** Enforce `max_steps`, `max_wall_clock_ms`, and `max_tokens` per trace.
-- **Typed state & contracts:** Use strict JSON schemas (Zod / Pydantic / structured outputs) between agents so state transitions are validated.
-- **Loop & cycle detection:** Track `(agent, tool, normalized_args)` hashes; trip a circuit breaker if the same tool call repeats with identical inputs.
+Treat multi-agent orchestration like a deterministic state machine (e.g., `@langchain/langgraph` or custom JS state machine) rather than unconstrained chat:
+- **Hard execution budgets:** Enforce `maxSteps`, `maxWallClockMs` (`AbortSignal.timeout`), and `maxTokens` (`js-tiktoken`) per trace.
+- **Typed state & contracts:** Use strict **Zod** schemas (`z.object(...)`) between agents so state transitions and tool args are validated before execution.
+- **Loop & cycle detection:** Track `Map`/`Set` of `(agent, tool, JSON.stringify(normalizedArgs))` hashes; trip a circuit breaker if the same tool call repeats.
 - **Human-in-the-loop (HITL) gates:** Require explicit confirmation before destructive or external side-effect tools (writes, refunds, deployments).
-- **Observability:** Emit OpenTelemetry spans per agent step, tool call, latency, and token cost.
+- **Observability:** Emit OpenTelemetry (`@opentelemetry/sdk-node`) / Datadog spans per agent step, tool call, latency, and token cost.
 
 ---
 

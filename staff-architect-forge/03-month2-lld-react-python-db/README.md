@@ -10,6 +10,7 @@
 | 3 | [03-react-ui-coding-drills.md](./03-react-ui-coding-drills.md) | 10 Patterns | `useAsyncSearch`, SSE Chat, `RemoteErrorBoundary`, Combobox, Comments, File Explorer, `useSWR`, Virtual Grid, Masked Card, Debugging |
 | 4 | [04-python-ai-bridge-drills.py](./04-python-ai-bridge-drills.py) | 7 Py Suites | `LRUCache`, `async_pool`, `retry_with_backoff`, RRF Hybrid Fusion, Rate Limiter, `topo_sort`, Cosine & Chunking |
 | 5 | [05-db-mongo-postgres-coding-drills.md](./05-db-mongo-postgres-coding-drills.md) | DB Guide | MongoDB ESR, Shard Keys, OCC `__v`, Postgres Keyset Pagination & `FOR UPDATE SKIP LOCKED` |
+| 6 | [06-js-applied-ai-rag-agents-drills.js](./06-js-applied-ai-rag-agents-drills.js) | 6 JS Suites | **Primary JS AI Suite:** Chunking, Tenant Vector Search, BM25+RRF, Bounded Agents, Zod Guard, Cache Key |
 
 ## Source Tree
 ```text
@@ -19,5 +20,6 @@
 ├── 02-2026-india-profile-coding-pack.js
 ├── 03-react-ui-coding-drills.md
 ├── 04-python-ai-bridge-drills.py
-└── 05-db-mongo-postgres-coding-drills.md
+├── 05-db-mongo-postgres-coding-drills.md
+└── 06-js-applied-ai-rag-agents-drills.js
 ```

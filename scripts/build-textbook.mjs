@@ -86,11 +86,12 @@ const PARTS = [
     ],
   },
   {
-    partTitle: 'Part V — Applied AI, RAG & Multi-Agent Systems',
+    partTitle: 'Part V — Applied AI, RAG & Multi-Agent Systems (JS-First)',
     chapters: [
-      { title: 'Applied AI, RAG, Multi-Agent & n8n Q&As (15 Questions)', file: 'staff-architect-forge/04-month3-theory-and-applied-ai/01-applied-ai-rag-multi-agent.md' },
+      { title: 'Applied AI, RAG, Multi-Agent & JS Libraries Guide (15 Q&As)', file: 'staff-architect-forge/04-month3-theory-and-applied-ai/01-applied-ai-rag-multi-agent.md' },
+      { title: 'Pure JavaScript Applied AI, RAG & Multi-Agent Drills (Runnable)', file: 'staff-architect-forge/03-month2-lld-react-python-db/06-js-applied-ai-rag-agents-drills.js' },
       { title: 'Real-World Production Scenarios (2025–2027)', file: 'staff-architect-forge/04-month3-theory-and-applied-ai/04-real-world-scenarios-2025-2027.md' },
-      { title: 'Python AI Bridge Drills: RRF, Async Pool & Chunking (Runnable)', file: 'staff-architect-forge/03-month2-lld-react-python-db/04-python-ai-bridge-drills.py' },
+      { title: 'Python AI Bridge Drills (Optional Secondary Bridge)', file: 'staff-architect-forge/03-month2-lld-react-python-db/04-python-ai-bridge-drills.py' },
     ],
   },
   {
@@ -128,6 +129,10 @@ const PARTS = [
     ],
   },
 ];
+
+function escapeCss(str) {
+  return String(str).replaceAll('\\', '\\\\').replaceAll('"', '\\"');
+}
 
 function escapeHtml(str) {
   return str
@@ -192,7 +197,10 @@ function buildHtml(parts, { badge, title, subtitle }) {
       const rendered = readChapterAsHtml(ch.file);
       chapterHtmlList.push(`
         <section class="chapter" id="${anchor}">
-          <div class="chapter-meta">Chapter ${chapterCounter} &bull; <code>${escapeHtml(ch.file)}</code></div>
+          <div class="chapter-meta">
+            <span><strong>Ch. ${chapterCounter}</strong> &bull; <code>${escapeHtml(ch.file)}</code></span>
+            <span class="chapter-sec">${escapeHtml(part.partTitle)}</span>
+          </div>
           ${rendered}
         </section>
       `);
@@ -215,6 +223,7 @@ function buildHtml(parts, { badge, title, subtitle }) {
     `);
   }
 
+  const projectTitle = PROFILE.project?.title || 'Full Stack & AI Architect Atlas';
   const now = new Date();
   const builtOn = `${now.toISOString().slice(0, 10)} ${now.toTimeString().slice(0, 8)}`;
   const hljsCssPath = path.join(ROOT, 'node_modules/highlight.js/styles/github.min.css');
@@ -229,159 +238,194 @@ function buildHtml(parts, { badge, title, subtitle }) {
     ${hljsCss}
     @page {
       size: A4;
-      margin: 16mm 14mm 18mm 14mm;
+      margin: 10mm 8mm 10mm 8mm;
+      @top-left {
+        content: "${escapeCss(badge)}";
+        font-size: 7pt;
+        color: #64748b;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      }
+      @top-right {
+        content: "${escapeCss(projectTitle)} • ${escapeCss(PROFILE.version)} • Sec/Page " counter(page);
+        font-size: 7pt;
+        font-weight: 600;
+        color: #334155;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      }
+      @bottom-center {
+        content: "Page " counter(page) " of " counter(pages);
+        font-size: 7.2pt;
+        color: #475569;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      }
+    }
+    @page :first {
+      @top-left { content: ""; }
+      @top-right { content: ""; }
+      @bottom-center { content: ""; }
     }
     * { box-sizing: border-box; }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
       color: #111827;
-      font-size: 10.2pt;
-      line-height: 1.55;
+      font-size: 9.6pt;
+      line-height: 1.45;
       margin: 0;
       padding: 0;
       background: #ffffff;
     }
     .cover {
       page-break-after: always;
-      padding: 36mm 14mm 20mm 14mm;
-      border-top: 8px solid #1d4ed8;
+      padding: 20mm 8mm 10mm 8mm;
+      border-top: 6px solid #1d4ed8;
     }
     .cover-badge {
       display: inline-block;
       background: #eff6ff;
       color: #1d4ed8;
       border: 1px solid #bfdbfe;
-      padding: 4px 10px;
+      padding: 3px 9px;
       border-radius: 999px;
-      font-size: 9pt;
+      font-size: 8.5pt;
       font-weight: 600;
       letter-spacing: 0.04em;
       text-transform: uppercase;
     }
     .cover h1 {
-      font-size: 28pt;
+      font-size: 24pt;
       line-height: 1.15;
-      margin: 18px 0 10px;
+      margin: 12px 0 8px;
       color: #0f172a;
     }
     .cover-sub {
-      font-size: 13pt;
+      font-size: 11.5pt;
       color: #334155;
-      margin-bottom: 24px;
+      margin-bottom: 14px;
     }
     .cover-card {
       background: #f8fafc;
       border: 1px solid #e2e8f0;
-      border-radius: 8px;
-      padding: 16px 18px;
-      margin-top: 18px;
-      font-size: 9.8pt;
+      border-radius: 6px;
+      padding: 10px 12px;
+      margin-top: 12px;
+      font-size: 9.2pt;
     }
-    .cover-card p { margin: 6px 0; }
+    .cover-card p { margin: 4px 0; }
     .toc {
       page-break-after: always;
-      padding: 6px 4px;
+      padding: 2px 0;
     }
     .toc h2 {
-      font-size: 18pt;
+      font-size: 15pt;
       border-bottom: 2px solid #1d4ed8;
-      padding-bottom: 6px;
-      margin-bottom: 14px;
+      padding-bottom: 4px;
+      margin: 0 0 8px;
     }
-    .toc-part { margin-bottom: 14px; break-inside: avoid; }
+    .toc-part { margin-bottom: 8px; break-inside: avoid; }
     .toc-part h3 {
-      font-size: 11pt;
+      font-size: 10pt;
       color: #1e3a8a;
-      margin: 8px 0 4px;
+      margin: 5px 0 2px;
     }
     .toc-part ul { list-style: none; padding: 0; margin: 0; }
     .toc-part li {
       display: flex;
       justify-content: space-between;
-      gap: 8px;
-      padding: 2px 0;
+      gap: 6px;
+      padding: 1.5px 0;
       border-bottom: 1px dotted #e2e8f0;
-      font-size: 9pt;
+      font-size: 8.5pt;
     }
     .toc-part a { color: #0f172a; text-decoration: none; }
     .toc-num { font-weight: 700; color: #1d4ed8; margin-right: 4px; }
-    .toc-path { color: #64748b; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 7.8pt; }
+    .toc-path { color: #64748b; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 7.4pt; }
     .part-divider {
       page-break-before: always;
       background: #0f172a;
       color: #f8fafc;
-      padding: 18px 20px;
-      border-radius: 8px;
-      margin-bottom: 18px;
+      padding: 10px 14px;
+      border-radius: 6px;
+      margin-bottom: 10px;
     }
     .part-kicker {
-      font-size: 8.5pt;
+      font-size: 8pt;
       text-transform: uppercase;
-      letter-spacing: 0.08em;
+      letter-spacing: 0.06em;
       color: #93c5fd;
-      margin-bottom: 4px;
+      margin-bottom: 2px;
     }
     .part-divider h1 {
       margin: 0;
-      font-size: 18pt;
+      font-size: 15pt;
       color: #ffffff;
     }
     .chapter {
-      margin-bottom: 22px;
-      padding-bottom: 14px;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
       border-bottom: 1px solid #e2e8f0;
     }
     .chapter + .chapter { page-break-before: always; }
     .chapter-meta {
-      font-size: 8.5pt;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 7.8pt;
       color: #475569;
       background: #f1f5f9;
-      padding: 4px 10px;
+      padding: 3px 8px;
       border-radius: 4px;
-      margin-bottom: 10px;
+      margin-bottom: 6px;
+    }
+    .chapter-sec {
+      font-weight: 600;
+      color: #1e3a8a;
+      text-align: right;
     }
     h1, h2, h3, h4 {
       color: #0f172a;
       break-after: avoid;
       page-break-after: avoid;
     }
-    h1 { font-size: 16pt; margin: 10px 0 8px; }
-    h2 { font-size: 13pt; border-bottom: 1px solid #e2e8f0; padding-bottom: 3px; margin-top: 16px; }
-    h3 { font-size: 11pt; color: #1e3a8a; margin-top: 12px; }
+    h1 { font-size: 14.5pt; margin: 6px 0 6px; }
+    h2 { font-size: 12pt; border-bottom: 1px solid #e2e8f0; padding-bottom: 2px; margin-top: 10px; }
+    h3 { font-size: 10.4pt; color: #1e3a8a; margin-top: 8px; }
+    p, ul, ol { margin: 4px 0; }
     blockquote {
-      margin: 10px 0;
-      padding: 8px 12px;
+      margin: 6px 0;
+      padding: 5px 9px;
       background: #f8fafc;
-      border-left: 4px solid #2563eb;
+      border-left: 3px solid #2563eb;
       color: #334155;
-      font-size: 9.5pt;
+      font-size: 8.8pt;
     }
     table {
       width: 100%;
       border-collapse: collapse;
-      margin: 10px 0;
-      font-size: 8.8pt;
+      margin: 6px 0;
+      font-size: 8.2pt;
       break-inside: avoid;
     }
     th, td {
       border: 1px solid #cbd5e1;
-      padding: 5px 7px;
+      padding: 3.5px 5px;
       text-align: left;
       vertical-align: top;
     }
     th { background: #f1f5f9; font-weight: 700; }
     code {
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 8.6pt;
+      font-size: 8.2pt;
       background: #f1f5f9;
-      padding: 1px 4px;
+      padding: 1px 3px;
       border-radius: 3px;
     }
     pre.code-block {
       background: #f8fafc;
       border: 1px solid #e2e8f0;
-      border-radius: 6px;
-      padding: 9px 11px;
+      border-radius: 5px;
+      padding: 6px 8px;
+      margin: 6px 0;
       overflow-x: hidden;
       white-space: pre-wrap;
       overflow-wrap: anywhere;

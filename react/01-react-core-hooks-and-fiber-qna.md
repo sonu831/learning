@@ -1,7 +1,7 @@
 # React Core, Hooks, Fiber & Performance Q&As (Staff Bar)
 
 > **Tags:** `#2027-Plan` `#M2-Feb2027` `#M3-Mar2027` `#React` `#R1-Screen` | **Status:** `[ ] Mastered`
-> **Tracking:** `Version: v2027.1.3 | Year: 2027 (#Year-2027) | Last-Read: Unread | Status: [ ] Unread`
+> **Tracking:** `Version: v2027.1.4 | Year: 2027 (#Year-2027) | Last-Read: Unread | Status: [ ] Unread`
 
 ---
 

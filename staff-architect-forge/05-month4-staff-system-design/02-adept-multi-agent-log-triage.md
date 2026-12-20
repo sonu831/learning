@@ -1,6 +1,6 @@
 # System Design 02 — Multi-Agent Production Log Triage System (ADEPT Style)
 
-> **Tracking:** `Version: v2027.1.3 | Year: 2027 (#Year-2027) | Last-Read: Unread | Status: [ ] Unread`
+> **Tracking:** `Version: v2027.1.4 | Year: 2027 (#Year-2027) | Last-Read: Unread | Status: [ ] Unread`
 > **Tags:** `#2027-Plan` `#M4-Apr2027` `#R2-R3-HLD` `#Resume-Anchor` `#MultiAgent` `#EPAM` | **Status:** `[ ] Whiteboard-Ready`
 
 > **Interview Framing (45 min):** "Design an automated multi-agent diagnostic platform that investigates production alerts/incidents, correlates logs, metrics, deployments, and runbooks, and produces a verified root-cause triage report—without hallucinating or mutating production."

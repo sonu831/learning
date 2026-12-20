@@ -1,7 +1,19 @@
 # 02 — Frontend, React, Next.js, TypeScript & Micro-Frontends (15 Questions)
 
-> **Tracking:** `Version: v2027.1.3 | Year: 2027 (#Year-2027) | Last-Read: Unread | Status: [ ] Unread`
+> **Tracking:** `Version: v2027.1.4 | Year: 2027 (#Year-2027) | Last-Read: Unread | Status: [ ] Unread`
 > **Tags:** `#2027-Plan` `#M3-Mar2027` `#R1-Screen` `#Frontend` `#React` `#NextJS` `#MFE` | **Status:** `[ ] Mastered`
+
+### Frontend Rendering & MFE Flow (Why Performance & Isolation Matter)
+```mermaid
+flowchart LR
+  Req["Browser Request"] --> CDN["CloudFront / Edge Static Assets"]
+  CDN --> Shell["Next.js Shell (RSC Streams Above-the-Fold HTML)"]
+  Shell --> MFE["Remote MFE (Module Federation Singleton React)"]
+  MFE --> Guard["RemoteErrorBoundary + Suspense + AbortController"]
+  Guard --> Paint["LCP < 2.5s | INP < 200ms (useTransition / Virtualization)"]
+```
+
+---
 
 ### 1. When are Micro-Frontends justified, and how do you avoid creating a "distributed monolith"?
 **Strong Answer:**

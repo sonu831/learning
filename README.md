@@ -13,7 +13,7 @@
 
 ```bash
 make setup                            # Copy .env.example -> .env & install dependencies
-make test                             # Run all 79 JS, Node.js, TypeScript & Python suites
+make test                             # Run all 85 JS, Node.js, TypeScript & Python suites
 make pdf                              # Smart incremental rebuild of Textbook & PRD PDFs
 make watch                            # Auto-rebuild PDFs whenever any study file changes
 make sync                             # Sync resume profile & v2027.x year/read tags across repo
@@ -26,10 +26,10 @@ make read FILE=react/01               # Mark a file as read today
 ## 2. Live Resume Profile (Auto-Synced from `profile/resume-profile.json`)
 
 <!-- RESUME_PROFILE_START -->
-> **Synced Resume Snapshot:** `v2027.1.3` | **Prep Year:** `2027` | **Source:** `resume/Yogenddra_Resume_Latest_2027.docx` (`sha256:dfbde8a7e6a1`) | **Last Synced:** `2026-12-20`
+> **Synced Resume Snapshot:** `v2027.1.4` | **Prep Year:** `2027` | **Source:** `resume/Yogenddra_Resume_Latest_2027.docx` (`sha256:dfbde8a7e6a1`) | **Last Synced:** `2026-12-20`
 - **Candidate:** Yogendra Singh — Staff Full Stack & AI Engineer | Solutions Architect (13 years (05/2014 – Present))
 - **Certification:** AWS Certified Solutions Architect – Associate (SAA-C03)
-- **Core Stack:** React.js, Next.js, Micro-Frontends, TypeScript, JavaScript (ES6+), Redux, Design Systems, Node.js, Express.js, REST APIs, Microservices, AWS, Kubernetes, Docker, CI/CD, RAG (Retrieval-Augmented Generation), Multi-Agent Systems, LLM Integration (Claude, OpenAI), Vector Databases, PostgreSQL, MongoDB, Redis, RabbitMQ, Datadog, Jest
+- **Core Stack:** React.js, Next.js, Micro-Frontends (Module Federation), TypeScript, JavaScript (ES6+), Redux, Design Systems, Node.js, Express.js, REST APIs, Microservices, AWS (SAA-C03), Kubernetes (EKS), Docker, CI/CD, RAG (Hybrid BM25 + Vector + RRF), Multi-Agent Systems (LangGraph.js / Custom DAG), LLM SDKs (@anthropic-ai/sdk, openai, Vercel AI SDK), Schema & Guardrails (Zod, HITL, OTel), Vector Databases (pgvector, Qdrant), Workflow Automation (n8n Queue Mode, BullMQ), PostgreSQL, MongoDB, Redis, RabbitMQ, Datadog, OpenTelemetry, Jest
 - **Target Roles:** Staff Full Stack & AI Engineer | Lead AI Solution Engineer | Solutions Architect
 - **Anchor Projects:**
 - **ADEPT Multi-Agent & RAG Production Log Triage** (*Alkami Technology, 07/2025 – Present*): Automated log analysis and root-cause triage; Spec-Driven Development with Claude & GitHub Copilot
@@ -84,8 +84,9 @@ make read FILE=react/01               # Mark a file as read today
 | [01-lld-machine-coding-solutions.js](./staff-architect-forge/03-month2-lld-react-python-db/01-lld-machine-coding-solutions.js) | 4 runnable India Round-2 LLD suites (Splitwise, Notifications, Pub/Sub + DLQ, Flash Sale TTL) | `#LLD` `#4-Suites` |
 | [02-2026-india-profile-coding-pack.js](./staff-architect-forge/03-month2-lld-react-python-db/02-2026-india-profile-coding-pack.js) | 9 runnable 2026 profile suites (`KeyedTaskQueue`, Cursor, `IdempotentExecutor`, Sub-Agents, Chunker) | `#2026-Pack` `#9-Suites` |
 | [03-react-ui-coding-drills.md](./staff-architect-forge/03-month2-lld-react-python-db/03-react-ui-coding-drills.md) | 10 React UI patterns (`useAsyncSearch`, SSE Chat, `RemoteErrorBoundary`, Combobox, Grid, Card Input) | `#React-UI` `#R2-MachineCoding` |
-| [04-python-ai-bridge-drills.py](./staff-architect-forge/03-month2-lld-react-python-db/04-python-ai-bridge-drills.py) | 7 runnable Python AI suites (`async_pool`, RRF Hybrid Fusion, Rate Limiter, Cosine, Chunking) | `#Python` `#7-Suites` |
+| [04-python-ai-bridge-drills.py](./staff-architect-forge/03-month2-lld-react-python-db/04-python-ai-bridge-drills.py) | 7 optional Python AI bridge suites (`async_pool`, RRF, Rate Limiter) | `#Python` `#7-Suites` |
 | [05-db-mongo-postgres-coding-drills.md](./staff-architect-forge/03-month2-lld-react-python-db/05-db-mongo-postgres-coding-drills.md) | MongoDB ESR, Shard Keys, OCC `__v`, Postgres Keyset Pagination & `FOR UPDATE SKIP LOCKED` | `#MongoDB` `#PostgreSQL` |
+| [06-js-applied-ai-rag-agents-drills.js](./staff-architect-forge/03-month2-lld-react-python-db/06-js-applied-ai-rag-agents-drills.js) | **6 Pure-JS AI Suites:** Chunking, Tenant Vector Search, BM25+RRF, Bounded Agents, Zod Guard, Cache Key | `#JavaScript` `#AppliedAI` `#6-Suites` |
 
 ### D. Applied AI, Deep Theory & Real-World Scenarios (`04-month3`)
 | File | Description | Tags |

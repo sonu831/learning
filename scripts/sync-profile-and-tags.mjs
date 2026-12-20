@@ -36,6 +36,7 @@ const TRACKED_FILES = [
   'staff-architect-forge/03-month2-lld-react-python-db/03-react-ui-coding-drills.md',
   'staff-architect-forge/03-month2-lld-react-python-db/04-python-ai-bridge-drills.py',
   'staff-architect-forge/03-month2-lld-react-python-db/05-db-mongo-postgres-coding-drills.md',
+  'staff-architect-forge/03-month2-lld-react-python-db/06-js-applied-ai-rag-agents-drills.js',
   'staff-architect-forge/04-month3-theory-and-applied-ai/01-applied-ai-rag-multi-agent.md',
   'staff-architect-forge/04-month3-theory-and-applied-ai/02-frontend-react-nextjs-mfe.md',
   'staff-architect-forge/04-month3-theory-and-applied-ai/03-backend-nodejs-aws-k8s.md',

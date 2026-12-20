@@ -1,6 +1,6 @@
 # PRD — Full Stack & AI Architect Atlas (`architect-atlas`)
 
-> **Tracking:** `Version: v2027.1.3 | Year: 2027 (#Year-2027) | Last-Read: Unread | Status: [ ] Unread`
+> **Tracking:** `Version: v2027.1.4 | Year: 2027 (#Year-2027) | Last-Read: Unread | Status: [ ] Unread`
 <!-- PROJECT_HEADER_START -->
 > **Project:** `architect-atlas` — **Full Stack & AI Architect Atlas**
 > **Owner:** Yogendra Singh | Staff Full Stack & AI Engineer | Solutions Architect (`13 years (05/2014 – Present)`, AWS Certified Solutions Architect – Associate (SAA-C03))
@@ -15,10 +15,10 @@ Transition into **Staff Full Stack & AI Engineer**, **Lead AI Solution Engineer*
 
 ### Verified Profile Baseline (Auto-Synced)
 <!-- RESUME_PROFILE_START -->
-> **Synced Resume Snapshot:** `v2027.1.3` | **Prep Year:** `2027` | **Source:** `resume/Yogenddra_Resume_Latest_2027.docx` (`sha256:dfbde8a7e6a1`) | **Last Synced:** `2026-12-20`
+> **Synced Resume Snapshot:** `v2027.1.4` | **Prep Year:** `2027` | **Source:** `resume/Yogenddra_Resume_Latest_2027.docx` (`sha256:dfbde8a7e6a1`) | **Last Synced:** `2026-12-20`
 - **Candidate:** Yogendra Singh — Staff Full Stack & AI Engineer | Solutions Architect (13 years (05/2014 – Present))
 - **Certification:** AWS Certified Solutions Architect – Associate (SAA-C03)
-- **Core Stack:** React.js, Next.js, Micro-Frontends, TypeScript, JavaScript (ES6+), Redux, Design Systems, Node.js, Express.js, REST APIs, Microservices, AWS, Kubernetes, Docker, CI/CD, RAG (Retrieval-Augmented Generation), Multi-Agent Systems, LLM Integration (Claude, OpenAI), Vector Databases, PostgreSQL, MongoDB, Redis, RabbitMQ, Datadog, Jest
+- **Core Stack:** React.js, Next.js, Micro-Frontends (Module Federation), TypeScript, JavaScript (ES6+), Redux, Design Systems, Node.js, Express.js, REST APIs, Microservices, AWS (SAA-C03), Kubernetes (EKS), Docker, CI/CD, RAG (Hybrid BM25 + Vector + RRF), Multi-Agent Systems (LangGraph.js / Custom DAG), LLM SDKs (@anthropic-ai/sdk, openai, Vercel AI SDK), Schema & Guardrails (Zod, HITL, OTel), Vector Databases (pgvector, Qdrant), Workflow Automation (n8n Queue Mode, BullMQ), PostgreSQL, MongoDB, Redis, RabbitMQ, Datadog, OpenTelemetry, Jest
 - **Target Roles:** Staff Full Stack & AI Engineer | Lead AI Solution Engineer | Solutions Architect
 - **Anchor Projects:**
 - **ADEPT Multi-Agent & RAG Production Log Triage** (*Alkami Technology, 07/2025 – Present*): Automated log analysis and root-cause triage; Spec-Driven Development with Claude & GitHub Copilot
@@ -43,7 +43,7 @@ Transition into **Staff Full Stack & AI Engineer**, **Lead AI Solution Engineer*
 | Pillar | Folder | Acceptance Criteria (Done = Pass) |
 |---|---|---|
 | **M1: Core DSA, JS & TS** | `JS/`, `staff-architect-forge/02-month1-*` | 55 runnable test suites green (`npm run test:month1`); 2 random R1 problems solved blank in <= 45 min |
-| **M2: LLD, React, Node, DB, Python** | `react/`, `nodejs/`, `staff-architect-forge/03-month2-*` | 24 runnable suites green (`npm run test:month2`); 1 Backend LLD + 1 React UI build <= 75 min |
+| **M2: LLD, React, Node, DB, JS AI** | `react/`, `nodejs/`, `staff-architect-forge/03-month2-*` | 30 runnable suites green (`npm run test:month2`); 1 Backend LLD + 1 React UI build <= 75 min |
 | **M3: Deep Theory & Cloud** | `aws/`, `staff-architect-forge/04-month3-*` | >= 8.5/10 on Mode D rapid-fire across AI/RAG, React/MFE, Node/AWS/K8s |
 | **M4: Staff System Design** | `system-design/`, `staff-architect-forge/05-month4-*` | All 10 blueprints whiteboard-ready in 45 min (4 resume anchors + 6 fintech/scale) |
 | **M5: Behavioral & Loops** | `staff-architect-forge/06-month5-*` | 6 crisp STAR stories, metric-backed resume PDF, scorecard tracking |
@@ -59,6 +59,6 @@ Transition into **Staff Full Stack & AI Engineer**, **Lead AI Solution Engineer*
 ---
 
 ## 5. Success Metrics (KPIs)
-- **Automated Code Coverage:** `79/79` coding & LLD assertion suites passing (`npm test`).
+- **Automated Code Coverage:** `85/85` coding, Applied AI JS & LLD assertion suites passing (`npm test`).
 - **Mock Bar-Raiser Threshold:** `>= 8.5/10` across Mode B (System Design), Mode C (Live Coding), and Mode D (Rapid-Fire) logged in `03-mock-interview-scorecard-log.md`.
 - **Timeline Adherence:** 100% completion of Month 1–5 Pass Gates by **May 2027**.
