@@ -143,7 +143,7 @@ const marked = new Marked({
     code({ text, lang }) {
       const cleanLang = (lang || '').trim().toLowerCase();
       if (cleanLang === 'mermaid') {
-        return `<div class="mermaid-box"><div class="mermaid-label">Architecture Diagram (Mermaid)</div><pre class="mermaid-code">${escapeHtml(text)}</pre></div>`;
+        return `<div class="mermaid-box"><div class="mermaid-label">Architecture &amp; Flow Diagram</div><div class="mermaid">${escapeHtml(text)}</div></div>`;
       }
       let highlighted;
       if (cleanLang && hljs.getLanguage(cleanLang)) {
@@ -391,26 +391,26 @@ function buildHtml(parts, { badge, title, subtitle }) {
     }
     pre.code-block code { background: transparent; padding: 0; font-size: inherit; }
     .mermaid-box {
-      border: 1px dashed #60a5fa;
-      background: #eff6ff;
-      border-radius: 6px;
-      padding: 8px 10px;
-      margin: 10px 0;
+      border: 1px solid #bfdbfe;
+      background: #f8fafc;
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin: 12px 0;
       break-inside: avoid;
+      text-align: center;
     }
     .mermaid-label {
       font-size: 8pt;
       font-weight: 700;
       color: #1d4ed8;
       text-transform: uppercase;
-      margin-bottom: 4px;
+      letter-spacing: 0.04em;
+      margin-bottom: 6px;
+      text-align: left;
     }
-    .mermaid-code {
-      margin: 0;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 7.8pt;
-      white-space: pre-wrap;
-      overflow-wrap: anywhere;
+    .mermaid svg {
+      max-width: 100%;
+      height: auto;
     }
     a { color: #1d4ed8; }
   </style>
@@ -436,6 +436,20 @@ function buildHtml(parts, { badge, title, subtitle }) {
   </section>
 
   ${bodyParts.join('\n')}
+  <script>
+    ${(() => {
+      const mPath = path.join(ROOT, 'node_modules/mermaid/dist/mermaid.min.js');
+      return fs.existsSync(mPath) ? fs.readFileSync(mPath, 'utf8') : '';
+    })()}
+    if (window.mermaid) {
+      window.mermaid.initialize({
+        startOnLoad: true,
+        theme: 'default',
+        securityLevel: 'loose',
+        flowchart: { htmlLabels: false, useMaxWidth: true },
+      });
+    }
+  </script>
 </body>
 </html>`;
 }
@@ -501,6 +515,7 @@ function compileDocument(parts, htmlOut, pdfOut, meta, chromePath, skipArchive) 
       '--headless',
       '--disable-gpu',
       '--no-pdf-header-footer',
+      '--virtual-time-budget=10000',
       `--print-to-pdf=${pdfOut}`,
       pathToFileURL(htmlOut).href,
     ],

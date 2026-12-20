@@ -1,7 +1,22 @@
 # 01 — Applied AI, RAG, Multi-Agent Systems & Automation (15 Questions)
 
-> **Tracking:** `Version: v2027.1.2 | Year: 2027 (#Year-2027) | Last-Read: Unread | Status: [ ] Unread`
+> **Tracking:** `Version: v2027.1.3 | Year: 2027 (#Year-2027) | Last-Read: Unread | Status: [ ] Unread`
 > **Tags:** `#2027-Plan` `#M3-Mar2027` `#R1-Screen` `#R2-R3-HLD` `#AppliedAI` `#RAG` `#MultiAgent` `#EPAM` | **Status:** `[ ] Mastered`
+
+### Production Hybrid RAG Pipeline (Visual Flow — Why Each Box Exists)
+Suppose an engineer searches *"Why is `ERR_UPI_504` failing after yesterday's deploy?"*. Pure vector embeddings miss the exact code `ERR_UPI_504`, while pure keyword search misses synonyms like *"payment gateway timeout"*. **Hybrid Search + Reranking** solves both:
+
+```mermaid
+flowchart LR
+  Q["User Query + Tenant JWT"] --> ACL["Enforce tenant_id + RBAC Filter"]
+  ACL --> BM25["BM25 Keyword Search (Exact Error Codes/IDs)"]
+  ACL --> Vec["Dense Vector HNSW (Semantic Meaning)"]
+  BM25 & Vec --> RRF["Reciprocal Rank Fusion (Top 30)"]
+  RRF --> Rerank["Cross-Encoder Reranker (Top 5–8)"]
+  Rerank --> LLM["LLM + Citations + Refusal Guard"]
+```
+
+---
 
 ### 1. Why does naive "chunk-and-embed" RAG fail in production, and how do you fix it?
 **Strong Answer:**

@@ -1,24 +1,47 @@
 # Kubernetes (EKS) & Docker Production Deep Dive (Alkami SDK Track)
 
-> **Tracking:** `Version: v2027.1.2 | Year: 2027 (#Year-2027) | Last-Read: Unread | Status: [ ] Unread`
 > **Tags:** `#2027-Plan` `#M3-Mar2027` `#Kubernetes` `#Docker` `#Alkami` | **Status:** `[ ] Mastered`
+> **Tracking:** `Version: v2027.1.3 | Year: 2027 (#Year-2027) | Last-Read: Unread | Status: [ ] Unread`
 
 ---
 
-### 1. Ephemeral Sandbox Isolation Checklist
-- **Namespace per Sandbox / PR**
-- **`NetworkPolicy`:** Default deny all cross-namespace ingress/egress; block EC2 metadata `169.254.169.254/32`; allow only ingress from Envoy/Ingress Controller and egress to approved registry/mock APIs.
-- **`ResourceQuota` + `LimitRange`:** Cap total namespace CPU, RAM, ephemeral storage, and pod count so one customer SDK infinite loop cannot starve cluster nodes.
-- **Pod Security Standards (`restricted`):** `runAsNonRoot: true`, `allowPrivilegeEscalation: false`, drop `ALL` Linux capabilities.
+### 1. How Ephemeral Developer Sandboxes Isolate 3,000+ Customers (With Diagram)
+**Why this matters:** When external client developers run custom banking SDK code inside your shared EKS cluster, one infinite loop or malicious script must **never** peek at another bank's sandbox or crash cluster nodes.
 
-### 2. Startup vs. Readiness vs. Liveness Probes (Zero-Downtime Rule)
-- **Startup Probe:** Shields slow-starting apps from premature liveness kills during boot.
-- **Readiness Probe:** Removes pod from Service endpoints if unhealthy (e.g., during `SIGTERM` drain or local DB pool init).
-- **Liveness Probe:** Restarts genuinely deadlocked process. **Never** check downstream DB/Redis in liveness—if Redis blips, Kubernetes will restart every healthy pod in a cascading outage!
+```mermaid
+flowchart TB
+  Dev["External Client Developer / CI"] -->|HTTPS *.sandbox.dev| Envoy["Ingress / Envoy Gateway"]
+  subgraph Cluster["EKS Cluster (Karpenter Graviton Spot Nodes)"]
+    subgraph NS1["Namespace: bank-a-pr42 (ResourceQuota: 2 CPU / 4GB)"]
+      PodA["SDK Pod (Non-Root, ReadOnlyFS)"]
+    end
+    subgraph NS2["Namespace: bank-b-pr19 (ResourceQuota: 2 CPU / 4GB)"]
+      PodB["SDK Pod (Non-Root, ReadOnlyFS)"]
+    end
+    NP["NetworkPolicy: Default Deny Cross-NS + Block 169.254.169.254"] -.-> NS1 & NS2
+  end
+  Envoy --> PodA & PodB
+```
 
-### 3. Production Multi-Stage Dockerfile (Node.js)
+- **4 Mandatory Isolation Controls:**
+  1. **Namespace per Sandbox + `NetworkPolicy`:** Default deny *all* cross-namespace traffic and explicitly block `169.254.169.254/32` (EC2 metadata IP).
+  2. **`ResourceQuota` + `LimitRange`:** Hard cap CPU, memory, PVCs, and pod count per namespace so one buggy developer build cannot noisy-neighbor other banks.
+  3. **Pod Security (`restricted`):** `runAsNonRoot: true`, `allowPrivilegeEscalation: false`, drop `ALL` Linux capabilities.
+  4. **Warm Pool + TTL Reaper:** Keep 25–50 pre-warmed base namespaces ready (< 10s claim), auto-sleep idle sandboxes to `0` replicas after 30 min via KEDA, and hard-delete after 24h TTL.
+
+---
+
+### 2. Startup vs. Readiness vs. Liveness Probes (The Cascading Restart Trap!)
+- **Startup Probe:** Gives slow-booting Java/Node containers up to e.g. 60s before liveness/readiness start checking.
+- **Readiness Probe:** Answers *"Can this pod receive user traffic right now?"* Fails during boot or `SIGTERM` drain—removes pod cleanly from Service endpoints.
+- **Liveness Probe:** Answers *"Is this Node process deadlocked/frozen?"* Restarts the container.
+- **What Question Can Be Asked Like That (Huge Production Trap!):** *"Should your `/livez` Liveness probe check if PostgreSQL or Redis is reachable?"* -> **NEVER!** If Redis blips for 3 seconds, failing liveness tells Kubernetes to kill and restart *every healthy API pod simultaneously*, turning a tiny 3-second blip into a full 10-minute outage! Check external dependencies in `/readyz` (or handle gracefully with circuit breakers), never in `/livez`.
+
+---
+
+### 3. Production Multi-Stage Non-Root Dockerfile (Node.js)
 ```dockerfile
-# Stage 1: Build
+# Stage 1: Build (has devDependencies, TypeScript compiler)
 FROM node:22-alpine AS builder
 WORKDIR /app
 COPY package*.json ./
@@ -26,7 +49,7 @@ RUN npm ci
 COPY . .
 RUN npm run build && npm prune --omit=dev
 
-# Stage 2: Minimal Non-Root Runtime
+# Stage 2: Minimal Non-Root Runtime (~120 MB instead of ~1.1 GB)
 FROM node:22-alpine AS runtime
 WORKDIR /app
 ENV NODE_ENV=production
@@ -37,6 +60,4 @@ USER node
 EXPOSE 3000
 CMD ["node", "dist/server.js"]
 ```
-
-### 4. Scaling & Idle Reaper Strategy
-- **HPA + KEDA:** Scale API pods on CPU/RPS/SQS queue depth; use KEDA HTTP add-on or custom idle controller to scale idle ephemeral sandboxes to `0` replicas after 30 min inactivity, and delete after 24h TTL.
+- **Why multi-stage + `USER node`:** Build compilers and `.env` secrets never ship in the final runtime image, and running as non-root (`USER node`) limits blast radius if an npm dependency has an RCE vulnerability.

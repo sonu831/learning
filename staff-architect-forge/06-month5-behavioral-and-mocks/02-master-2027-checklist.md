@@ -1,6 +1,6 @@
 # Master Coding & System Design Checklist (Basic -> Advanced -> Staff)
 
-> **Tracking:** `Version: v2027.1.2 | Year: 2027 (#Year-2027) | Last-Read: Unread | Status: [ ] Unread`
+> **Tracking:** `Version: v2027.1.3 | Year: 2027 (#Year-2027) | Last-Read: Unread | Status: [ ] Unread`
 > **Tags:** `#2027-Plan` `#M5-May2027` `#Master-Checklist` | **Status:** `[ ] All-Green`
 
 Mapped to **Indian Market Rounds 1–2** (EPAM, MongoDB, Atlassian, Razorpay, Flipkart/Swiggy) and **Global Staff/Architect** loops.

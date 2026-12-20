@@ -1,6 +1,6 @@
 # 2026 Coding Round Matrix — Product to Service Companies (Strictly Tailored to Your Profile)
 
-> **Tracking:** `Version: v2027.1.2 | Year: 2027 (#Year-2027) | Last-Read: Unread | Status: [ ] Unread`
+> **Tracking:** `Version: v2027.1.3 | Year: 2027 (#Year-2027) | Last-Read: Unread | Status: [ ] Unread`
 > **Tags:** `#2027-Plan` `#R1-Screen` `#R2-MachineCoding` `#Company-Matrix` | **Status:** `[ ] Reviewed`
 
 > **Profile Filter Applied:** Everything below maps directly to your verified resume (`React.js`, `Next.js`, `Micro-Frontends`, `TypeScript`, `JS`, `Node.js`, `Express`, `REST`, `PostgreSQL`, `MongoDB`, `Redis`, `RabbitMQ`, `AWS`, `Docker/K8s`, `RAG`, `Multi-Agent Systems`). Out-of-scope competitive programming (segment trees, bitmask DP, C++ memory tricks) is intentionally excluded.

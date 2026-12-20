@@ -1,6 +1,6 @@
 # System Design 06 — Idempotent Payment & Double-Entry Ledger System
 
-> **Tracking:** `Version: v2027.1.2 | Year: 2027 (#Year-2027) | Last-Read: Unread | Status: [ ] Unread`
+> **Tracking:** `Version: v2027.1.3 | Year: 2027 (#Year-2027) | Last-Read: Unread | Status: [ ] Unread`
 > **Tags:** `#2027-Plan` `#M4-Apr2027` `#R2-R3-HLD` `#Fintech` `#Razorpay` `#Alkami` `#PostgreSQL` | **Status:** `[ ] Whiteboard-Ready`
 
 > **Asked at:** Razorpay, Zeta, PhonePe, Stripe, and Fintech Staff interviews (directly relevant to Alkami!).
@@ -41,3 +41,13 @@ flowchart LR
    - Use `SELECT ... FOR UPDATE` (pessimistic lock) or optimistic `version` column on wallet/account balance rows; order locks consistently (`min(acctA, acctB)`) to prevent deadlocks.
 5. **Reconciliation:**
    - Nightly batch job compares internal ledger against PSP settlement files to flag stuck `PENDING` payments.
+
+---
+
+## 4. Real-World Indian Fintech Example & Follow-Up Questions Asked Like That
+**Simple Example (UPI / Razorpay Timeout):** Imagine a customer pays ₹1,500 on Flipkart via UPI. The bank debits ₹1,500, but 3G/4G drops before the app receives `200 OK`. The app automatically retries `POST /pay` 2 seconds later with the **same `Idempotency-Key`**. Without idempotency, the customer gets charged ₹3,000! With our `(merchant_id, idempotency_key)` check, the second request sees `COMPLETED` (or waits on `IN_PROGRESS`) and returns the exact same ₹1,500 receipt.
+
+- **Question 1:** *"What if the client sends the SAME `Idempotency-Key`, but changes the amount from ₹1,500 to ₹2,000?"*
+  - **Answer:** We store a SHA-256 hash of `(amount, currency, destination)` alongside the key. On mismatch, immediately reject with `422 Unprocessable Entity` so bugs or tampering never slip through.
+- **Question 2:** *"Why do we store money as integer paise (`150000`) instead of `DECIMAL` or JS `Number` floats?"*
+  - **Answer:** In JS IEEE-754 floating point, `0.1 + 0.2 === 0.30000000000000004`. Integer paise/cents (`BIGINT` in Postgres) guarantees exact arithmetic with zero rounding drift across millions of ledger rows.

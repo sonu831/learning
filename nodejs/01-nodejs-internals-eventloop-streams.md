@@ -1,35 +1,49 @@
 # Node.js Internals, Event Loop, Streams & Production Reliability
 
-> **Tracking:** `Version: v2027.1.2 | Year: 2027 (#Year-2027) | Last-Read: Unread | Status: [ ] Unread`
 > **Tags:** `#2027-Plan` `#M3-Mar2027` `#R1-Screen` `#NodeJS` | **Status:** `[ ] Mastered`
+> **Tracking:** `Version: v2027.1.3 | Year: 2027 (#Year-2027) | Last-Read: Unread | Status: [ ] Unread`
 
 ---
 
-### 1. `libuv` Event Loop Phases (Know Exact Order)
-1. **Timers:** `setTimeout` / `setInterval` expired callbacks.
-2. **Pending Callbacks:** Deferred system-level I/O errors (e.g., TCP `ECONNREFUSED`).
-3. **Idle / Prepare:** Internal `libuv` housekeeping.
-4. **Poll:** Retrieve new I/O events and execute I/O callbacks (blocks here if queue empty until timer expires).
-5. **Check:** `setImmediate()` callbacks.
-6. **Close Callbacks:** `socket.on('close', ...)`.
+### 1. How Node.js `libuv` Event Loop Works (Visual Flow)
+**Why this matters:** Node.js uses **one** JavaScript thread to serve thousands of concurrent API calls. Understanding *what* runs on the main thread vs OS kernel vs thread pool is essential for debugging p99 latency spikes.
 
-**Microtask Priority Between Every Phase & Callback:**
-`process.nextTick()` queue drains **completely first**, followed by the **Promise microtask queue** (`Promise.then`, `queueMicrotask`), before moving to the next phase!
-- *Trap:* Inside an `fs.readFile` I/O callback (Poll phase), **`setImmediate` ALWAYS fires before `setTimeout(..., 0)`** because the next phase after Poll is Check!
+```mermaid
+flowchart LR
+  T["1. Timers (setTimeout, setInterval)"] --> P["2. Pending I/O Callbacks"]
+  P --> Poll["3. Poll Phase (Wait/Run Network & FS I/O)"]
+  Poll --> Check["4. Check Phase (setImmediate)"]
+  Check --> Close["5. Close Callbacks"]
+  Close --> T
+  Micro["Between Every Phase: 1) process.nextTick()  2) Promise.then()"] -.-> T & Poll & Check
+```
 
-### 2. `UV_THREADPOOL_SIZE` vs OS Non-Blocking I/O
-- **Network I/O** (HTTP, TCP, Postgres/Redis sockets) uses OS kernel `epoll` (Linux) / `kqueue` (macOS) -> does NOT consume `libuv` threads!
-- **Thread Pool (default 4 threads, max 1024 via `UV_THREADPOOL_SIZE`):** `fs.*`, `crypto.pbkdf2/scrypt`, `zlib`, `dns.lookup` (note: `dns.resolve*` uses network c-ares, bypassing the thread pool!).
+- **Simple Analogy:** Imagine a busy restaurant with **1 head chef (JS thread)** and **kernel waiters (OS `epoll`/`kqueue`)**. The chef never stands waiting for water to boil (DB/HTTP response); the kernel notifies him when it's ready. Only if the chef starts chopping 50,000 onions synchronously (`JSON.parse` on a 100 MB payload or heavy regex), **every other customer waits**!
+- **Famous Output Trap (`Poll -> Check`):** Inside an `fs.readFile` callback (which executes in the **Poll** phase), **`setImmediate` ALWAYS runs before `setTimeout(..., 0)`** because the very next phase after Poll is **Check** (`setImmediate`), whereas `Timers` only run on the next loop tick!
+- **What Question Can Be Asked Like That:** *"Does a Postgres query or HTTP `fetch` use one of the 4 `UV_THREADPOOL_SIZE` threads?"* -> **No!** Network sockets use OS `epoll`/`kqueue` directly (zero thread-pool cost). The 4-thread `libuv` pool is used for `fs.*`, `crypto.pbkdf2/scrypt`, `zlib`, and `dns.lookup` (note: `dns.resolve4` bypasses the pool!).
 
-### 3. `worker_threads` vs `cluster` vs Kubernetes Pods
-- **`worker_threads`:** Share memory (`SharedArrayBuffer`), run CPU-heavy JS (large JSON/PDF parsing, tokenizing, AST chunking) without blocking the main HTTP event loop.
-- **`cluster`:** Multi-process forks sharing one port; **rarely needed inside Docker/Kubernetes** where best practice is 1 single-threaded Node process per container and scaling horizontally with HPA/pods!
+---
 
-### 4. Streams & Backpressure (`stream.pipeline`)
-- Always prefer `stream.pipeline(src, transform, dst)` (or `stream/promises`) over `.pipe()` because `.pipe()` **does NOT automatically destroy upstream streams or propagate errors** (causing silent FD/memory leaks!).
-- Backpressure keeps RAM `O(1)` when reading a 5GB S3 file or Postgres cursor into a slower HTTP/downstream socket.
+### 2. `worker_threads` vs `cluster` vs Kubernetes Pods
+- **`worker_threads`:** Spawn separate V8 threads inside the same process (can share `SharedArrayBuffer`) to offload **CPU-heavy work** (PDF text extraction, image resizing, AST code chunking) so HTTP healthchecks never stall.
+- **`cluster`:** Forks multiple Node processes on one machine. **In Docker / Kubernetes (Alkami/TELUS), do NOT use `cluster` inside a container**—run 1 clean Node process per container and let Kubernetes HPA scale pods across nodes!
 
-### 5. Zero-Downtime `SIGTERM` Graceful Shutdown (K8s / ECS)
-1. Receive `SIGTERM` -> mark `/readyz` probe `503` (so ALB/K8s stops sending new traffic).
-2. Stop accepting new keep-alive requests (`server.close()`), wait for in-flight requests up to a drain timeout.
-3. Close Postgres (`pg` pool), Redis, and RabbitMQ channels cleanly -> `process.exit(0)`.
+---
+
+### 3. Streams & Backpressure (`stream.pipeline` — Why `.pipe()` Leaks)
+**Real Example (Swiggy / Log Ingestion):** You need to read a 4 GB CSV/NDJSON log file from S3, transform each line, and write batches into Postgres.
+- **Bad approach (`fs.readFile` or `.pipe()`):** Reading into RAM crashes with **OOM (`heap out of memory`)**. And `src.pipe(dst)` does **not** close `src` if `dst` errors, leaking file descriptors!
+- **Production Fix:** Use `await pipeline(src, transform, dst)` from `'stream/promises'`. When Postgres writes slowly, `writable.write()` returns `false`, automatically pausing `src` until `'drain'` fires—keeping RAM flat (`~20–50 MB`) even for a 50 GB file!
+
+---
+
+### 4. Zero-Downtime `SIGTERM` Graceful Shutdown (Kubernetes Deploys)
+**Why pods drop 502 errors during deploy:** When Kubernetes rolls out a new version, it sends `SIGTERM` to old pods. If Node exits immediately (`process.exit(0)`), active banking/checkout requests fail mid-flight!
+```mermaid
+sequenceDiagram
+  K8s->>Node: Send SIGTERM + Remove Pod from Service Endpoints
+  Node->>ALB/K8s: Flip /readyz -> 503 Service Unavailable
+  Node->>Node: Stop new connections (server.close) & wait for in-flight requests
+  Node->>DB/Redis: Close Pg/Redis/RabbitMQ pools cleanly -> exit(0)
+```
+- **What Question Can Be Asked Like That:** *"Why do we flip `/readyz` to `503` on `SIGTERM` instead of killing `/healthz` (liveness)?"* -> Because `readiness` cleanly stops new traffic while letting in-flight requests finish before `terminationGracePeriodSeconds` (e.g., 30s) expires.

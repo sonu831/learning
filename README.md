@@ -26,7 +26,7 @@ make read FILE=react/01               # Mark a file as read today
 ## 2. Live Resume Profile (Auto-Synced from `profile/resume-profile.json`)
 
 <!-- RESUME_PROFILE_START -->
-> **Synced Resume Snapshot:** `v2027.1.2` | **Prep Year:** `2027` | **Source:** `resume/Yogenddra_Resume_Latest_2027.docx` (`sha256:dfbde8a7e6a1`) | **Last Synced:** `2026-12-20`
+> **Synced Resume Snapshot:** `v2027.1.3` | **Prep Year:** `2027` | **Source:** `resume/Yogenddra_Resume_Latest_2027.docx` (`sha256:dfbde8a7e6a1`) | **Last Synced:** `2026-12-20`
 - **Candidate:** Yogendra Singh — Staff Full Stack & AI Engineer | Solutions Architect (13 years (05/2014 – Present))
 - **Certification:** AWS Certified Solutions Architect – Associate (SAA-C03)
 - **Core Stack:** React.js, Next.js, Micro-Frontends, TypeScript, JavaScript (ES6+), Redux, Design Systems, Node.js, Express.js, REST APIs, Microservices, AWS, Kubernetes, Docker, CI/CD, RAG (Retrieval-Augmented Generation), Multi-Agent Systems, LLM Integration (Claude, OpenAI), Vector Databases, PostgreSQL, MongoDB, Redis, RabbitMQ, Datadog, Jest

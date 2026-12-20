@@ -30,5 +30,37 @@
     "archivedAt": "2026-12-20_11-00-33",
     "sizeBytes": 1255884,
     "sha256": "1a02e133b9042a7310525521e637a3cb3fd41cce48ad00681e891d1f22a3c44a"
+  },
+  {
+    "baseName": "FullStack-AI-Architect-Atlas",
+    "archiveFile": "FullStack-AI-Architect-Atlas_v2027.1.2_2026-12-20_11-01-30.pdf",
+    "version": "v2027.1.2",
+    "archivedAt": "2026-12-20_11-01-30",
+    "sizeBytes": 5215122,
+    "sha256": "14f99558b935f536bb2e513ecc70816fc9588cf7f575399ce3807fae3c389cbf"
+  },
+  {
+    "baseName": "Career-Prep-PRD",
+    "archiveFile": "Career-Prep-PRD_v2027.1.2_2026-12-20_11-01-32.pdf",
+    "version": "v2027.1.2",
+    "archivedAt": "2026-12-20_11-01-32",
+    "sizeBytes": 1255892,
+    "sha256": "6d1fd18e54a812787e8999bcdded63ba3ea773745af2fc61c931c9be98e62424"
+  },
+  {
+    "baseName": "FullStack-AI-Architect-Atlas",
+    "archiveFile": "FullStack-AI-Architect-Atlas_v2027.1.2_2026-12-20_11-08-11.pdf",
+    "version": "v2027.1.2",
+    "archivedAt": "2026-12-20_11-08-11",
+    "sizeBytes": 5812934,
+    "sha256": "5382546ecc6d8409f16e3be8c7ef8bf1a5814b79dcd6018cb22a91e5a11030ad"
+  },
+  {
+    "baseName": "Career-Prep-PRD",
+    "archiveFile": "Career-Prep-PRD_v2027.1.2_2026-12-20_11-08-12.pdf",
+    "version": "v2027.1.2",
+    "archivedAt": "2026-12-20_11-08-12",
+    "sizeBytes": 1256812,
+    "sha256": "3839a7ce0c0edf76e1941f11316065174f4072ec83fce78b6a9774a4947db3f4"
   }
 ]

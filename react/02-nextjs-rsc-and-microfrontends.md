@@ -1,27 +1,43 @@
 # Next.js App Router, RSC & Micro-Frontends Architecture
 
-> **Tracking:** `Version: v2027.1.2 | Year: 2027 (#Year-2027) | Last-Read: Unread | Status: [ ] Unread`
 > **Tags:** `#2027-Plan` `#M3-Mar2027` `#NextJS` `#MFE` `#Architecture` | **Status:** `[ ] Mastered`
+> **Tracking:** `Version: v2027.1.3 | Year: 2027 (#Year-2027) | Last-Read: Unread | Status: [ ] Unread`
 
 ---
 
-### 1. React Server Components (RSC) vs SSR vs Client Components
-- **SSR:** Renders HTML on server + ships full component JS to browser for hydration.
-- **RSC:** Runs *only* on server (zero component JS in browser bundle, direct DB/secret access, streams serialized UI payload via `<Suspense>`).
-- **Best Practice:** Keep layouts, auth checks, and data fetching in Server Components; push `'use client'` down to small interactive leaf components.
+### 1. Micro-Frontend (MFE) Banking Shell Architecture (Alkami / TELUS Pattern)
+**Why we use MFEs:** Not to make one page faster—we use MFEs so 4–6 independent teams (Payments, Accounts, AI Diagnostics, Admin) can build, test, and deploy without stepping on each other's release schedule.
 
-### 2. Next.js 4 Caching Layers & Stale Data Debugging
-1. **Request Memoization:** Per-request deduping of identical `GET fetch()` calls across RSC tree.
-2. **Data Cache:** Persistent server-side `fetch` cache across requests (opt out with `cache: 'no-store'` or `revalidate`).
-3. **Full Route Cache:** Static HTML + RSC payload built at build/ISR time.
-4. **Client Router Cache:** In-browser cache of visited RSC segments during soft navigation.
-- **Mutation Rule:** Always call `revalidateTag` / `revalidatePath` inside Server Actions after writes, and never cache per-user banking/tenant data in shared static routes.
+```mermaid
+flowchart TB
+  Shell["Host Shell App (Auth, Nav, Theme Tokens, ErrorBoundary)"] --> R1["Remote 1: Banking Modules (React 18 Singleton)"]
+  Shell --> R2["Remote 2: ADEPT AI Triage MFE"]
+  Shell --> R3["Remote 3: Fuel-ix Analytics MFE"]
+  DS["Shared Design System (@org/ui CSS Variables + SemVer)"] -.-> Shell & R1 & R2 & R3
+  Bus["Typed CustomEvent / URL State (No Shared Mutable Redux!)"] -.-> R1 & R2 & R3
+```
 
-### 3. Module Federation Micro-Frontends (Alkami / TELUS Pattern)
-- **Singletons:** Pin `react`, `react-dom`, and shared design system packages as `singleton: true` with strict semver ranges so two copies of React never break hook rules.
-- **Cross-MFE Communication:** Never share one giant mutable Redux store (creates a distributed monolith). Communicate via URL state, typed `CustomEvent` / `EventBus`, or read-only auth context.
-- **Resilience:** Wrap every remote MFE in `<RemoteErrorBoundary>` + `<Suspense>` + load timeout so one broken banking/AI remote never white-screens the host shell.
+- **How to avoid a "Distributed Monolith":**
+  1. Never share one giant global Redux store across MFEs (otherwise every team's deploy breaks every other team). Pass only minimal context (auth token, tenant ID) + URL state + typed `CustomEvent`s.
+  2. Configure Module Federation `shared: { react: { singleton: true, requiredVersion }, 'react-dom': { singleton: true } }` so two React copies never break hooks.
+  3. Wrap every remote inside `<RemoteErrorBoundary>` + `<Suspense>` + load timeout so if Remote 2's CDN fails, the banking dashboard still works!
+- **What Question Can Be Asked Like That:** *"Two MFE teams use Tailwind CSS and both define `.card` differently—how do you stop CSS styles from clashing?"* -> Use **CSS Modules**, Tailwind class prefixing (`tw-pay-`), CSS `@layer`, and shared **CSS Custom Properties** (`--brand-primary`) for theming.
 
-### 4. CSS Isolation & Design System Governance
-- Isolate MFE styles using **CSS Modules**, Tailwind class prefixing (`tw-`), CSS Layers (`@layer`), or Shadow DOM (for browser extensions).
-- Distribute theme tokens (colors, spacing, typography) as **CSS custom properties** (`--color-primary`) so host shell themes propagate across versioned MFEs cleanly.
+---
+
+### 2. React Server Components (RSC) vs. SSR vs. Client Components
+- **SSR:** Renders HTML on the server, **still downloads the component JS bundle** to the browser for hydration.
+- **RSC:** Executes **only on the server**—sends zero component JS to the browser, can talk directly to Postgres/internal APIs/secrets, and streams UI chunks via `<Suspense>`.
+- **Rule of Thumb:** Keep pages, layouts, and data fetching in Server Components; push `'use client'` down to small interactive buttons/inputs at the leaves.
+
+---
+
+### 3. Next.js 4 Caching Layers (Why Stale Data Bugs Happen)
+| Layer | Where It Lives | What It Caches | Common Production Bug |
+|---|---|---|---|
+| **1. Request Memoization** | Server (single request) | Identical `GET fetch()` calls | Safe per request; avoid mutating shared objects |
+| **2. Data Cache** | Server (persistent) | `fetch()` responses across users | **Leak Trap:** Caching user-specific bank data across users without `cache: 'no-store'`! |
+| **3. Full Route Cache** | Server (build/ISR) | Static HTML + RSC payload | Forgetting `revalidateTag` / `revalidatePath` after a Server Action write |
+| **4. Router Cache** | Browser memory | Visited route segments | User navigates Back and sees old pre-mutation list until `router.refresh()` |
+
+- **What Question Can Be Asked Like That:** *"After a user submits a form updating their profile in Next.js App Router, they navigate back to `/dashboard` and still see the old name. Why?"* -> Missing `revalidatePath('/dashboard')` / `revalidateTag('profile')` in the Server Action or stale Client Router Cache.

@@ -1,6 +1,6 @@
 # React & TypeScript Live UI Coding Drills
 
-> **Tracking:** `Version: v2027.1.2 | Year: 2027 (#Year-2027) | Last-Read: Unread | Status: [ ] Unread`
+> **Tracking:** `Version: v2027.1.3 | Year: 2027 (#Year-2027) | Last-Read: Unread | Status: [ ] Unread`
 > **Tags:** `#2027-Plan` `#M2-Feb2027` `#R2-MachineCoding` `#React` `#TypeScript` `#Atlassian` `#Flipkart` `#Razorpay` | **Status:** `[ ] Mastered`
 
 Expect 1–2 frontend live coding rounds for Staff Full Stack / UI Lead interviews. Write these cleanly without hints, watching for **race conditions**, **memory leaks**, and **accessibility**.

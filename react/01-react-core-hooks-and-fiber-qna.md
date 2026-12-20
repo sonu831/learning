@@ -1,42 +1,59 @@
 # React Core, Hooks, Fiber & Performance Q&As (Staff Bar)
 
-> **Tracking:** `Version: v2027.1.2 | Year: 2027 (#Year-2027) | Last-Read: Unread | Status: [ ] Unread`
 > **Tags:** `#2027-Plan` `#M2-Feb2027` `#M3-Mar2027` `#React` `#R1-Screen` | **Status:** `[ ] Mastered`
+> **Tracking:** `Version: v2027.1.3 | Year: 2027 (#Year-2027) | Last-Read: Unread | Status: [ ] Unread`
 
 ---
 
-### 1. Why does React re-render, and how do you stop unnecessary re-renders without `useMemo` everywhere?
-A component re-renders when its **own state changes**, its **subscribed Context value changes**, or its **parent re-renders** (React re-renders children by default even if props are unchanged, unless wrapped in `React.memo`).
-- **Best fixes before `useMemo`:**
-  1. **Colocate state** down to the leaf component that actually needs it (e.g., isolated card input state so keystrokes don't re-render the whole checkout form).
-  2. **Composition (`children` prop):** Pass slow subtrees as `children` to a wrapper holding fast-changing state—`children` keeps the same element reference and skips re-rendering!
-  3. **Split Contexts** (`StateContext` vs `DispatchContext`) or use Zustand/selectors when slices update at high frequency.
+### 1. How React Fiber Works & Why `useTransition` Exists (With Diagram)
+**Why this matters:** Suppose a user types into a search box filtering 10,000 banking transactions. Without concurrent scheduling, the browser freezes for 300ms on every single keystroke.
 
-### 2. Explain React Fiber & Priority Lanes (`useTransition` vs `useDeferredValue`).
-- **Fiber:** Each component instance maps to a mutable Fiber node (`child`, `sibling`, `return`, `alternate` double-buffering). Work is split into interruptible units scheduled by **lanes** (Sync user input > Transition > Idle).
-- **`useTransition`:** Wraps a state setter (`startTransition(() => setFilter(v))`) you own; marks the update non-urgent and exposes `isPending`.
-- **`useDeferredValue`:** Wraps a value prop you *receive* (when you don't control the state setter) so expensive child filtering lags gracefully while typing stays 60fps.
+```mermaid
+flowchart TD
+  Input["User Types in Search Input (Urgent Lane)"] --> Fiber["React Fiber Scheduler"]
+  Fiber -->|Immediate Paint| UI["Input Box Updates Instantly (60fps)"]
+  Fiber -->|Interruptible Low-Priority Lane| List["Re-render 10,000 Filtered Rows (useTransition)"]
+  List -->|New Keystroke Arrives!| Abort["Pause Old Render & Restart with Latest Input"]
+```
 
-### 3. `useEffect` vs `useLayoutEffect` & StrictMode Double Invocation.
-- **`useEffect`:** Runs asynchronously *after* browser paint. Ideal for data fetching, subscriptions, and analytics without blocking first paint.
-- **`useLayoutEffect`:** Runs synchronously *after* DOM mutations but *before* browser paint. Use strictly for measuring DOM geometry (`getBoundingClientRect`) or repositioning tooltips to avoid visual flicker.
-- **StrictMode (Dev):** Mounts -> unmounts -> remounts effects to catch missing cleanup (`AbortController`, `clearInterval`, WebSocket close).
+- **Simple Explanation:** Old React (Stack Reconciler) could not stop once it started rendering a huge tree. **React Fiber** breaks rendering into small interruptible units linked as a tree (`child`, `sibling`, `return`).
+- **`useTransition`:** Used when *you own* the state setter (`startTransition(() => setFilter(text))`). Keeps typing snappy while showing `isPending` spinner.
+- **`useDeferredValue`:** Used when *a parent passes you a prop* (`const deferredQuery = useDeferredValue(query)`) and you cannot wrap their setter.
+- **What Question Can Be Asked Like That:** *"Should I wrap every `setState` in `useTransition`?"* -> **No!** Never wrap controlled text input `value` updates in `useTransition`, otherwise typing itself feels laggy; keep input state urgent and defer only the heavy downstream list/chart update.
 
-### 4. Why are array indexes dangerous as `key` props?
-React reconciles sibling lists by `key`. Using array `index` when items are **inserted, deleted, or reordered** shifts indexes and causes React to reuse wrong DOM nodes / stale internal component state (like input values or checkbox toggles) across different items. Always use stable unique IDs.
+---
 
-### 5. Controlled vs Uncontrolled Components + React Hook Form Pattern.
-- **Controlled:** React state is single source of truth (`value` + `onChange`) — great for instant validation/masking; can lag huge forms if state lives at the form root.
-- **Uncontrolled (`ref`):** DOM holds input value (`defaultValue`), read on submit/blur—zero keystroke re-renders (pattern used by React Hook Form).
+### 2. Why Components Re-render & How to Fix It Without Overusing `useMemo`
+A component re-renders for 3 reasons: (1) its own `state` changed, (2) its `Context` value changed, or (3) its **parent re-rendered** (even if props look identical!).
+- **Real Example (Razorpay / Alkami Checkout Form):** Typing a 16-digit card number updates `cardNumber` state on the parent `<CheckoutPage>`, causing `<OrderSummary>`, `<ShippingAddress>`, and `<OffersList>` to re-render 16 times unnecessarily.
+- **Clean Fixes (Best Order):**
+  1. **Push state down (Colocation):** Move `cardNumber` into `<CardInput />` so keystrokes only re-render that small input.
+  2. **Composition (`children` prop):** Wrap fast-changing state around `{children}`—since `children` was created by the grandparent, its reference didn't change, so React skips re-rendering it!
+  3. **Split Context:** Keep `AuthStateContext` separate from `AuthActionsContext` (or use Zustand/selectors).
+  4. **`React.memo` + `useCallback`:** Use as a targeted tool on heavy charts/tables, not blindly on tiny `<Button>` components (memorization itself has comparison cost).
 
-### 6. Custom Hooks vs Render Props vs Compound Components (Design System Patterns).
-- **Custom Hooks (`useAsyncSearch`, `useStreamingChat`):** Share stateful behavior without wrapper hell.
-- **Compound Components (`<Tabs><Tabs.List/><Tabs.Panel/></Tabs>`):** Share implicit state via Context for flexible, composable Design System APIs (like your TELUS Red App / Fuel-ix design system).
+---
 
-### 7. Debugging Memory Leaks & Race Conditions in React.
-- **Race condition:** Slow search response for `"re"` arrives *after* fast response for `"react"`. **Fix:** `AbortController` in `useEffect` cleanup (`controller.abort()`), or sequence ID ref check.
-- **Memory leak:** Detached DOM nodes retained by forgotten `window.addEventListener`, `ResizeObserver`, or open `EventSource`/`WebSocket`. Diagnose via Chrome DevTools Heap Snapshot (`Comparison` -> `Detached HTMLElement`).
+### 3. `useEffect` vs `useLayoutEffect` & StrictMode Double Run
+- **`useEffect`:** Runs **after** browser paints pixels on screen. Use for API calls, WebSockets, analytics.
+- **`useLayoutEffect`:** Runs **synchronously before** paint. Use *only* when reading DOM size/position (`getBoundingClientRect`) to position a tooltip/popover so the user never sees a 1-frame jump/flicker.
+- **What Question Can Be Asked Like That:** *"In React 18/19 dev mode, why does my `useEffect` API call fire twice?"* -> StrictMode intentionally mounts -> unmounts -> remounts components in dev to expose missing cleanup (`AbortController` or `clearInterval`). Never "fix" it by removing StrictMode; write proper cleanup!
 
-### 8. Error Boundaries — What They Catch vs Miss.
-- Catch render errors, lifecycle errors, and constructor errors in child trees (`getDerivedStateFromError` + `componentDidCatch`).
-- **Do NOT catch:** Async callbacks (`setTimeout`, `Promise` rejections), event handlers (`onClick`), or SSR errors—handle those explicitly via `try/catch` or `showBoundary` (`react-error-boundary`).
+---
+
+### 4. Why Array Indexes Are Dangerous as `key` Props
+- **Real Example:** You render 3 banking alerts `[A, B, C]` using `key={index}`. User dismisses alert `A`. Now `B` gets `key=0` and `C` gets `key=1`. React thinks `key=0` stayed and merely changed text, so any uncontrolled input or local expanded state inside `A` **bleeds onto `B`**! Always use stable database IDs (`key={item.id}`).
+
+---
+
+### 5. Debugging Race Conditions & Memory Leaks in React
+- **Race Condition Example:** User types `"a"`, then `"ab"` quickly. Request 1 (`"a"`) takes 900ms; Request 2 (`"ab"`) takes 150ms. Request 1 resolves *last* and overwrites the screen with `"a"` results!
+  - **Fix:** Pass `const controller = new AbortController()` to `fetch(..., { signal: controller.signal })` and call `controller.abort()` inside `useEffect` cleanup.
+- **Memory Leak Example:** Opening and closing a live-log modal 20 times leaks `WebSocket` listeners or `window.addEventListener('resize', ...)`.
+  - **How to prove it in interview:** Take two **Chrome DevTools Heap Snapshots** before and after opening/closing the modal -> filter by **Detached HTMLElement** -> inspect the **Retainers** tree to spot the uncleaned closure.
+
+---
+
+### 6. Error Boundaries — What They Catch vs. What They Miss
+- **Catches:** Crashes during rendering, lifecycle methods, and child constructors (`getDerivedStateFromError` + `componentDidCatch`).
+- **Misses:** Errors inside `onClick` handlers, `setTimeout`, `async/await` API calls, and SSR! Handle async errors via `try/catch` + local error state (or `useErrorBoundary().showBoundary(err)`).
