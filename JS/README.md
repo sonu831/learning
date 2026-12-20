@@ -1,19 +1,29 @@
-# JavaScript Core, Polyfills & DSA Archive (`#2027-Plan`)
+# JavaScript Core, Polyfills & DSA Archive (`JS/`)
 
-> **Tags:** `#2027-Plan` `#M1-Jan2027` `#JavaScript` `#R1-Screen`
+[Root README](../README.md) | [Month 1 Coding](../staff-architect-forge/02-month1-core-dsa-and-js/README.md) | Run: `npm run test:js-core`
 
-## 1. Core JavaScript Interview Prep (Start Here)
-- [01-js-core-closures-this-prototypes-qna.md](./01-js-core-closures-this-prototypes-qna.md) — Closures, TDZ, `this`, `call/apply/bind`, Prototypes, `WeakMap`, Event Loop, ESM vs CJS
-- [02-js-polyfills-and-output-puzzles.js](./02-js-polyfills-and-output-puzzles.js) — Runnable polyfills (`myBind`, `myCall`, `myReduce`, `myFlat`, `deepMerge`, `deepFreeze`, `queryString`) + `assert` tests (`npm run test:js-core`)
+## Table of Contents
+| # | File | Focus | Tags |
+|---|---|---|---|
+| 1 | [01-js-core-closures-this-prototypes-qna.md](./01-js-core-closures-this-prototypes-qna.md) | TDZ, Closures/leaks, `this` rules, Prototypes, `WeakMap`, `Proxy`, Event Loop, ESM vs CJS | `#JavaScript` `#R1-Screen` |
+| 2 | [02-js-polyfills-and-output-puzzles.js](./02-js-polyfills-and-output-puzzles.js) | 6 runnable suites: `myCall`, `myBind`, `myReduce`, `flattenArray`, `deepMerge`, `deepFreeze`, `queryString`, `currySum`, `pipe` | `#JavaScript` `#Polyfills` |
+| 3 | [01-basic-to-intermediate-dsa.js](../staff-architect-forge/02-month1-core-dsa-and-js/01-basic-to-intermediate-dsa.js) | 15 Basic-to-Intermediate DSA problems + `assert` tests | `#M1-Jan2027` `#DSA-Basic` |
+| 4 | [02-advanced-dsa-trees-graphs-dp.js](../staff-architect-forge/02-month1-core-dsa-and-js/02-advanced-dsa-trees-graphs-dp.js) | 12 Advanced DSA (Trees, Graphs, Dijkstra, Intervals, DP) | `#M1-Jan2027` `#DSA-Advanced` |
+| 5 | [03-js-async-machine-coding.js](../staff-architect-forge/02-month1-core-dsa-and-js/03-js-async-machine-coding.js) | 18 Async/Concurrency drills (`LRUCache`, `promisePool`, `CircuitBreaker`, `RateLimiter`, `SSE`) | `#M1-Jan2027` `#JS-Async` |
+| 6 | [SaiRamSomanaboina/readme.md](./SaiRamSomanaboina/readme.md) | Legacy JSON & Object Manipulation notes + [JS_Interview_Questions.js](./SaiRamSomanaboina/Json_and_Object_Manipulation/JS_Interview_Questions.js) | `#Archive` |
 
-## 2. Staff Coding Drills (`staff-architect-forge/`)
-- [01-basic-to-intermediate-dsa.js](../staff-architect-forge/02-month1-core-dsa-and-js/01-basic-to-intermediate-dsa.js)
-- [02-advanced-dsa-trees-graphs-dp.js](../staff-architect-forge/02-month1-core-dsa-and-js/02-advanced-dsa-trees-graphs-dp.js)
-- [03-js-async-machine-coding.js](../staff-architect-forge/02-month1-core-dsa-and-js/03-js-async-machine-coding.js)
-
-## 3. Existing Practice Archives (Preserved)
-- `Udemey-Master_DSA/` — Arrays, HashTables, LinkedLists, Stacks, Queues, Trees, Graphs, Sorting, Searching, DP
-- `RoadSideCoder/` — `twoSum`, `anagram`, `sliding_window`, `best_time_to_buy`, `Fibonacci`, `Plaindrom`, `recursion`
-- `Nagarro/` — `first-unique`, `climbing`, `repeates-substring-pattern`, `smallest-substring`
-- `SaiRamSomanaboina/` — JSON & Object manipulation notes
-- `Basic_Problem/` & `TechSith_*.js` — Early ES2022 & callback notes
+## Source Tree
+```text
+JS/
+├── README.md
+├── 01-js-core-closures-this-prototypes-qna.md
+├── 02-js-polyfills-and-output-puzzles.js
+├── Basic_Problem/
+├── Nagarro/
+├── RoadSideCoder/
+├── SaiRamSomanaboina/
+│   ├── readme.md
+│   └── Json_and_Object_Manipulation/JS_Interview_Questions.js
+├── Udemey-Master_DSA/ (00_bigO .. 11_dynamicProgramming, cheatsheet.pdf)
+└── TechSith_*.js & SCOPE.js
+```
