@@ -1,6 +1,6 @@
 # System Design 04 — Real-Time 70+ Language Text & Voice Translation Pipeline (TELUS Style)
 
-> **Tracking:** `Version: v2027.1.5 | Year: 2027 (#Year-2027) | Last-Read: Unread | Status: [ ] Unread`
+> **Tracking:** `Version: v2027.1.6 | Year: 2027 (#Year-2027) | Last-Read: Unread | Status: [ ] Unread`
 > **Tags:** `#2027-Plan` `#M4-Apr2027` `#R2-R3-HLD` `#Resume-Anchor` `#Realtime` `#ChromeExt` `#Audio` | **Status:** `[ ] Whiteboard-Ready`
 
 > **Interview Framing (45 min):** "Design an enterprise multilingual translation platform supporting 70+ languages across a Next.js web app, a Chrome Extension + Zendesk/Helpshift CRM plugins, and a real-time Voice Translation application."

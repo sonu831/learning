@@ -1,6 +1,6 @@
 # 2026 Coding Round Matrix — Product to Service Companies (Strictly Tailored to Your Profile)
 
-> **Tracking:** `Version: v2027.1.5 | Year: 2027 (#Year-2027) | Last-Read: Unread | Status: [ ] Unread`
+> **Tracking:** `Version: v2027.1.6 | Year: 2027 (#Year-2027) | Last-Read: Unread | Status: [ ] Unread`
 > **Tags:** `#2027-Plan` `#R1-Screen` `#R2-MachineCoding` `#Company-Matrix` | **Status:** `[ ] Reviewed`
 
 > **Profile Filter Applied:** Everything below maps directly to your verified resume (`React.js`, `Next.js`, `Micro-Frontends`, `TypeScript`, `JS`, `Node.js`, `Express`, `REST`, `PostgreSQL`, `MongoDB`, `Redis`, `RabbitMQ`, `AWS`, `Docker/K8s`, `RAG`, `Multi-Agent Systems`). Out-of-scope competitive programming (segment trees, bitmask DP, C++ memory tricks) is intentionally excluded.
@@ -58,10 +58,23 @@
 | First Unique Char, Valid Anagram, Subarray Sum K, Sliding Window | Fast 15-min Round 1 warm-ups | [01-basic-to-intermediate-dsa.js](../02-month1-core-dsa-and-js/01-basic-to-intermediate-dsa.js) |
 | TypeScript `DeepReadonly`, Template-Literal Event Bus & Runtime Validation | Strict enterprise TS contracts (with Zod pattern) | [04-typescript-staff-challenges.ts](../02-month1-core-dsa-and-js/04-typescript-staff-challenges.ts) |
 
-### Publicis Sapient / Thoughtworks / Enterprise GCCs
-| Question | Why It's Asked for Your Profile | Solution File |
-|---|---|---|
-| Event Loop Output Prediction (`nextTick` vs `Promise` vs `setImmediate` vs `setTimeout`) | Node.js & Browser runtime mastery | [03-backend-nodejs-aws-k8s.md](../04-month3-theory-and-applied-ai/03-backend-nodejs-aws-k8s.md) & [02-frontend-react-nextjs-mfe.md](../04-month3-theory-and-applied-ai/02-frontend-react-nextjs-mfe.md) |
-| Pub/Sub Broker with Partitions, Retries & DLQ | Matches your RabbitMQ experience | [01-lld-machine-coding-solutions.js](../03-month2-lld-react-python-db/01-lld-machine-coding-solutions.js) (`MessageBroker`) |
-| Streaming SSE Parser + `useStreamingChat` | Matches AI chat / TELUS streaming UX | [03-js-async-machine-coding.js](../02-month1-core-dsa-and-js/03-js-async-machine-coding.js) & [03-react-ui-coding-drills.md](../03-month2-lld-react-python-db/03-react-ui-coding-drills.md) |
-| `RemoteErrorBoundary` for Micro-Frontends | Matches Alkami / TELUS MFE shells | [03-react-ui-coding-drills.md](../03-month2-lld-react-python-db/03-react-ui-coding-drills.md) (Drill 3) |
+### Publicis Sapient / Thoughtworks / Deloitte / Accenture (Service & Digital Transformation)
+| Question | Weightage | Why It's Asked for Your Profile | Solution File |
+|---|---|---|---|
+| Event Loop Output Prediction (`nextTick` vs `Promise` vs `setImmediate` vs `setTimeout`) | `★★★` | Node.js & Browser runtime mastery | [03-backend-nodejs-aws-k8s.md](../04-month3-theory-and-applied-ai/03-backend-nodejs-aws-k8s.md) & [02-frontend-react-nextjs-mfe.md](../04-month3-theory-and-applied-ai/02-frontend-react-nextjs-mfe.md) |
+| Pub/Sub Broker with Partitions, Retries & DLQ | `★★★` | Matches your RabbitMQ experience | [01-lld-machine-coding-solutions.js](../03-month2-lld-react-python-db/01-lld-machine-coding-solutions.js) (`MessageBroker`) |
+| Streaming SSE Parser + `useStreamingChat` | `★★☆` | Matches AI chat / TELUS streaming UX | [03-js-async-machine-coding.js](../02-month1-core-dsa-and-js/03-js-async-machine-coding.js) & [03-react-ui-coding-drills.md](../03-month2-lld-react-python-db/03-react-ui-coding-drills.md) |
+| `RemoteErrorBoundary` for Micro-Frontends | `★★★` | Matches Alkami / TELUS MFE shells | [03-react-ui-coding-drills.md](../03-month2-lld-react-python-db/03-react-ui-coding-drills.md) (Drill 3) |
+| JS Hybrid RAG + Bounded Agent Orchestrator (`06-js-applied-ai`) | `★★★` | Pure JS RAG/Multi-Agent without Python | [06-js-applied-ai-rag-agents-drills.js](../03-month2-lld-react-python-db/06-js-applied-ai-rag-agents-drills.js) |
+
+---
+
+## 3. India GCCs (US/EU Banking, Fintech & Retail: JPMorgan, Visa, Amex, Walmart, Target, Optum)
+| Question / Drill | Weightage | Why It's Asked in GCC Loops | Solution File |
+|---|---|---|---|
+| Idempotent Payment / Transfer API + Integer Cents Ledger | `★★★` | Zero double-debit banking reliability | [02-2026-india-profile-coding-pack.js](../03-month2-lld-react-python-db/02-2026-india-profile-coding-pack.js) & [06-idempotent-payment-and-ledger-system.md](../05-month4-staff-system-design/06-idempotent-payment-and-ledger-system.md) |
+| Race-free `useAsyncSearch` (`AbortController`) + Masked Card Input | `★★★` | Enterprise banking UI correctness & security | [03-react-ui-coding-drills.md](../03-month2-lld-react-python-db/03-react-ui-coding-drills.md) (Drills 1, 9) |
+| Node.js `GracefulShutdownManager` + Backpressure `pipeline` | `★★★` | Zero-downtime EKS deploys & large batch files | [02-nodejs-coding-and-output-traps.js](../../nodejs/02-nodejs-coding-and-output-traps.js) |
+| Postgres Keyset Cursor Pagination + `FOR UPDATE SKIP LOCKED` | `★★★` | High-volume audit logs & outbox workers | [05-db-mongo-postgres-coding-drills.md](../03-month2-lld-react-python-db/05-db-mongo-postgres-coding-drills.md) |
+| Multi-Tenant Vector ACL Isolation + PII Scrubbing | `★★★` | Regulated banking GenAI compliance | [06-js-applied-ai-rag-agents-drills.js](../03-month2-lld-react-python-db/06-js-applied-ai-rag-agents-drills.js) |
+| Polyfills (`myBind`, `myReduce`, `deepMerge`, `deepFreeze`, `LRUCache`) | `★★☆` | Classic GCC Round-1 JS fundamentals filter | [02-js-polyfills-and-output-puzzles.js](../../JS/02-js-polyfills-and-output-puzzles.js) |

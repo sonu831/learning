@@ -26,7 +26,7 @@ make read FILE=react/01               # Mark a file as read today
 ## 2. Live Resume Profile (Auto-Synced from `profile/resume-profile.json`)
 
 <!-- RESUME_PROFILE_START -->
-> **Synced Resume Snapshot:** `v2027.1.5` | **Prep Year:** `2027` | **Source:** `resume/Yogenddra_Resume_Latest_2027.docx` (`sha256:dfbde8a7e6a1`) | **Last Synced:** `2026-12-20`
+> **Synced Resume Snapshot:** `v2027.1.6` | **Prep Year:** `2027` | **Source:** `resume/Yogenddra_Resume_Latest_2027.docx` (`sha256:dfbde8a7e6a1`) | **Last Synced:** `2026-12-20`
 - **Candidate:** Yogendra Singh — Staff Full Stack & AI Engineer | Solutions Architect (13 years (05/2014 – Present))
 - **Certification:** AWS Certified Solutions Architect – Associate (SAA-C03)
 - **Core Stack:** React.js, Next.js, Micro-Frontends (Module Federation), TypeScript, JavaScript (ES6+), Redux, Design Systems, Node.js, Express.js, REST APIs, Microservices, AWS (SAA-C03), Kubernetes (EKS), Docker, CI/CD, RAG (Hybrid BM25 + Vector + RRF), Multi-Agent Systems (LangGraph.js / Custom DAG), LLM SDKs (@anthropic-ai/sdk, openai, Vercel AI SDK), Schema & Guardrails (Zod, HITL, OTel), Vector Databases (pgvector, Qdrant), Workflow Automation (n8n Queue Mode, BullMQ), PostgreSQL, MongoDB, Redis, RabbitMQ, Datadog, OpenTelemetry, Jest
@@ -53,7 +53,8 @@ make read FILE=react/01               # Mark a file as read today
 | [00-START-HERE-2027-PLAN.md](./staff-architect-forge/00-START-HERE-2027-PLAN.md) | Concrete 20-week (Jan–May 2027) execution roadmap & monthly gates | `#Roadmap` `#2027-Plan` |
 | [01-market-playbook/README.md](./staff-architect-forge/01-market-playbook/README.md) | Market Playbook folder index | `#Index` |
 | [00-round1-round2-indian-global-playbook.md](./staff-architect-forge/01-market-playbook/00-round1-round2-indian-global-playbook.md) | India & Global Round 1–2 breakdown (EPAM, MongoDB, Atlassian, Razorpay, Flipkart, Swiggy) | `#R1-Screen` `#R2-MachineCoding` |
-| [01-2026-2027-company-coding-matrix.md](./staff-architect-forge/01-market-playbook/01-2026-2027-company-coding-matrix.md) | Company-by-company coding matrix strictly mapped to your profile | `#Company-Matrix` |
+| [01-2026-2027-company-coding-matrix.md](./staff-architect-forge/01-market-playbook/01-2026-2027-company-coding-matrix.md) | Company-by-company coding matrix (Product, Service & GCC) mapped to your profile | `#Company-Matrix` `#GCC` |
+| [02-complete-skill-question-bank-with-star-ratings.md](./staff-architect-forge/01-market-playbook/02-complete-skill-question-bank-with-star-ratings.md) | **74-Question Master Bank** with `★★★` / `★★☆` / `★☆☆` weightage across Product, Service & GCC | `#Star-Ratings` `#All-Skills` |
 
 ### B. JavaScript, TypeScript, React, Node.js, AWS & Kubernetes (Domain Tracks)
 | File | Description | Tags |
