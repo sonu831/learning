@@ -26,7 +26,7 @@ make read FILE=react/01               # Mark a file as read today
 ## 2. Live Resume Profile (Auto-Synced from `profile/resume-profile.json`)
 
 <!-- RESUME_PROFILE_START -->
-> **Synced Resume Snapshot:** `v2027.1.4` | **Prep Year:** `2027` | **Source:** `resume/Yogenddra_Resume_Latest_2027.docx` (`sha256:dfbde8a7e6a1`) | **Last Synced:** `2026-12-20`
+> **Synced Resume Snapshot:** `v2027.1.5` | **Prep Year:** `2027` | **Source:** `resume/Yogenddra_Resume_Latest_2027.docx` (`sha256:dfbde8a7e6a1`) | **Last Synced:** `2026-12-20`
 - **Candidate:** Yogendra Singh — Staff Full Stack & AI Engineer | Solutions Architect (13 years (05/2014 – Present))
 - **Certification:** AWS Certified Solutions Architect – Associate (SAA-C03)
 - **Core Stack:** React.js, Next.js, Micro-Frontends (Module Federation), TypeScript, JavaScript (ES6+), Redux, Design Systems, Node.js, Express.js, REST APIs, Microservices, AWS (SAA-C03), Kubernetes (EKS), Docker, CI/CD, RAG (Hybrid BM25 + Vector + RRF), Multi-Agent Systems (LangGraph.js / Custom DAG), LLM SDKs (@anthropic-ai/sdk, openai, Vercel AI SDK), Schema & Guardrails (Zod, HITL, OTel), Vector Databases (pgvector, Qdrant), Workflow Automation (n8n Queue Mode, BullMQ), PostgreSQL, MongoDB, Redis, RabbitMQ, Datadog, OpenTelemetry, Jest
@@ -122,6 +122,18 @@ make read FILE=react/01               # Mark a file as read today
 | [02-master-2027-checklist.md](./staff-architect-forge/06-month5-behavioral-and-mocks/02-master-2027-checklist.md) | Complete Coding (Levels 1–6) & System Design Mastery Checklist | `#Master-Checklist` |
 | [03-mock-interview-scorecard-log.md](./staff-architect-forge/06-month5-behavioral-and-mocks/03-mock-interview-scorecard-log.md) | Mock Interview Scores (/10), Weak Spots & Remediation Log | `#Scorecard` |
 
+### G. AI Agent Onboarding, Spec, Memory, Rules & Workspace Skills
+| File | Description | Tags |
+|---|---|---|
+| [AGENTS.md](./AGENTS.md) | Universal AI agent entry point (Antigravity, Codex, OpenCode) | `#AI-Context` `#Rules` |
+| [CLAUDE.md](./CLAUDE.md) | Claude Code repository instructions | `#AI-Context` `#Claude` |
+| [.github/copilot-instructions.md](./.github/copilot-instructions.md) | GitHub Copilot coding & doc standards | `#AI-Context` `#Copilot` |
+| [.ai/SPEC.md](./.ai/SPEC.md) | Formal Spec-Driven Development specification & invariants | `#Spec` `#Architecture` |
+| [.ai/MEMORY.md](./.ai/MEMORY.md) | Living project memory, decisions & coaching bar-raiser protocol | `#Memory` |
+| [.agents/rules/repo-invariants.md](./.agents/rules/repo-invariants.md) | Antigravity workspace invariants rule | `#Rule` |
+| [.agents/skills/atlas-content-author/SKILL.md](./.agents/skills/atlas-content-author/SKILL.md) | Skill: add content, update TOCs & sync resume updates | `#Skill` |
+| [.agents/skills/staff-ai-interview-coach/SKILL.md](./.agents/skills/staff-ai-interview-coach/SKILL.md) | Skill: run Staff/AI Bar-Raiser mock interviews (Modes A/B/C/D) | `#Skill` |
+
 ---
 
 ## 4. Complete Repository Source Tree
@@ -130,13 +142,25 @@ make read FILE=react/01               # Mark a file as read today
 architect-atlas/
 ├── README.md                                  # Master TOC, Source Tree & Authoring Guide
 ├── PRD.md                                     # Career & Interview Preparation PRD
+├── AGENTS.md                                  # Universal AI Agent entry point
+├── CLAUDE.md                                  # Claude Code instructions
 ├── Makefile                                   # make setup | test | pdf | watch | sync | list | read
-├── package.json                               # npm scripts & marked/highlight.js build deps
+├── package.json                               # npm scripts & marked/highlight.js/mermaid build deps
 ├── requirements.txt                           # Optional Python AI/eval dependencies
 ├── .env.example                               # Node.js, Python, DB, LLM & OTel env template
+├── .ai/
+│   ├── SPEC.md                                # System specification & contracts
+│   └── MEMORY.md                              # Living project memory & coaching context
+├── .agents/
+│   ├── rules/repo-invariants.md               # Workspace invariants rule
+│   └── skills/
+│       ├── atlas-content-author/SKILL.md      # Content & resume-sync workflow skill
+│       └── staff-ai-interview-coach/SKILL.md  # Interactive Staff/AI mock interview skill
+├── .github/
+│   └── copilot-instructions.md                # GitHub Copilot instructions
 ├── .githooks/
 │   ├── pre-commit                             # Archives old PDFs (version+date/time), bumps version & builds latest PDFs
-│   └── pre-push                               # Runs all 79 test suites (`npm test`) before pushing to GitHub
+│   └── pre-push                               # Runs all 85 test suites (`npm test`) before pushing to GitHub
 ├── .gitignore
 ├── profile/
 │   ├── resume-profile.json                    # Single source of truth (project, owner, skills, read log)
