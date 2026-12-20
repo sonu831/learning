@@ -1,6 +1,6 @@
 # Staff System Design Track & 45-Min Whiteboard Framework (`system-design/`)
 
-> **Tracking:** `Version: v2027.1.6 | Year: 2027 (#Year-2027) | Last-Read: Unread | Status: [ ] Unread`
+> **Tracking:** `Version: v2027.1.7 | Year: 2027 (#Year-2027) | Last-Read: Unread | Status: [ ] Unread`
 [Root README](../README.md) | [Month 4 Blueprints Folder](../staff-architect-forge/05-month4-staff-system-design/README.md)
 
 ## Table of Contents (All 10 Blueprints)

@@ -1,6 +1,6 @@
 # System Design 05 — Distributed Rate Limiter & API Gateway
 
-> **Tracking:** `Version: v2027.1.6 | Year: 2027 (#Year-2027) | Last-Read: Unread | Status: [ ] Unread`
+> **Tracking:** `Version: v2027.1.7 | Year: 2027 (#Year-2027) | Last-Read: Unread | Status: [ ] Unread`
 > **Tags:** `#2027-Plan` `#M4-Apr2027` `#R2-R3-HLD` `#Classic-HLD` `#Atlassian` `#Razorpay` `#Redis` | **Status:** `[ ] Whiteboard-Ready`
 
 > **Asked at:** Atlassian, Razorpay, MongoDB, Kong/Envoy SaaS, and LLM Gateway roles.

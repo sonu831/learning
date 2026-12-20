@@ -1,8 +1,8 @@
 {
-  "name": "architect-atlas",
+  "name": "learning-interview-readiness-2027",
   "version": "1.0.0",
   "private": true,
-  "description": "Full Stack & AI Architect Atlas — Production Engineering, Distributed Systems, Applied AI, Coding Suites & Living Architecture Textbook",
+  "description": "Learning & Interview Readiness 2027 — Staff Full Stack & AI Architect Atlas, Coding Suites, System Design & Living Textbook/PRD",
   "scripts": {
     "test:js-core": "node JS/02-js-polyfills-and-output-puzzles.js",
     "test:node-core": "node nodejs/02-nodejs-coding-and-output-traps.js",

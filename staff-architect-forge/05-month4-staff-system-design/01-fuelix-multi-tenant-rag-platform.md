@@ -1,6 +1,6 @@
 # System Design 01 — Multi-Tenant Enterprise RAG & Prompt Platform (Fuel-ix Style)
 
-> **Tracking:** `Version: v2027.1.6 | Year: 2027 (#Year-2027) | Last-Read: Unread | Status: [ ] Unread`
+> **Tracking:** `Version: v2027.1.7 | Year: 2027 (#Year-2027) | Last-Read: Unread | Status: [ ] Unread`
 > **Tags:** `#2027-Plan` `#M4-Apr2027` `#R2-R3-HLD` `#Resume-Anchor` `#AppliedAI` `#RAG` `#EPAM` | **Status:** `[ ] Whiteboard-Ready`
 
 > **Interview Framing (45 min):** "Design an enterprise GenAI & RAG platform supporting hundreds of enterprise tenants, shared UI/prompt management, strict tenant isolation, citation-backed answers, and real-time usage/cost analytics."

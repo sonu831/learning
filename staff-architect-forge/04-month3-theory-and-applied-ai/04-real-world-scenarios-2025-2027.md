@@ -1,6 +1,6 @@
 # 04 — Real-World Production Scenarios (2025–2026 Asked & 2027 Forecast)
 
-> **Tracking:** `Version: v2027.1.6 | Year: 2027 (#Year-2027) | Last-Read: Unread | Status: [ ] Unread`
+> **Tracking:** `Version: v2027.1.7 | Year: 2027 (#Year-2027) | Last-Read: Unread | Status: [ ] Unread`
 > **Tags:** `#2027-Plan` `#M3-Mar2027` `#RealWorld` `#R2-R3-HLD` `#EPAM` `#MongoDB` `#Razorpay` `#Atlassian` | **Status:** `[ ] Mastered`
 
 Scenario-based grilling is the #1 differentiator for **Staff / Lead** roles in 2025–2027. Every scenario below includes **the production incident, why it happened, the architecture diagram, and exact follow-up questions interviewers ask**.
