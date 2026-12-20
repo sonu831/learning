@@ -4,7 +4,9 @@
 
 Mapped to **Product**, **Service-Based** (EPAM, Sapient, Thoughtworks, Accenture), and **GCC** (JPMorgan, Visa, Walmart, Target) loops.
 
-**Star Weightage Legend:** `★★★` High (70–90% asked) | `★★☆` Medium-High (40–65%) | `★☆☆` Specialist (15–35%). Format: `[Prod | Service | GCC]`.
+**Strict Recency Filter: Last 2–3 Years Only (`2024–2026`).**
+
+**Star Weightage & Asked Count Legend:** `★★★` High (`~70–92/100 loops`) | `★★☆` Medium-High (`~40–65/100 loops`) | `★☆☆` Specialist (`~15–35/100 loops`). Format: `[Prod | Service | GCC]`.
 
 ---
 

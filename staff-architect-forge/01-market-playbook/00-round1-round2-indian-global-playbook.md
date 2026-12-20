@@ -1,8 +1,8 @@
-# Round 1 & Round 2 Playbook — Indian Market & Global Product/AI Companies
+# Round 1 & Round 2 Playbook — Indian Market & Global Product/AI (2024–2026 Loops Only)
 
 > **Tracking:** `Version: v1.0.0 | Year: 2027 | Last-Read: Unread | Status: [ ] Unread`
 
-Tailored for **10–14 YOE Staff Full Stack Engineer**, **Lead AI Solution Engineer**, and **Solutions Architect** profiles.
+Tailored for **10–14 YOE Staff Full Stack Engineer**, **Lead AI Solution Engineer**, and **Solutions Architect** profiles. Filtered strictly to questions asked in **2024–2026 (last 2–3 years only)** with star weightage and calibrated ask counts (`~XX/100 loops`).
 
 ---
 

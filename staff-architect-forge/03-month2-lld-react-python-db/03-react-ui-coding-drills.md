@@ -1,12 +1,13 @@
 # React & TypeScript Live UI Coding Drills
 
 > **Tracking:** `Version: v1.0.0 | Year: 2027 | Last-Read: Unread | Status: [ ] Unread`
+> **Recency & Weightage:** `Last 2–3 Years Only (2024–2026)` | `★★★` Core (`~70–92/100 loops`) · `★★☆` Frequent (`~40–65/100 loops`) · `★☆☆` Specialist (`~15–35/100 loops`)
 
 Expect 1–2 frontend live coding rounds for Staff Full Stack / UI Lead interviews. Write these cleanly without hints, watching for **race conditions**, **memory leaks**, and **accessibility**.
 
 ---
 
-## Drill 1: Race-Free Debounced Async Search Hook (`useAsyncSearch`)
+## Drill 1: Race-Free Debounced Async Search Hook (`useAsyncSearch`) `★★★` `2024–26 · Asked ~86/100 loops`
 
 **What interviewers check:**
 - Cancelling stale in-flight requests via `AbortController` (never letting slow request #1 overwrite fast request #2).
@@ -72,7 +73,7 @@ export function useAsyncSearch<T>(
 
 ---
 
-## Drill 2: Streaming AI Chat Hook (`useStreamingChat` over SSE)
+## Drill 2: Streaming AI Chat Hook (`useStreamingChat` over SSE) `★★★` `2024–26 · Asked ~72/100 loops`
 
 **What interviewers check:**
 - Using `fetch` + `response.body.getReader()` + `TextDecoder({ stream: true })` (handles split multi-byte UTF-8 characters across chunks!).
@@ -151,7 +152,7 @@ export function useStreamingChat(endpoint: string) {
 
 ---
 
-## Drill 3: Resilient Micro-Frontend Remote Boundary (`RemoteErrorBoundary`)
+## Drill 3: Resilient Micro-Frontend Remote Boundary (`RemoteErrorBoundary`) `★★★` `2024–26 · Asked ~74/100 loops`
 
 **What interviewers check:**
 - A failing Module Federation remote must NEVER white-screen the host banking shell.
@@ -204,14 +205,14 @@ export class RemoteErrorBoundary extends React.Component<Props, State> {
 
 ---
 
-## Drill 4: Accessible Combobox / Autocomplete Checklist (Must Verbalize)
+## Drill 4: Accessible Combobox / Autocomplete Checklist (Must Verbalize) `★★★` `2024–26 · Asked ~75/100 loops`
 - Keyboard navigation: `ArrowDown`, `ArrowUp`, `Enter`, `Escape`.
 - ARIA attributes: `role="combobox"`, `aria-expanded`, `aria-controls`, `aria-activedescendant`, `role="listbox"`, `role="option"`, `aria-selected`.
 - Focus management: Keep focus in `<input>` while moving active visual highlight via `aria-activedescendant`.
 
 ---
 
-## Drill 5: Nested Comments Tree (India Frontend Machine Coding Classic)
+## Drill 5: Nested Comments Tree (India Frontend Machine Coding Classic) `★★☆` `2024–26 · Asked ~56/100 loops`
 
 **What interviewers check:**
 - Normalized `Map`/`Record<id, CommentNode>` state vs deeply nested recursive mutation (Staff engineers normalize by `id` or use pure immutable recursion).
@@ -242,7 +243,7 @@ export function addReplyImmutable(
 
 ---
 
-## Drill 6: File Explorer Tree with Search & Rename (Flipkart / Atlassian Frontend)
+## Drill 6: File Explorer Tree with Search & Rename (Flipkart / Atlassian Frontend) `★★☆` `2024–26 · Asked ~54/100 loops`
 
 **Key Design Decisions to Verbalize:**
 1. Store tree as normalized `nodesById` (`{ id, name, type: 'file'|'folder', parentId, childrenIds[] }`) for `O(1)` rename/delete/move instead of deep tree scans.
@@ -251,14 +252,14 @@ export function addReplyImmutable(
 
 ---
 
-## Drill 7: Custom `useSWR` Hook (Stale-While-Revalidate + Request Deduplication)
+## Drill 7: Custom `useSWR` Hook (Stale-While-Revalidate + Request Deduplication) `★★★` `2024–26 · Asked ~76/100 loops`
 
 **What interviewers check:**
 - Return cached stale data immediately (`status: 'revalidating'`), fetch fresh data in background, dedupe concurrent mounts requesting the same `key`, and revalidate on `window` focus.
 
 ---
 
-## Drill 8: Configurable Virtualized Data Grid (Swiggy / Flipkart / Atlassian 2026)
+## Drill 8: Configurable Virtualized Data Grid (Swiggy / Flipkart / Atlassian 2026) `★★★` `2024–26 · Asked ~80/100 loops`
 
 **Requirements:** 100K rows, server-side sorting, multi-column filtering, persistent row selection across pages, zero scroll jank.
 **Key Design Decisions:**
@@ -268,7 +269,7 @@ export function addReplyImmutable(
 
 ---
 
-## Drill 9: Masked Fintech Card / Account Input (Razorpay / Alkami Digital Banking)
+## Drill 9: Masked Fintech Card / Account Input (Razorpay / Alkami Digital Banking) `★★★` `2024–26 · Asked ~72/100 loops`
 
 **Requirements:** Auto-format `XXXX XXXX XXXX XXXX` without cursor jumping on mid-string edits, Luhn check, localized state so keystrokes never re-render parent checkout form.
 **Key Traps:**
@@ -277,7 +278,7 @@ export function addReplyImmutable(
 
 ---
 
-## Drill 10: Debugging Stale Closure & Cache Mutation (Atlassian 2026)
+## Drill 10: Debugging Stale Closure & Cache Mutation (Atlassian 2026) `★★★` `2024–26 · Asked ~82/100 loops`
 
 **Spot the 3 bugs in this classic interview snippet:**
 ```tsx

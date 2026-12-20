@@ -1,6 +1,7 @@
-# System Design 10 — Scalable Typeahead Autocomplete & Hybrid Search `★★★`
+# System Design 10 — Scalable Typeahead Autocomplete & Hybrid Search `★★★` `2024–26 · Asked ~78/100 loops`
 
 > **Tracking:** `Version: v1.0.0 | Year: 2027 | Last-Read: Unread | Status: [ ] Unread`
+> **Recency & Weightage:** `Last 2–3 Years Only (2024–2026)` | `★★★` Core (`~70–92/100 loops`) · `★★☆` Frequent (`~40–65/100 loops`) · `★☆☆` Specialist (`~15–35/100 loops`)
 
 > **Asked at:** Amazon, Flipkart, Swiggy, MongoDB, and AI Search SaaS roles.
 

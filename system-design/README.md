@@ -3,20 +3,20 @@
 > **Tracking:** `Version: v1.0.0 | Year: 2027 | Last-Read: Unread | Status: [ ] Unread`
 [Root README](../README.md) | [Month 4 Blueprints Folder](../staff-architect-forge/05-month4-staff-system-design/README.md)
 
-## Table of Contents (All 10 Blueprints)
-| # | Blueprint | Category | File |
-|---|---|---|---|
-| 0 | 45-Min Whiteboard Framework & Decision Matrix | Reference | *(Below)* |
-| 1 | Multi-Tenant RAG & Prompt Platform (Fuel-ix) | Resume Anchor | [01-fuelix-multi-tenant-rag-platform.md](../staff-architect-forge/05-month4-staff-system-design/01-fuelix-multi-tenant-rag-platform.md) |
-| 2 | Multi-Agent Production Log Triage (ADEPT) | Resume Anchor | [02-adept-multi-agent-log-triage.md](../staff-architect-forge/05-month4-staff-system-design/02-adept-multi-agent-log-triage.md) |
-| 3 | Ephemeral K8s Developer Sandboxes (Alkami SDK) | Resume Anchor | [03-alkami-k8s-ephemeral-sandboxes.md](../staff-architect-forge/05-month4-staff-system-design/03-alkami-k8s-ephemeral-sandboxes.md) |
-| 4 | Real-Time 70+ Lang Text & Voice Translation (TELUS) | Resume Anchor | [04-telus-realtime-text-voice-translation.md](../staff-architect-forge/05-month4-staff-system-design/04-telus-realtime-text-voice-translation.md) |
-| 5 | Distributed Rate Limiter & API Gateway | Classic HLD | [05-distributed-rate-limiter-and-api-gateway.md](../staff-architect-forge/05-month4-staff-system-design/05-distributed-rate-limiter-and-api-gateway.md) |
-| 6 | Idempotent Payment & Double-Entry Ledger | Fintech HLD | [06-idempotent-payment-and-ledger-system.md](../staff-architect-forge/05-month4-staff-system-design/06-idempotent-payment-and-ledger-system.md) |
-| 7 | URL Shortener & ClickHouse Analytics | Scale HLD | [07-url-shortener-and-analytics-pipeline.md](../staff-architect-forge/05-month4-staff-system-design/07-url-shortener-and-analytics-pipeline.md) |
-| 8 | Real-Time Notifications & Activity Feed | Scale HLD | [08-realtime-notifications-and-activity-feed.md](../staff-architect-forge/05-month4-staff-system-design/08-realtime-notifications-and-activity-feed.md) |
-| 9 | Distributed Webhook Delivery & Job Scheduler | Fintech / n8n | [09-distributed-webhook-and-job-scheduler.md](../staff-architect-forge/05-month4-staff-system-design/09-distributed-webhook-and-job-scheduler.md) |
-| 10 | Scalable Autocomplete & Hybrid Search | AI Search HLD | [10-scalable-autocomplete-and-hybrid-search.md](../staff-architect-forge/05-month4-staff-system-design/10-scalable-autocomplete-and-hybrid-search.md) |
+## Table of Contents (All 10 Blueprints — Last 2–3 Years: `2024–2026` Loops)
+| # | Blueprint | Weightage & Asked (2024–26) | Category | File |
+|---|---|---|---|---|
+| 0 | 45-Min Whiteboard Framework & Decision Matrix | `★★★` `~90/100 loops` | Reference | *(Below)* |
+| 1 | Multi-Tenant RAG & Prompt Platform (Fuel-ix) | `★★★` `~88/100 loops` | Resume Anchor | [01-fuelix-multi-tenant-rag-platform.md](../staff-architect-forge/05-month4-staff-system-design/01-fuelix-multi-tenant-rag-platform.md) |
+| 2 | Multi-Agent Production Log Triage (ADEPT) | `★★★` `~78/100 loops` | Resume Anchor | [02-adept-multi-agent-log-triage.md](../staff-architect-forge/05-month4-staff-system-design/02-adept-multi-agent-log-triage.md) |
+| 3 | Ephemeral K8s Developer Sandboxes (Alkami SDK) | `★★★` `~72/100 loops` | Resume Anchor | [03-alkami-k8s-ephemeral-sandboxes.md](../staff-architect-forge/05-month4-staff-system-design/03-alkami-k8s-ephemeral-sandboxes.md) |
+| 4 | Real-Time 70+ Lang Text & Voice Translation (TELUS) | `★★☆` `~44/100 loops` | Resume Anchor | [04-telus-realtime-text-voice-translation.md](../staff-architect-forge/05-month4-staff-system-design/04-telus-realtime-text-voice-translation.md) |
+| 5 | Distributed Rate Limiter & API Gateway | `★★★` `~86/100 loops` | Classic HLD | [05-distributed-rate-limiter-and-api-gateway.md](../staff-architect-forge/05-month4-staff-system-design/05-distributed-rate-limiter-and-api-gateway.md) |
+| 6 | Idempotent Payment & Double-Entry Ledger | `★★★` `~84/100 loops` | Fintech HLD | [06-idempotent-payment-and-ledger-system.md](../staff-architect-forge/05-month4-staff-system-design/06-idempotent-payment-and-ledger-system.md) |
+| 7 | URL Shortener & ClickHouse Analytics | `★★★` `~74/100 loops` | Scale HLD | [07-url-shortener-and-analytics-pipeline.md](../staff-architect-forge/05-month4-staff-system-design/07-url-shortener-and-analytics-pipeline.md) |
+| 8 | Real-Time Notifications & Activity Feed | `★★★` `~80/100 loops` | Scale HLD | [08-realtime-notifications-and-activity-feed.md](../staff-architect-forge/05-month4-staff-system-design/08-realtime-notifications-and-activity-feed.md) |
+| 9 | Distributed Webhook Delivery & Job Scheduler | `★★★` `~76/100 loops` | Fintech / n8n | [09-distributed-webhook-and-job-scheduler.md](../staff-architect-forge/05-month4-staff-system-design/09-distributed-webhook-and-job-scheduler.md) |
+| 10 | Scalable Autocomplete & Hybrid Search | `★★★` `~78/100 loops` | AI Search HLD | [10-scalable-autocomplete-and-hybrid-search.md](../staff-architect-forge/05-month4-staff-system-design/10-scalable-autocomplete-and-hybrid-search.md) |
 
 ---
 

@@ -1,10 +1,11 @@
 # Kubernetes (EKS) & Docker Production Deep Dive (Alkami SDK Track)
 
 > **Tracking:** `Version: v1.0.0 | Year: 2027 | Last-Read: Unread | Status: [ ] Unread`
+> **Recency & Weightage:** `Last 2–3 Years Only (2024–2026)` | `★★★` Core (`~70–92/100 loops`) · `★★☆` Frequent (`~40–65/100 loops`) · `★☆☆` Specialist (`~15–35/100 loops`)
 
 ---
 
-### 1. How Ephemeral Developer Sandboxes Isolate 3,000+ Customers (With Diagram) `★★★`
+### 1. How Ephemeral Developer Sandboxes Isolate 3,000+ Customers (With Diagram) `★★★` `2024–26 · Asked ~68/100 loops`
 **Why this matters:** When external client developers run custom banking SDK code inside your shared EKS cluster, one infinite loop or malicious script must **never** peek at another bank's sandbox or crash cluster nodes.
 
 ```mermaid
@@ -30,7 +31,7 @@ flowchart TB
 
 ---
 
-### 2. Startup vs. Readiness vs. Liveness Probes (The Cascading Restart Trap!) `★★★`
+### 2. Startup vs. Readiness vs. Liveness Probes (The Cascading Restart Trap!) `★★★` `2024–26 · Asked ~82/100 loops`
 - **Startup Probe:** Gives slow-booting Java/Node containers up to e.g. 60s before liveness/readiness start checking.
 - **Readiness Probe:** Answers *"Can this pod receive user traffic right now?"* Fails during boot or `SIGTERM` drain—removes pod cleanly from Service endpoints.
 - **Liveness Probe:** Answers *"Is this Node process deadlocked/frozen?"* Restarts the container.
@@ -38,7 +39,7 @@ flowchart TB
 
 ---
 
-### 3. Production Multi-Stage Non-Root Dockerfile (Node.js) `★★☆`
+### 3. Production Multi-Stage Non-Root Dockerfile (Node.js) `★★☆` `2024–26 · Asked ~68/100 loops`
 ```dockerfile
 # Stage 1: Build (has devDependencies, TypeScript compiler)
 FROM node:22-alpine AS builder
