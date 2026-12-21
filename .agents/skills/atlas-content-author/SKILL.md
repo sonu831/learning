@@ -253,6 +253,10 @@ Rules for the label line on **every** question:
 - No HTML tags, no `<br/>`, no emojis, no `&`-entities inside labels.
 - Keep ≤ 12 nodes; split into two diagrams if bigger.
 - A straight chain of ≤ 5 boxes uses `flowchart LR` (a tall TD chain wastes half a page).
+- The build fits every diagram to the A4 text width (≈180 mm × 66 mm): it renders each
+  flowchart both ways (TD and LR) and keeps the one that is shorter and/or has bigger text.
+  So write the direction that reads best; don't fight the layout. PDF diagrams are vector
+  (zoom stays sharp); in the HTML edition click a diagram → wheel or +/- to zoom, drag to pan.
 - Use `subgraph` for trust boundaries (VPC, tenant, bank network).
 - **Architecture block diagram is mandatory in every chapter.** Near the top
   (in "Read first" or C1), draw one `flowchart` showing the big blocks of the

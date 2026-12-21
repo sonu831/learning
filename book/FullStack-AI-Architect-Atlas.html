@@ -110,7 +110,7 @@ pre.code-block { border: 1px solid #cbd5e1; border-radius: 5px; padding: 6px 8px
   white-space: pre-wrap; overflow-wrap: anywhere; font-size: 7.6pt; line-height: 1.28; }
 pre.code-block code { background: transparent; padding: 0; font-size: inherit; }
 .mermaid-box { border: 1px solid #cbd5e1; border-radius: 6px; padding: 4px; margin: 5px 0; break-inside: avoid; text-align: center; }
-.mermaid svg { width: auto !important; max-width: 100% !important; height: auto; max-height: 60mm; }
+.mermaid svg { max-width: 100%; height: auto; }
 .callout { border-left-width: 5px; border-radius: 4px; }
 .callout-fun { border: 1.5px dashed #7c3aed; border-left: 5px solid #7c3aed; background: #faf5ff; }
 .callout-real { border: 1.5px solid #0891b2; border-left: 5px double #0891b2; background: #ecfeff; }
@@ -149,7 +149,11 @@ a.map-link, a.ix-row { color: inherit; }
   .atl-hidden { display: none !important; }
   .mermaid-box { cursor: zoom-in; }
   .mermaid-box.zoom { position: fixed; inset: 50px 20px 20px 20px; z-index: 40; background: #fff; overflow: auto; cursor: zoom-out; }
-  .mermaid-box.zoom svg { max-height: none !important; width: 100% !important; height: auto; }
+  .mermaid-box.zoom { text-align: left; }
+  .mermaid-box.zoom svg { max-height: none !important; max-width: none !important; height: auto !important;
+    width: calc(100% * var(--z, 1)) !important; }
+  .mermaid-box.zoom::before { content: "Zoom: wheel or + / -   ·   drag to pan   ·   click or Esc to close";
+    position: sticky; top: 0; display: block; background: #0f172a; color: #fff; font: 12px sans-serif; padding: 4px 8px; }
   .pm { display: none; }
 }
 
@@ -17985,17 +17989,87 @@ ${n}
     if (e.key === '/' && document.activeElement !== input) { e.preventDefault(); input.focus(); }
     if (e.key === 'Escape') { results.style.display = 'none'; document.querySelector('.mermaid-box.zoom')?.classList.remove('zoom'); }
   });
+  let drag = null, moved = false;
+  const zoomBy = (box, f) => { const z = Math.min(6, Math.max(1, (parseFloat(box.style.getPropertyValue('--z')) || 1) * f)); box.style.setProperty('--z', z); };
   document.addEventListener('click', (e) => {
     const box = e.target.closest('.mermaid-box');
-    if (box && !e.target.closest('a')) box.classList.toggle('zoom');
+    if (!box || e.target.closest('a') || moved) { moved = false; return; }
+    box.classList.toggle('zoom');
+    box.style.setProperty('--z', 1);
   });
+  document.addEventListener('wheel', (e) => {
+    const box = e.target.closest('.mermaid-box.zoom');
+    if (!box) return;
+    e.preventDefault();
+    zoomBy(box, e.deltaY < 0 ? 1.15 : 1 / 1.15);
+  }, { passive: false });
+  document.addEventListener('keydown', (e) => {
+    const box = document.querySelector('.mermaid-box.zoom');
+    if (box && (e.key === '+' || e.key === '=')) zoomBy(box, 1.25);
+    if (box && e.key === '-') zoomBy(box, 0.8);
+  });
+  document.addEventListener('mousedown', (e) => {
+    const box = e.target.closest('.mermaid-box.zoom');
+    if (box) drag = { box, x: e.clientX, y: e.clientY, l: box.scrollLeft, t: box.scrollTop };
+    moved = false;
+  });
+  document.addEventListener('mousemove', (e) => {
+    if (!drag) return;
+    if (Math.abs(e.clientX - drag.x) + Math.abs(e.clientY - drag.y) > 4) moved = true;
+    drag.box.scrollLeft = drag.l - (e.clientX - drag.x);
+    drag.box.scrollTop = drag.t - (e.clientY - drag.y);
+  });
+  document.addEventListener('mouseup', () => { drag = null; });
 })();
 </script>
 <script>
   if (window.mermaid) {
     window.mermaid.initialize({ startOnLoad: false, theme: 'neutral', securityLevel: 'loose',
       themeVariables: { fontSize: '13px' }, flowchart: { htmlLabels: false, useMaxWidth: true, nodeSpacing: 30, rankSpacing: 32, padding: 6 }, sequence: { useMaxWidth: true, actorMargin: 30, messageMargin: 24 } });
-    window.mermaid.run({ querySelector: '.mermaid', suppressErrors: true });
+    // Fit every diagram to the A4 text block (~180 mm wide, max ~66 mm tall):
+    // for flowcharts, try both directions and keep the one with the bigger text.
+    const MAX_W = 180, MAX_H = 66, PX = 0.2646; // mm per CSS px
+    const scaleOf = (svg) => {
+      const vb = svg.viewBox && svg.viewBox.baseVal;
+      if (!vb || !vb.width) return { s: 0 };
+      const s = Math.min(MAX_W / (vb.width * PX), MAX_H / (vb.height * PX), 1.4);
+      return { s, w: vb.width * PX * s, h: vb.height * PX * s };
+    };
+    const fit = (svg) => {
+      const { w } = scaleOf(svg);
+      if (!w) return;
+      svg.style.width = w.toFixed(1) + 'mm';
+      svg.style.maxWidth = '100%';
+      svg.style.height = 'auto';
+      svg.style.maxHeight = 'none';
+    };
+    (async () => {
+      const els = [...document.querySelectorAll('.mermaid')];
+      els.forEach((el) => { el.dataset.src = el.textContent; });
+      await window.mermaid.run({ nodes: els, suppressErrors: true });
+      let n = 0;
+      for (const el of els) {
+        const svg = el.querySelector('svg');
+        if (!svg) continue;
+        const src = el.dataset.src;
+        const m = src.match(/^(\s*(?:flowchart|graph)\s+)(TD|TB|LR|RL)\b/);
+        if (m) {
+          const flip = src.replace(m[0], m[1] + (/T[DB]/.test(m[2]) ? 'LR' : 'TD'));
+          try {
+            const { svg: alt } = await window.mermaid.render('mmalt' + n++, flip);
+            const tmp = document.createElement('div');
+            tmp.innerHTML = alt;
+            const altSvg = tmp.querySelector('svg');
+            el.dataset.fit = scaleOf(svg).s.toFixed(2) + '/' + (altSvg ? scaleOf(altSvg).s.toFixed(2) : 'none');
+            const a = altSvg ? scaleOf(altSvg) : { s: 0 }, b = scaleOf(svg);
+            // Prefer bigger text; or a shorter, wider layout when the text stays ~as big.
+            if (a.s > b.s * 1.15 || (a.s >= b.s * 0.85 && a.h < b.h * 0.8 && a.s >= 0.6)) el.replaceChildren(altSvg);
+          } catch (e) { el.dataset.fit = 'err:' + String(e && e.message).slice(0, 60); }
+        }
+        fit(el.querySelector('svg'));
+      }
+      document.body.dataset.diagrams = 'ready';
+    })();
   }
 </script>
 </body>
