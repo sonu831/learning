@@ -59,6 +59,17 @@ Index entry to jump to that page; every chapter has a *Map · Contents · Index*
 row at the top to jump back. The HTML copy (`book/FullStack-AI-Architect-Atlas.html`)
 adds search (press `/`), a chapter sidebar, the TOP filter and click-to-zoom diagrams.
 
+**Learn by doing — the interactive boxes:**
+
+| Box | What you do |
+|---|---|
+| Amber **? Think first** | Before reading the concept, answer it in your head or on paper. Then read and compare. |
+| Green **Quick check** / **Predict the output** / **Spot the bug** | Answer without looking back. Check with the **answer key at the end of the chapter** (HTML: "Show answers"). |
+| Dashed **Draw from memory** | Close the book, draw the picture, then tick each box it must have. |
+| Blue **Say it in the interview** | Cover it, say your answer aloud in 60–90 s, then read. (HTML: **Practice mode** blurs it until you tap.) |
+
+Score yourself per chapter: all Quick checks right → move on; 2+ wrong → re-read those concepts tomorrow.
+
 **Two editions.** The printed book is the *core* edition (about 250 pages): every
 concept and every important answer in full; less-asked questions print as one line.
 The HTML edition has every chapter and every answer, so nothing is lost.

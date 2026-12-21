@@ -25,8 +25,11 @@ flowchart TD
 # Part A — Concepts in plain English
 
 ## C1. Monolith vs modular monolith vs microservices
-`★★★ Must-know` **What it is:** A monolith is one deployable app with one database. A modular monolith is still one deployable, but split inside into strict modules (orders, payments, users) that talk only through public functions. Microservices are small services, each owning one business capability and its own data, deployed on their own.\
-**Why we need the choice:** The architecture should match your team size and scale. Microservices buy independent deploys and scaling, but you pay with network calls, split data and much more ops work.\
+`★★★ Must-know`
+> **Think first:** A 6-person team asks you to build a lending MVP as 12 microservices. What do you tell them?
+
+**What it is:** A monolith is one deployable app with one database. A modular monolith is still one deployable, split inside into strict modules (orders, payments, users) that talk only through public functions. Microservices are small services, each owning one business capability and its data, deployed on their own.\
+**Why we need the choice:** Match the architecture to team size and scale. Microservices buy independent deploys and scaling; you pay with network calls, split data and more ops.\
 **Picture it:** A monolith is one big joint-family kitchen — easy to coordinate, but one spill stops dinner for everyone. Microservices are a food court — each stall has its own kitchen, but now you need tokens, billing and a manager.
 ```mermaid
 flowchart LR
@@ -38,14 +41,24 @@ flowchart LR
 - Split a module out only for a real reason: different scaling, different release speed, a separate team, or a compliance boundary (payments under PCI DSS, the card-data security standard).
 - Don't split when one small team owns everything, you have no CI/CD and tracing yet, or every feature touches all services together. That last one is a **distributed monolith** — the pain of both, the gain of neither. In short: microservices are an organisation tool first (Conway's law — systems copy the shape of the teams that build them), a technical tool second.
 
-**Real use case:** In a Swiggy-style app, menu browsing gets far more traffic than order placing, and payments need separate audit. So catalog, order and payment become services; the restaurant-onboarding admin can stay a modular monolith.\
+**Real use case:** In a Swiggy-style app, menu browsing far outweighs order placing, and payments need separate audit. So catalog, order and payment become services; restaurant onboarding can stay a modular monolith.\
 **Example:** A 6-person team builds a lending MVP as a Node modular monolith (`modules/loan`, `modules/kyc`, `modules/notify`, own tables, no cross-module joins). In year two KYC gets a vendor integration, its own team and a stricter SLA — so KYC is extracted first, with almost no rewrite.\
-**From my projects:** Use the Alkami SDK Dockerization and K8s ephemeral environments (used daily by 3,000+ financial institution customers) to show you know the ops cost: every deployable piece needs a cheap way to run and test it in isolation.
+**From my projects:** Alkami SDK Dockerization and K8s ephemeral environments (used daily by 3,000+ financial institution customers) show you know the ops cost: every deployable needs a cheap way to run and test alone.
 > **Fun fact:** In 2023 Amazon's Prime Video team wrote that moving one monitoring service from many distributed serverless parts into a single process cut its infrastructure cost by over 90%. Microservices are a tool, not a religion.
 
+> **Quick check:**
+> 1. Name four real reasons to split a module out as a service.
+> 2. True or false: if every feature touches all services together, your split is fine — why?
+> 3. One small team, no CI/CD or tracing yet, a changing domain. Which architecture?
+
+> **Answers:** 1. Different scaling, release speed, a separate team, a compliance boundary. 2. False — that's a distributed monolith. 3. A modular monolith.
+
 ## C2. Finding service boundaries — business capability and DDD
-`★★★ Must-know` **What it is:** Decomposition means deciding what goes into which service. Two ways: by **business capability** (what the business does — ordering, billing, delivery) and by **DDD bounded context** (Domain-Driven Design: an area where a word has one clear meaning and one model).\
-**Why we need it:** Wrong boundaries are the costliest microservices mistake. If two services always change together, or call each other on every request, the line is in the wrong place.\
+`★★★ Must-know`
+> **Think first:** In a bank, "customer" means a KYC record, a borrower and a cardholder. One shared Customer table for all three?
+
+**What it is:** Decomposition means deciding what goes into which service. Two ways: by **business capability** (what the business does — ordering, billing, delivery) and by **DDD bounded context** (Domain-Driven Design: an area where a word has one clear meaning and one model).\
+**Why we need it:** Wrong boundaries are the costliest mistake. If two services always change together or call each other on every request, the line is wrong.\
 **Picture it:** In a bank, "customer" is a KYC record at the onboarding desk, a borrower at the loans desk, a cardholder at the cards desk. Each desk keeps its own file — that's a bounded context.
 ```mermaid
 flowchart LR
@@ -57,13 +70,23 @@ flowchart LR
 - One bounded context → one service (or a few). It owns its data and its words (the "ubiquitous language").
 - Between contexts share only IDs and events, never tables. Use an anti-corruption layer (a translator) at legacy edges so the old model doesn't leak in. Check: high cohesion inside, loose coupling outside, one team can own it end to end.
 
-**Real use case:** An insurance GCC splits Policy, Claims and Billing. Claims keeps a read-only policy snapshot fed by events instead of calling Policy on every claim.\
+**Real use case:** An insurance GCC splits Policy, Claims and Billing. Claims keeps a read-only policy snapshot fed by events, not a call to Policy per claim.\
 **Example:** Swiggy-style split: Order (cart, order states), Restaurant (menu, availability), Delivery (rider, route), Payment. "Order" inside Delivery is just pickup, drop and rider — it never needs cart items.\
-**From my projects:** On the TELUS translation platform (Next.js + Node.js REST serving a Chrome extension and Zendesk/Helpshift plugins), explain where you drew the line between core translation APIs and channel integrations — use the real split.
+**From my projects:** On the TELUS translation platform (Next.js + Node.js REST for a Chrome extension and Zendesk/Helpshift plugins), explain the real line between core translation APIs and channel integrations.
+
+> **Quick check:**
+> 1. What is a bounded context?
+> 2. True or false: two contexts may share a table if they're careful — why?
+> 3. Claims needs policy data on every claim. Call Policy each time, or what?
+
+> **Answers:** 1. An area where a word has one clear meaning and one model. 2. False — share only IDs and events, never tables. 3. Keep a read-only policy snapshot fed by events.
 
 ## C3. Sync vs async communication — REST, gRPC, events
-`★★★ Must-know` **What it is:** Sync means the caller waits for the answer (REST over HTTP, gRPC). Async means the caller drops a message on a broker (RabbitMQ, Kafka, SQS) and moves on.\
-**Why we need it:** Sync calls chain availability: four services at 99.9% each in one chain give about 99.6%. Async decouples time — the receiver can be down and catch up later.\
+`★★★ Must-know`
+> **Think first:** Order → Payment → Inventory → Notification are all sync calls, and Notification is down. Should orders fail?
+
+**What it is:** Sync means the caller waits for the answer (REST over HTTP, gRPC). Async means the caller drops a message on a broker (RabbitMQ, Kafka, SQS) and moves on.\
+**Why we need it:** Sync calls chain availability: four services at 99.9% in one chain give about 99.6%. Async decouples time — the receiver can be down and catch up.\
 **Picture it:** Sync is a phone call — both must be free at the same moment. Async is WhatsApp — you send, they reply when free.
 ```mermaid
 sequenceDiagram
@@ -84,12 +107,22 @@ sequenceDiagram
 
 **Real use case:** In a UPI payment the app needs a sync answer — debited or not. SMS, rewards and statement updates go async.\
 **Example:** Chain Order → Payment → Inventory → Notification, each 99.9%: 0.999⁴ ≈ 99.6%, about 35 hours down a year versus ~9 for one service. Make Notification async and it leaves the chain.\
-**From my projects:** TELUS had a Node REST translation API and a low-latency voice app — a good story for when plain request/response is enough and when it isn't.
+**From my projects:** TELUS had a Node REST translation API and a low-latency voice app — a story for when plain request/response is enough and when it isn't.
 > **Real interview moment:** In service-company rounds the opener is often "how do your services talk to each other?" The quick follow-up: "the second service is down — what happens to the first?" That is your cue for timeouts, retries and sagas (C5, C6).
 
+> **Quick check:**
+> 1. Event vs command — what's the difference?
+> 2. True or false: four sync services at 99.9% each give 99.9% overall — why?
+> 3. After a UPI payment: debit result, SMS, rewards. Which one is sync?
+
+> **Answers:** 1. Event = "it happened", publisher doesn't know listeners; command = "do this", one receiver. 2. False — 0.999⁴ ≈ 99.6%. 3. Only the debit result.
+
 ## C4. API gateway, BFF and service discovery
-`★★★ Must-know` **What it is:** An **API gateway** is the single front door: TLS, auth, rate limiting, routing, request logs. A **BFF** (Backend for Frontend) is a thin API per client type (web, mobile, partner) that shapes data for that screen. **Service discovery** is how a service finds the current addresses of another service.\
-**Why we need it:** Without a gateway every service re-implements auth and limits, and clients must know 20 URLs. Without discovery, pods come and go with new IPs and hard-coded addresses break.\
+`★★★ Must-know`
+> **Think first:** A bank's mobile home screen makes 4 calls over 4G and takes 3 s. Where would you fix it?
+
+**What it is:** An **API gateway** is the single front door: TLS, auth, rate limiting, routing, request logs. A **BFF** (Backend for Frontend) is a thin API per client type (web, mobile, partner) that shapes data for that screen. **Service discovery** is how a service finds the current addresses of another service.\
+**Why we need it:** Without a gateway every service re-does auth and limits, and clients know 20 URLs. Without discovery, pods get new IPs and hard-coded addresses break.\
 **Picture it:** The gateway is the society security gate — checks ID, sends you to the right tower. The BFF is a concierge for each kind of visitor. Discovery is the intercom directory that is always up to date.
 ```mermaid
 flowchart TD
@@ -104,16 +137,26 @@ flowchart TD
 ```
 **How it works:**
 - Gateways: AWS API Gateway, Kong, NGINX, Envoy-based; on K8s an Ingress or Gateway API controller. Keep it thin — no business logic.
-- A BFF fans out calls in parallel inside the data centre and trims payloads, so one mobile screen is one call over the slow mobile network. Owned by the frontend team; GraphQL often lives here.
+- A BFF fans out calls in parallel inside the data centre and trims payloads, so one mobile screen is one call over the slow network. Owned by the frontend team; GraphQL often lives here.
 - **Server-side discovery:** client calls a stable name, a load balancer picks a healthy pod (K8s Service + CoreDNS + kube-proxy, AWS ALB). **Client-side:** client asks a registry (Consul, Eureka) and picks an instance itself (round robin, least connections). Health checks remove dead instances; readiness probes decide when a pod gets traffic ([Docker & Kubernetes C6](../../aws/02-kubernetes-eks-ephemeral-envs.md#C6)).
 
-**Real use case:** A bank's mobile gateway enforces OAuth tokens and per-customer limits; the Mobile BFF builds the home screen (balance, last 5 transactions, offers) in one call.\
+**Real use case:** A bank's gateway enforces OAuth tokens and per-customer limits; the Mobile BFF builds the home screen (balance, last 5 transactions, offers) in one call.\
 **Example:** Without a BFF the app makes 4 sequential calls over 4G. With it, the app makes 1 call; the BFF makes the 4 in parallel on the fast internal network.\
 **From my projects:** Cvent Passkey/Pago AWS APIs (where you cut cloud deployment cost by 15%) — explain how those APIs were exposed and routed; AWS gateway options are in [AWS C4](../../aws/01-aws-saa-and-microservices-qna.md#C4).
 
+> **Quick check:**
+> 1. What belongs in an API gateway, and what doesn't?
+> 2. True or false: on K8s you can hard-code another service's pod IPs — why?
+> 3. Web and mobile need different payload shapes. What do you add?
+
+> **Answers:** 1. TLS, auth, rate limit, routing, logs — no business logic. 2. False — pods get new IPs; call the K8s Service name via CoreDNS. 3. A BFF per client type.
+
 ## C5. Resilience — timeouts, retries, circuit breaker, bulkhead
-`★★★ Must-know` **What it is:** Patterns that stop one slow or dead service from taking down everything: timeouts, retries with backoff and jitter, circuit breaker, bulkhead, fallback and rate limiting.\
-**Why we need it:** In distributed systems, slow is worse than down. A slow dependency holds sockets and memory, callers pile up and fail too — a cascading failure.\
+`★★★ Must-know`
+> **Think first:** At a sale the PSP slows down, and soon checkout, catalog and login all time out. Why did one slow PSP take everything down?
+
+**What it is:** Patterns that stop one slow or dead service from taking down everything: timeouts, retries with backoff and jitter, circuit breaker, bulkhead, fallback and rate limiting.\
+**Why we need it:** In distributed systems, slow is worse than down. A slow dependency holds sockets and memory; callers pile up and fail too — a cascading failure.\
 **Picture it:** IRCTC Tatkal at 10 AM. If everyone keeps hitting refresh, the site dies. A queue token (rate limit), a "come back in 2 minutes" board (circuit breaker) and a separate senior-citizen counter (bulkhead) keep it alive.
 ```mermaid
 stateDiagram-v2
@@ -137,7 +180,7 @@ flowchart LR
 - **Circuit breaker:** after N failures, fail fast for a cool-off, then let a few trial calls through (half-open). In Node: the `opossum` library, or let the mesh do it.
 - **Bulkhead:** separate pools or concurrency limits per dependency, so a slow PSP (payment service provider) can't eat the connections catalog needs. **Fallback:** cached or default answer ("balance as of 10:02"). **Rate limiting:** token bucket or sliding window in Redis via a Lua script (atomic — no GET/INCR race; [Databases C10](../03-month2-lld-react-python-db/05-db-mongo-postgres-coding-drills.md#C10)), in tiers: per IP, per tenant or API key, per token cost for LLM endpoints; return 429 with `Retry-After` and `X-RateLimit-*` headers. Full design: [Rate limiter & API gateway](../05-month4-staff-system-design/05-distributed-rate-limiter-and-api-gateway.md).
 
-**Real use case:** In a sale, one PSP's latency spikes. Its breaker opens, checkout fails fast or routes to a backup PSP, and the catalog stays healthy because of separate pools.\
+**Real use case:** In a sale, one PSP's latency spikes. Its breaker opens, checkout fails fast or routes to a backup PSP, and catalog stays healthy thanks to separate pools.\
 **Example:** waits are random(0–100 ms), then random(0–200), then random(0–400), capped at 2 s.
 ```js
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -155,12 +198,37 @@ async function callWithRetry(url, init, retries = 3, baseMs = 100, capMs = 2000)
 }
 ```
 **From my projects:** With RabbitMQ and Datadog on your stack, tell one real story where a timeout, a retry limit and an alert kept a slow dependency from spreading.
+
+> **Spot the bug:** A customer is debited twice after one slow PSP call. Why?
+
+```js
+// Debit ₹1,500; uses callWithRetry() from the example above
+async function debit(accountId, amountPaise) {
+  return callWithRetry('https://psp.example.com/debits', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ accountId, amountPaise }),
+  });
+}
+```
+
+> **Answers:** POST is not idempotent and there's no idempotency key. The first call debited but timed out, so the retry debited again. Send `Idempotency-Key` (one UUID per payment, same on every retry) — C7.
 > **Fun fact:** The circuit breaker pattern was made popular by Michael Nygard's book *Release It!* (2007). Netflix's famous breaker library Hystrix went into maintenance mode in 2018; today Node teams use opossum or let a service mesh do it.
 
+> **Quick check:**
+> 1. Name the three circuit-breaker states.
+> 2. True or false: retry at every layer to be safe — why?
+> 3. A slow PSP eats the connections catalog needs. Which pattern?
+
+> **Answers:** 1. Closed, Open, Half-open. 2. False — 3 layers × 3 retries = 27 calls; retry at one layer. 3. Bulkhead: separate pools per dependency.
+
 ## C6. Database per service, 2PC vs saga
-`★★★ Must-know` **What it is:** Each service owns its tables; no other service touches them directly. A business transaction across services (order + payment + inventory) can't use one DB transaction, so we use a **saga**: a chain of local transactions, each with a **compensating action** that undoes it.\
-**Why we need it:** A shared DB is hidden coupling — one schema change breaks five services. But split data loses cross-service ACID. 2PC (two-phase commit: a coordinator asks every DB to "prepare", then "commit") holds locks across services, blocks if the coordinator dies, and most brokers, NoSQL stores and SaaS APIs don't support it.\
-**Picture it:** Booking a trip — train, hotel, cab from three companies. Nobody can lock all three. You book one by one; if the hotel fails, you cancel the train (compensation) and maybe pay a fee, because compensation is a new action, not an undo.
+`★★★ Must-know`
+> **Think first:** Stock is reserved in one service, then payment fails in another. Each has its own DB. What undoes the reservation?
+
+**What it is:** Each service owns its tables; no other service touches them directly. A business transaction across services (order + payment + inventory) can't use one DB transaction, so we use a **saga**: a chain of local transactions, each with a **compensating action** that undoes it.\
+**Why we need it:** A shared DB is hidden coupling — one schema change breaks five services. But split data loses cross-service ACID. 2PC (two-phase commit: a coordinator asks every DB to "prepare", then "commit") holds locks across services, blocks if the coordinator dies, and most brokers, NoSQL stores and SaaS APIs can't join it.\
+**Picture it:** Booking a trip — train, hotel, cab from three companies. Nobody can lock all three. You book one by one; if the hotel fails, you cancel the train (compensation) and maybe pay a fee — a new action, not an undo.
 ```mermaid
 flowchart TD
   S["Order created: PENDING"] --> I["Inventory: reserve stock"]
@@ -200,13 +268,23 @@ async function runSaga(steps, ctx) {
 // runSaga([{ action: reserveStock, compensate: releaseStock },
 //          { action: charge, compensate: refund }], { orderId: 42 });
 ```
-**From my projects:** On a banking platform like Alkami, any money movement is a saga candidate — explain it with states and compensations, and say plainly where an orchestrator beats events.
+**From my projects:** On Alkami, any money movement is a saga candidate — explain it with states and compensations, and say where an orchestrator beats events.
 > **Fun fact:** Sagas are older than microservices by decades — the idea comes from a 1987 database paper, "Sagas" by Garcia-Molina and Salem, about long-running transactions.
 
+> **Quick check:**
+> 1. Choreography vs orchestration — when do you pick each?
+> 2. True or false: a compensation is an exact undo — why?
+> 3. Why not 2PC across order, payment and the PSP?
+
+> **Answers:** 1. Choreography for 2–4 simple steps; orchestration for 4+ steps or money flows. 2. False — it's a new business action (refund, maybe a fee). 3. Locks across services, blocks if the coordinator dies; PSPs and brokers can't join.
+
 ## C7. Transactional outbox, inbox and idempotency keys
-`★★★ Must-know` **What it is:** **Outbox:** write the business row and the event row in the same local DB transaction; a relay publishes the event later. **Inbox** (idempotent consumer): the consumer records processed message IDs so a duplicate does nothing. **Idempotency key:** a client-sent unique key so a retried API call doesn't run twice.\
-**Why we need it:** The dual-write problem — "save order, then publish event" — breaks if the process dies between the two. Also, brokers deliver at-least-once and mobile clients retry, so duplicates are normal, not rare.\
-**Picture it:** In a kirana ledger the shopkeeper writes the sale and the "send to supplier" note on the same page, in one go. The delivery boy picks notes later. If he brings a note twice, the supplier checks the note number and ignores the repeat.
+`★★★ Must-know`
+> **Think first:** The order was saved, then the pod crashed before publishing OrderPlaced. Who ever learns about that order?
+
+**What it is:** **Outbox:** write the business row and the event row in the same local DB transaction; a relay publishes the event later. **Inbox** (idempotent consumer): the consumer records processed message IDs so a duplicate does nothing. **Idempotency key:** a client-sent unique key so a retried API call doesn't run twice.\
+**Why we need it:** The dual-write problem — "save order, then publish event" — breaks if the process dies in between. Brokers deliver at-least-once and clients retry, so duplicates are normal.\
+**Picture it:** A kirana shopkeeper writes the sale and the "send to supplier" note on the same page, in one go. The delivery boy picks notes later. If a note comes twice, the supplier checks its number and ignores the repeat.
 ```mermaid
 flowchart LR
   API["Order API"] -->|"one DB transaction"| DB[("orders + outbox")]
@@ -233,7 +311,7 @@ sequenceDiagram
 - Idempotency key on `POST /payments`: store (client_id, key, request hash, status, response). Same key + same body → return stored response. Same key + different body → 422. Still in progress → 409.
 - "Exactly-once delivery" doesn't exist over a network. We build at-least-once delivery + idempotent processing = effectively once.
 
-**Real use case:** A customer pays ₹1,500 by UPI; the bank debits, the network drops before the app sees 200 OK. The app retries with the same key and gets the same receipt — not a second debit.\
+**Real use case:** A ₹1,500 UPI payment: the bank debits, the network drops before the app sees 200 OK. The app retries with the same key and gets the same receipt, not a second debit.\
 **Example:**
 ```js
 // Outbox: business row and event row commit together, or not at all
@@ -249,12 +327,36 @@ async function placeOrder(pool, order) {
   } catch (e) { await db.query('ROLLBACK'); throw e; } finally { db.release(); }
 }
 ```
-**From my projects:** Banking APIs (Alkami) are where double-submits hurt most — explain idempotency with that context and your real Node + Postgres + RabbitMQ stack, not a stack you haven't run.
+**From my projects:** Banking APIs (Alkami) are where double-submits hurt most — explain idempotency there, on your real Node + Postgres + RabbitMQ stack.
+
+> **Spot the bug:** Orders sometimes exist with no OrderPlaced event ever sent. Why?
+
+```js
+const db = await pool.connect(); // inside placeOrder(pool, order)
+try {
+  await db.query('BEGIN');
+  await db.query('INSERT INTO orders (id, status) VALUES ($1,$2)', [order.id, 'PENDING']);
+  await db.query('COMMIT');
+  await pool.query('INSERT INTO outbox (type, payload) VALUES ($1, $2)',
+    ['OrderPlaced', JSON.stringify(order)]);
+} catch (e) { await db.query('ROLLBACK'); throw e; } finally { db.release(); }
+```
+
+> **Answers:** The outbox insert runs after COMMIT, on another pool connection — outside the transaction. A crash in between saves the order with no event (dual write). Insert into outbox on `db` before COMMIT.
 > **Real interview moment:** GCC and fintech panels love this: "Payment went through, but the order service crashed before saving. What does the customer see?" They want outbox + idempotency key + a reconciliation job, then ask "what if the event comes twice?"
 
+> **Quick check:**
+> 1. What does the inbox table store, and why?
+> 2. True or false: brokers deliver exactly once, so consumers needn't dedupe — why?
+> 3. A retry has the same Idempotency-Key but a different body. What do you return?
+
+> **Answers:** 1. Processed message IDs, so a duplicate does nothing. 2. False — at-least-once delivery + idempotent processing = effectively once. 3. 422.
+
 ## C8. CQRS and event sourcing
+> **Think first:** An auditor asks for a wallet's balance as it was on 1 March. With only a `balance` column, can you answer?
+
 **What it is:** **CQRS** (Command Query Responsibility Segregation) separates the write model (commands, rules) from the read model (queries, flattened views). **Event sourcing** stores every change as an immutable event (Deposited 500, Withdrew 200) and builds current state by replaying them.\
-**Why we need it:** Reads and writes have different shapes and loads — a dashboard wants a joined view, the write side wants strict rules. Event sourcing also gives a full audit trail and "state as of any date", which ledgers love.\
+**Why we need it:** Reads and writes differ in shape and load — a dashboard wants a joined view, writes want strict rules. Event sourcing adds a full audit trail and "state as of any date", which ledgers love.\
 **Picture it:** A bank passbook — entries are written once, never erased; the balance is just the sum. The mini-statement printout is the read view made from it.
 ```mermaid
 flowchart LR
@@ -270,11 +372,21 @@ flowchart LR
 
 **Real use case:** A wallet keeps an append-only ledger (write side) and a statement view plus a fraud view built from the same events.\
 **Example:** Events Deposited ₹500, Withdrew ₹200 → `events.reduce(...)` gives balance ₹300; a "balance on 1 March" is the replay up to that date.\
-**From my projects:** If Fuel-ix AI usage analytics was built as a reporting view separate from the transactional writes, it is your CQRS-style example — describe it only as it was built.
+**From my projects:** If Fuel-ix AI usage analytics was a reporting view separate from transactional writes, it's your CQRS-style example — describe it as built.
+
+> **Quick check:**
+> 1. CQRS in one line.
+> 2. True or false: event sourcing suits a simple CRUD admin screen — why?
+> 3. Replaying millions of events is slow. Fix?
+
+> **Answers:** 1. Separate the write model (commands, rules) from the read model (views). 2. False — schema versioning and projections cost more than they give there. 3. Snapshots every N events.
 
 ## C9. Messaging — RabbitMQ vs Kafka vs SQS, DLQ
-`★★★ Must-know` **What it is:** Brokers carry async messages. **RabbitMQ** is a smart broker with exchanges routing into queues. **Kafka** is a distributed append-only log that consumers read at their own offset. **Amazon SQS** is a fully managed queue.\
-**Why we need it:** The choice decides ordering, replay, throughput and ops cost. And every broker needs a plan for messages that keep failing (poison messages) — the DLQ (dead-letter queue).\
+`★★★ Must-know`
+> **Think first:** Order 42's Shipped event was processed before Paid. What did the producer get wrong?
+
+**What it is:** Brokers carry async messages. **RabbitMQ** is a smart broker with exchanges routing into queues. **Kafka** is a distributed append-only log that consumers read at their own offset. **Amazon SQS** is a fully managed queue.\
+**Why we need it:** The choice decides ordering, replay, throughput and ops cost. Every broker needs a plan for messages that keep failing (poison messages): the DLQ (dead-letter queue).\
 **Picture it:** RabbitMQ is a post office sorting letters into boxes; once collected, a letter is gone. Kafka is a newspaper archive — everyone reads at their own speed and can go back to last week. SQS is Amazon running the post office for you.
 
 | | RabbitMQ | Kafka | Amazon SQS |
@@ -308,14 +420,24 @@ flowchart LR
 - **SQS:** visibility timeout hides a message while a consumer works; `maxReceiveCount` in the redrive policy moves it to a DLQ; Standard is at-least-once, FIFO keeps order per group → [AWS C7](../../aws/01-aws-saa-and-microservices-qna.md#C7).
 - Poison messages: bounded retries, then DLQ, an alert and a replay tool. Never requeue forever. Honest line: "I used RabbitMQ in production; I'd pick Kafka when I need replay, many independent consumers, or very high event volume."
 
-**Real use case:** Payments: RabbitMQ for command-style work (send webhook, build statement) with per-message retry; Kafka for a transaction event stream feeding fraud, analytics and ledger read models.\
+**Real use case:** Payments: RabbitMQ for command-style work (webhooks, statements) with per-message retry; Kafka for a transaction event stream feeding fraud, analytics and ledger read models.\
 **Example:** Order 42's events (Created, Paid, Shipped) keyed by `orderId` land in one Kafka partition and are read in order. With random keys, Shipped can be processed before Paid.\
-**From my projects:** RabbitMQ is on your stack (plus BullMQ and n8n queue mode in AI workflows) — talk about prefetch, ack-after-commit and DLQ alerts in Datadog from what you actually ran.
+**From my projects:** RabbitMQ is on your stack (plus BullMQ and n8n queue mode) — talk prefetch, ack-after-commit and Datadog DLQ alerts from what you ran.
 > **Fun fact:** Kafka was built at LinkedIn and open-sourced in 2011. Jay Kreps named it after the writer Franz Kafka because it is "a system optimised for writing".
 
+> **Quick check:**
+> 1. How does Kafka keep one order's events in order?
+> 2. True or false: requeue a failing message until it succeeds — why?
+> 3. You need replay and many independent readers of payment events. Which broker?
+
+> **Answers:** 1. Same key (`orderId`) → same partition, read in order. 2. False — bounded retries, then DLQ, alert and replay. 3. Kafka.
+
 ## C10. API design — REST, versioning, pagination, errors
-`★★★ Must-know` **What it is:** Rules that make HTTP APIs predictable and safe to change: resource URLs, the right verbs and status codes, versioning, pagination, one error format, and a written contract (OpenAPI).\
-**Why we need it:** Your API is used by other teams and client vendors. A bad contract costs months of coordination to change.\
+`★★★ Must-know`
+> **Think first:** A Zendesk plugin breaks because you renamed `status` to `state` in your API. How should that change have shipped?
+
+**What it is:** Rules that make HTTP APIs predictable and safe to change: resource URLs, the right verbs and status codes, versioning, pagination, one error format, and a written contract (OpenAPI).\
+**Why we need it:** Other teams and vendors use your API; a bad contract costs months of coordination to change.\
 **Picture it:** A railway timetable — same format for every station, and changes come as a new edition, never silently.
 ```mermaid
 flowchart LR
@@ -328,13 +450,23 @@ flowchart LR
 - Versioning: URL (`/v1/orders`) is simplest and most common; header versioning is cleaner but harder to test. Additive changes (new optional field) need no new version; removing or renaming does. Announce with `Deprecation`/`Sunset` headers.
 - Pagination: cursor (keyset) for big or live lists, offset for small admin lists ([Databases C5](../03-month2-lld-react-python-db/05-db-mongo-postgres-coding-drills.md#C5)). Errors: one central Express error middleware maps every error to RFC 9457 Problem Details (`application/problem+json`) with `type`, `title`, `status`, `detail` and your `traceId`. Contract-first: write OpenAPI, generate docs, mocks and SDKs; validate requests at runtime with Zod.
 
-**Real use case:** A GCC exposes partner APIs to many vendors; OpenAPI plus a sandbox lets vendors integrate without meetings.\
+**Real use case:** A GCC's partner APIs: OpenAPI plus a sandbox lets vendors integrate without meetings.\
 **Example:** A failed transfer returns `422` with body `{ "type": ".../insufficient-funds", "title": "Insufficient funds", "status": 422, "detail": "Balance ₹1,200 is less than ₹1,500", "traceId": "4bf9…" }`.\
-**From my projects:** TELUS Node.js REST APIs served a Chrome extension and Zendesk/Helpshift plugins — several clients on their own release cycles, which is the best argument for additive, versioned changes.
+**From my projects:** TELUS Node.js REST APIs served a Chrome extension and Zendesk/Helpshift plugins — clients on their own release cycles, the best case for additive, versioned changes.
+
+> **Quick check:**
+> 1. Which common HTTP methods are idempotent?
+> 2. True or false: a new optional response field needs a new API version — why?
+> 3. A transfer fails for low balance. Which status code and body format?
+
+> **Answers:** 1. GET, PUT, DELETE (POST isn't). 2. False — additive changes are safe; removing or renaming needs a version. 3. 422 with RFC 9457 Problem Details.
 
 ## C11. Security — OAuth2, OIDC, JWT, service-to-service auth
-`★★★ Must-know` **What it is:** **OAuth2** issues access tokens (permission to call an API). **OIDC** (OpenID Connect) adds login on top: an ID token that says who the user is. **JWT** (JSON Web Token) is a signed token format. Service-to-service uses OAuth2 **client credentials**, **mTLS** (mutual TLS: both sides show certificates) or **API keys** for simple partners.\
-**Why we need it:** Every service must answer "who is calling and are they allowed?" without hitting a central session store on every request.\
+`★★★ Must-know`
+> **Think first:** A customer reports a stolen laptop and your API uses JWTs. How do you log them out right now?
+
+**What it is:** **OAuth2** issues access tokens (permission to call an API). **OIDC** (OpenID Connect) adds login on top: an ID token that says who the user is. **JWT** (JSON Web Token) is a signed token format. Service-to-service uses OAuth2 **client credentials**, **mTLS** (mutual TLS: both sides show certificates) or **API keys** for simple partners.\
+**Why we need it:** Every service must answer "who is calling, and are they allowed?" without a central session lookup per request.\
 **Picture it:** OIDC is your Aadhaar check at airport entry (who you are). The access token is the boarding pass — which flight, which seat, valid for a short time. mTLS is two bank branches exchanging sealed letters, each checking the other's seal.
 ```mermaid
 sequenceDiagram
@@ -372,12 +504,21 @@ export async function auth(req, res, next) {
   } catch { res.sendStatus(401); }
 }
 ```
-**From my projects:** Alkami serves regulated financial institutions — describe token validation at the edge plus per-service checks as you saw them; don't claim an IdP you didn't run.
+**From my projects:** Alkami serves regulated financial institutions — describe edge token validation plus per-service checks as you saw them; don't claim an IdP you didn't run.
 > **Real interview moment:** A very common one: "JWT is stateless — so how do you log a user out right now?" Saying "delete it from localStorage" loses the round. The next question is usually "and where do you keep the refresh token?"
 
+> **Quick check:**
+> 1. OAuth2 vs OIDC in one line.
+> 2. True or false: after verifying the JWT, read `tenantId` from the request body — why?
+> 3. Which grant for a SPA login, and which for service-to-service?
+
+> **Answers:** 1. OAuth2 gives access tokens (permission); OIDC adds an ID token (who you are). 2. False — take it from the verified token. 3. Auth Code + PKCE; client credentials.
+
 ## C12. Service mesh and sidecar
+> **Think first:** A bank rule says all internal traffic must use mTLS. You have 30 services in 3 languages. Code it 30 times?
+
 **What it is:** A **sidecar** is a helper container next to your app in the same pod that handles network work. A **service mesh** (Istio, Linkerd) is a fleet of these proxies plus a control plane, giving mTLS, retries, timeouts, traffic splits and telemetry without code changes.\
-**Why we need it:** With 30 services in 3 languages, re-coding mTLS, retries and metrics in each is error-prone. The mesh moves it to infra.\
+**Why we need it:** With 30 services in 3 languages, re-coding mTLS, retries and metrics in each is error-prone; the mesh moves it to infra.\
 **Picture it:** Every shop in a mall gets a guard at its door from mall management. Shops focus on selling; one control room sets rules for every guard.
 ```mermaid
 flowchart LR
@@ -392,13 +533,23 @@ flowchart LR
 - Control plane pushes routing rules ("5% to v2"), auto-rotated mTLS certificates and authorization policies ("only order may call payment").
 - Cost: extra CPU, memory and a little latency per hop, and more to debug. Istio's ambient mode (no per-pod sidecar) is GA *(as of Dec 2026)* to cut that cost. Not needed for ~10 services, one language, one team — a good HTTP client, a gateway and the OTel SDK are enough.
 
-**Real use case:** A bank rule says "all internal traffic encrypted and authenticated" — a mesh gives mTLS everywhere in one rollout.\
+**Real use case:** A bank rule, "all internal traffic encrypted and authenticated": a mesh gives mTLS everywhere in one rollout.\
 **Example:** Canary through the mesh: route weights v1 = 95, v2 = 5; watch errors in Datadog; then 75/25, 50/50, 0/100.\
-**From my projects:** You built the Alkami SDK K8s ephemeral environments — explain sidecars from real pod experience and say clearly whether a mesh was used.
+**From my projects:** From the Alkami SDK K8s ephemeral environments, explain sidecars from real pods and say clearly whether a mesh was used.
+
+> **Quick check:**
+> 1. Data plane vs control plane?
+> 2. True or false: a 10-service, one-team Node shop needs Istio — why?
+> 3. How do you canary v2 at 5% with a mesh?
+
+> **Answers:** 1. Data plane = proxies carrying traffic; control plane = pushes rules, certs, policies. 2. False — HTTP client, gateway and OTel SDK are enough. 3. Route weights 95/5, watch errors, then grow.
 
 ## C13. Observability — logs, metrics, traces
-`★★★ Must-know` **What it is:** Observability means answering "what broke and why" from outside, using three signals: **logs** (detailed events), **metrics** (numbers over time — rate, errors, latency) and **traces** (one request's path across services, as timed spans).\
-**Why we need it:** In a monolith one stack trace tells the story. In microservices one click crosses 6 services; without a shared trace ID you search 6 log streams by timestamp.\
+`★★★ Must-know`
+> **Think first:** One ADEPT triage run touched 6 services and failed. How do you find all its log lines with one search?
+
+**What it is:** Observability means answering "what broke and why" from outside, using three signals: **logs** (detailed events), **metrics** (numbers over time — rate, errors, latency) and **traces** (one request's path across services, as timed spans).\
+**Why we need it:** In a monolith one stack trace tells the story. Here one click crosses 6 services; without a shared trace ID you search 6 log streams by time.\
 **Picture it:** Swiggy order tracking — one order ID on every step (accepted, picked up, delivered) with times. A trace ID is that order ID for a request.
 ```mermaid
 flowchart LR
@@ -415,14 +566,23 @@ flowchart LR
 - Logs: structured JSON with `trace_id`, `span_id`, `tenant_id`, no PII. A correlation ID is the older, simpler idea; the W3C trace ID now does that job.
 - Metrics: RED for services (Rate, Errors, Duration at p95/p99, not average), USE for resources (Utilisation, Saturation, Errors). Alert on SLO burn, not every spike. Sampling: keep all error and slow traces (tail sampling at the collector), sample a percentage of normal ones to control cost.
 
-**Real use case:** Checkout p99 jumps from 400 ms to 3 s. The trace shows most of the time in one inventory query — fixed with an index, found in minutes.\
+**Real use case:** Checkout p99 jumps from 400 ms to 3 s. The trace shows the time in one inventory query — found in minutes, fixed with an index.\
 **Example:** Start OTel before the app with `node --import ./tracing.js server.js`, where `tracing.js` creates `new NodeSDK({ serviceName: 'order-service', instrumentations: [getNodeAutoInstrumentations()] }).start()`.\
-**From my projects:** Datadog and OpenTelemetry are on your stack, and ADEPT automates log analysis and root-cause triage — automated triage only works when every log carries trace IDs and consistent fields.
+**From my projects:** Datadog and OpenTelemetry are on your stack, and ADEPT automates log analysis and root-cause triage — which only works when every log carries trace IDs and consistent fields.
 > **Fun fact:** Google's Dapper paper (2010) described its in-house tracing system; open-source tracers like Zipkin (from Twitter) and Jaeger (from Uber) were inspired by it.
 
+> **Quick check:**
+> 1. What does RED stand for?
+> 2. True or false: alert on average latency — why?
+> 3. Cut tracing cost without losing the bad requests. How?
+
+> **Answers:** 1. Rate, Errors, Duration. 2. False — use p95/p99; averages hide the slow tail. 3. Tail sampling: keep all error and slow traces, sample the normal ones.
+
 ## C14. Deployments and zero-downtime DB changes
+> **Think first:** Rename `customer.mobile` to `phone` in a live banking app with zero downtime. One release or several?
+
 **What it is:** Safe release styles: **rolling** (replace pods a few at a time), **blue-green** (two full environments, switch all traffic), **canary** (small % to the new version, grow if healthy) and **feature flags** (ship code dark, turn on per user or tenant). Plus **expand/contract** for schema changes.\
-**Why we need it:** Releases cause most incidents; each style limits blast radius and speeds rollback. During any rollout old and new code share one DB, so schema changes must work with both.\
+**Why we need it:** Releases cause most incidents; each style limits blast radius and speeds rollback. During a rollout old and new code share one DB, so schema changes must suit both.\
 **Picture it:** Canary is a new dish served to 5 regulars first. Blue-green is a second kitchen fully ready — move all orders there, and back in seconds if needed.
 ```mermaid
 flowchart TD
@@ -439,10 +599,20 @@ flowchart TD
 
 **Real use case:** Renaming `customer.mobile` to `phone` in a live banking app without downtime.\
 **Example:** Release 1 = steps 1–2, Release 2 = steps 3–4, Release 3 = steps 5–6. Rollback is safe at every release because both columns exist until the end.\
-**From my projects:** You cut Cvent cloud deployment cost by 15% — connect release strategy to cost: blue-green doubles capacity during a release, rolling and canary don't. Describe only the levers you actually used.
+**From my projects:** You cut Cvent cloud deployment cost by 15% — link release style to cost: blue-green doubles capacity during a release, rolling and canary don't. Name only levers you used.
+
+> **Quick check:**
+> 1. Which release style doubles capacity during the release?
+> 2. True or false: drop the old column in the same release as the code change — why?
+> 3. In what order do expand, backfill, switch reads and contract happen?
+
+> **Answers:** 1. Blue-green. 2. False — old pods still use it during rollout; drop it in a later release. 3. Expand + dual-write, backfill, switch reads, stop old writes, then contract.
 
 ## C15. Strangler fig migration
-`★★★ Must-know` **What it is:** Move from a monolith to services gradually: put a routing layer in front, rebuild one capability at a time as a new service, send its traffic there, delete the old code — until the monolith is gone or small.\
+`★★★ Must-know`
+> **Think first:** A bank wants its 15-year-old core monolith moved to microservices. Rewrite it all in one go?
+
+**What it is:** Move from a monolith to services gradually: put a routing layer in front, rebuild one capability at a time as a new service, send its traffic there, delete the old code — until the monolith is gone or small.\
 **Why we need it:** Big-bang rewrites usually fail: the old system keeps changing, the new one never catches up, and cut-over day is one huge risk.\
 **Picture it:** Delhi Metro opened line by line while buses kept running — nobody shut the city for ten years. The strangler fig plant does the same, growing around an old tree until it replaces it.
 ```mermaid
@@ -461,14 +631,23 @@ flowchart LR
 4. Shadow traffic (copy requests, compare responses), then canary 1% → 100%, with a one-switch route back.
 5. Move data ownership last: the new service becomes the writer, the monolith reads via API; then delete old code and tables.
 
-**Real use case:** A bank modernisation RFP: extract notifications, then statements, then payments, each behind the same gateway, with the client seeing value every quarter.\
+**Real use case:** A bank modernisation RFP: extract notifications, then statements, then payments, behind one gateway, showing value every quarter.\
 **Example:** Week 1 shadow `/payments` and compare responses; week 2 send 1% live; week 4 100%; week 6 stop monolith writes to payment tables.\
-**From my projects:** At Cvent you led the first production migration to React.js — the same route-by-route, never-big-bang thinking applies to backends.
+**From my projects:** You led Cvent's first production migration to React.js — the same route-by-route, never-big-bang thinking applies to backends.
 > **Fun fact:** Martin Fowler named this pattern in 2004 after seeing strangler fig vines in an Australian rainforest — they grow around a host tree and slowly replace it.
 
+> **Quick check:**
+> 1. What is the very first step of a strangler migration?
+> 2. True or false: move data ownership first, then traffic — why?
+> 3. How do you test the new `/payments` service with zero user risk?
+
+> **Answers:** 1. Put a gateway in front of the monolith, no behaviour change. 2. False — data ownership moves last. 3. Shadow traffic: copy requests and compare responses.
+
 ## C16. Twelve-factor apps and testing microservices
+> **Think first:** The Order team renamed a field and the Mobile BFF broke in production. Which test should have caught it?
+
 **What it is:** **Twelve-factor** is a checklist for cloud-ready services (config in env vars, stateless processes, logs to stdout…). **Testing microservices** adds **contract tests** between fast unit tests and slow end-to-end (E2E) tests.\
-**Why we need it:** A service that keeps state on local disk, or bakes config into the image, can't scale or move between environments. E2E tests across 20 services are slow and flaky; contract tests catch most breaking changes early.\
+**Why we need it:** A service with state on local disk or config baked into the image can't scale or move between environments. E2E tests across 20 services are slow and flaky; contract tests catch most breaks early.\
 **Picture it:** A car factory tests every part, then parts fitting together, and only a few full road tests.
 ```mermaid
 flowchart LR
@@ -485,9 +664,19 @@ flowchart LR
 **Example:** The Mobile BFF expects `order.status`. The Order team renames it to `state` → Order's CI fails the BFF's contract → caught before merge.\
 **From my projects:** Jest is on your stack — describe your real unit vs integration split on the TELUS Node REST platform.
 
+> **Quick check:**
+> 1. Where does config live in a twelve-factor app?
+> 2. True or false: integration tests should mock Postgres — why?
+> 3. What does Pact's `can-i-deploy` check?
+
+> **Answers:** 1. Env vars (secrets via a secrets manager), never in the image. 2. False — use real dependencies in containers (Testcontainers). 3. That this version meets every consumer's contract.
+
 ## C17. SOLID and design patterns
-`★★★ Must-know` **What it is:** **SOLID** is five rules for code that is easy to change. **Design patterns** are named, reusable solutions to common design problems (from the "Gang of Four" book).\
-**Why we need it:** Service-company rounds (TCS, Infosys, Wipro, LTIMindtree) almost always ask "explain SOLID with an example" and "which patterns have you used". They check that you can name a pattern and show where it fits.\
+`★★★ Must-know`
+> **Think first:** Each new PSP means editing one big `if/else` in PaymentService. Which SOLID rule is that breaking?
+
+**What it is:** **SOLID** is five rules for code that is easy to change. **Design patterns** are named, reusable solutions to common design problems (from the "Gang of Four" book).\
+**Why we need it:** Service-company rounds (TCS, Infosys, Wipro, LTIMindtree) almost always ask "explain SOLID with an example" and "which patterns have you used" — name a pattern and show where it fits.\
 **Picture it:** A good kitchen: each cook has one job (S), new dishes come as new recipes, not menu rewrites (O), any trained cook can replace another (L), cooks get only the tools they need (I), and the head chef orders "a burner", not one brand (D).
 ```mermaid
 flowchart TD
@@ -520,8 +709,17 @@ const withTiming = (fn) => async (...args) => { // Decorator: adds timing, same 
 const loan = new LoanBuilder().customer(id).amount(500000).months(36).build(); // Builder
 ```
 (`sms` is the Adapter — the legacy API now looks like our `send(to, text)`.)\
-**From my projects:** Zendesk and Helpshift plugins on the TELUS translation platform are a natural Adapter story — two CRM APIs behind one interface; describe the real code shape you used.
+**From my projects:** TELUS Zendesk and Helpshift plugins are a natural Adapter story — two CRM APIs behind one interface; describe the real code shape.
 > **Real interview moment:** Service-company panels often say "explain SOLID" and then open a shared editor: "show me Open/closed in code". Keep the discount-strategy example ready; the next ask is usually "which of these did you use in your project?"
+
+> **Quick check:**
+> 1. What does the D in SOLID ask you to do?
+> 2. True or false: a subclass that throws "not supported" for a parent method follows Liskov — why?
+> 3. Wrap the legacy SMS API so it looks like `send(to, text)`. Which pattern?
+
+> **Answers:** 1. Depend on abstractions and inject dependencies. 2. False — a subtype must work wherever the parent works. 3. Adapter.
+
+> **Draw from memory:** One request through a microservices system. Must show: clients, API gateway, BFF, order and payment services each with its own DB, outbox + relay, broker, idempotent consumer, traces. Check against the big-picture diagram at the top of this chapter.
 
 ---
 

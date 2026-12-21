@@ -10,9 +10,11 @@
 
 ## C1. Rendering modes: CSR, SSR, SSG, ISR, RSC
 
+> **Think first:** A bank's "Rates" page has a static header, hourly FX rates and "Your accounts". Should the whole page use one rendering mode?
+
 - **What it is:** *Where and when* HTML is made. CSR (client-side rendering) builds it in the browser. SSR (server-side rendering) builds it per request. SSG (static site generation) builds it once at deploy. ISR (incremental static regeneration) is SSG that refreshes in the background. RSC (React Server Components) run only on the server and send no component JS.
-- **Why we need it:** One mode does not fit every page. A marketing page should be static and instant; an account balance must be fresh and private.
-- **Picture it:** CSR = a flat-pack cupboard you assemble at home. SSR = the shop assembles each one when you order. SSG = ready-made stock. ISR = ready stock, re-made every hour. RSC = the shop keeps the heavy tools and ships only the finished cupboard.
+- **Why we need it:** One mode does not fit every page: marketing should be static and instant; a balance must be fresh and private.
+- **Picture it:** CSR = a flat-pack cupboard you assemble at home. SSR = the shop builds one per order. SSG = ready-made stock. ISR = stock re-made every hour. RSC = the shop keeps the heavy tools and ships only the finished cupboard.
 
 ```mermaid
 flowchart TD
@@ -35,11 +37,20 @@ flowchart TD
 **Example:** A bank's "Rates" page: header static, FX table refreshed hourly (cached), "Your accounts" streamed per user, the calculator a small Client Component.
 
 - **Real use case:** E-commerce product pages: ISR for product detail, client-side cart.
-- **From my projects:** The TELUS 70+ language translation platform was built on Next.js. For a TELUS-style multilingual app, I'd use static shells with per-request data to keep first paint fast across locales.
+- **From my projects:** The TELUS 70+ language translation platform was built on Next.js; static shells with per-request data keep first paint fast across locales.
 
 > **Fun fact:** Next.js was first released in October 2016 by ZEIT — the company renamed itself Vercel in 2020.
 
+> **Quick check:**
+> 1. Which mode builds HTML once at deploy time?
+> 2. True or false: SSR ships no component JS to the browser — why?
+> 3. A product catalogue whose prices change every hour. Which mode?
+
+> **Answers:** 1. SSG. 2. False — SSR still ships the JS to hydrate; RSC is the one that ships none. 3. ISR (or a cached component).
+
 ## C2. App Router: Server vs Client Components
+
+> **Think first:** A partner API key must be sent with every offers request. Is it safe to call that API from a component that runs in the browser?
 
 - **What it is:** The App Router maps folders to routes (`app/accounts/page.tsx`) with special files: `layout`, `loading`, `error`, `not-found`. Every component is a Server Component unless the file starts with `'use client'`.
 - **Why we need it:** Server Components can read the DB and secrets directly and send zero JS. Client Components are needed only for state, effects, events and browser APIs.
@@ -67,7 +78,33 @@ export default async function Page() {
 - **Real use case:** A loan dashboard: data tables as Server Components, only the filter and chart tooltips as client.
 - **From my projects:** On a Next.js platform like the TELUS translation app, pushing `'use client'` down to the interactive widgets is how I'd cut the JS shipped for text-heavy pages.
 
+> **Spot the bug:** (a secret in a client component)
+
+```tsx
+'use client';
+const KEY = process.env.NEXT_PUBLIC_PARTNER_KEY;
+export default function Offers() {
+  const [offers, setOffers] = useState([]);
+  useEffect(() => {
+    fetch(OFFERS_URL, { headers: { 'x-api-key': KEY } })
+      .then((r) => r.json()).then(setOffers);
+  }, []);
+  return <ul>{offers.map((o) => <li key={o.id}>{o.title}</li>)}</ul>;
+}
+```
+
+> **Answers:** `NEXT_PUBLIC_` vars are inlined into the client bundle — anyone can read the key in DevTools. Fix: fetch in a Server Component (or Server Action) with a server-only `PARTNER_KEY`, and add `import 'server-only'`.
+
+> **Quick check:**
+> 1. What is every App Router component unless the file says `'use client'`?
+> 2. True or false: a Client Component can `import` a Server Component — why?
+> 3. A page has a big table and one small filter dropdown. Where does `'use client'` go?
+
+> **Answers:** 1. A Server Component. 2. False — pass the Server Component in as `children` instead. 3. Only on the filter (the leaf), not on the page.
+
 ## C3. Data fetching and caching *(as of Dec 2026)*
+
+> **Think first:** A user updates their profile name, goes back, and still sees the old name. Which piece of the app is "remembering" it?
 
 - **What it is:** Next.js can cache fetched data, rendered output and visited routes. The defaults changed a lot across versions — the #1 cause of "stale data" bugs.
 - **Why we need it:** Caching makes pages fast and cheap. Caching the wrong thing shows one user's data to another, or old data after a save.
@@ -101,13 +138,35 @@ export async function getFxRates() {
 - **Real use case:** A bank's public FX rates cached hourly; account balance never cached.
 - **From my projects:** For the TELUS translation platform, language lists are perfect cache candidates; user translations are not.
 
+> **Predict the output:** USD/INR is 83.10 when this is first rendered. An admin changes it to 83.40. A user reloads. What shows?
+
+```tsx
+// app/rates/page.tsx (Server Component)
+export default async function Page() {
+  const res = await fetch(FX_URL, { cache: 'force-cache', next: { tags: ['fx'] } });
+  const fx = await res.json();
+  return <p>USD/INR {fx.usdInr}</p>;
+}
+```
+
+> **Answers:** Still 83.10 — `force-cache` keeps the result in the Data Cache. It changes only after `revalidateTag('fx', 'max')` / `updateTag('fx')` runs (e.g. in the admin's Server Action).
+
 > **Real interview moment:** GCC loops love "the user updated their profile but still sees the old name — why?". The follow-up is usually "what changed in Next.js 15 and 16?" — know the defaults by version.
+
+> **Quick check:**
+> 1. Name the four Next.js cache layers.
+> 2. True or false: in Next.js 15, `fetch` is cached by default — why?
+> 3. The FX rates are public; the account balance is per user. Which one gets `'use cache'`?
+
+> **Answers:** 1. Request Memoization, Data Cache, Full Route Cache, Router Cache. 2. False — 15 flipped the default; you opt in with `force-cache`. 3. Only the FX rates; never cache per-user data.
 
 ## C4. Server Actions and middleware (proxy)
 
+> **Think first:** Your "Delete payee" button is hidden for normal users. Can a normal user still trigger the delete?
+
 - **What it is:** A Server Action is an async server function (`'use server'`) you call from a form or button — no hand-written API route. Middleware runs *before* a request reaches a route; in Next.js 16 it is renamed `proxy.ts` *(as of Dec 2026)*.
 - **Why we need it:** Actions remove boilerplate for mutations and work even before JS loads. Proxy handles redirects, auth gates, locale and A/B routing at the edge of your app.
-- **Picture it:** A Server Action is the bank's drop box — you drop a form, the back office processes it. Proxy is the security guard at the gate checking IDs before anyone enters.
+- **Picture it:** A Server Action is the bank's drop box — you drop a form, the back office processes it. Proxy is the guard at the gate checking IDs.
 
 ```mermaid
 sequenceDiagram
@@ -138,7 +197,16 @@ export async function saveName(prev, formData) {
 - **Real use case:** Locale detection in proxy for a multilingual site: `/` → `/hi-IN` based on `Accept-Language`.
 - **From my projects:** A 70+ language platform like the TELUS one is exactly where locale routing before render pays off.
 
+> **Quick check:**
+> 1. What is `middleware.ts` called in Next.js 16?
+> 2. True or false: a Server Action is private because only your form calls it — why?
+> 3. You want `/` to go to `/hi-IN` for Hindi browsers. Proxy or Server Action?
+
+> **Answers:** 1. `proxy.ts`. 2. False — it is a public POST endpoint; check auth and validate (Zod) inside it. 3. Proxy — redirect on `Accept-Language` before the route.
+
 ## C5. Micro-frontends: when, and how (Module Federation)
+
+> **Think first:** Payments, cards and loans teams all wait for one release train every two weeks. Is that a code problem or a team problem?
 
 - **What it is:** Splitting one web app into smaller apps owned by different teams, stitched together at runtime by a *host/shell*. Module Federation lets one build load code from another build at runtime.
 - **Why we need it:** It solves an *org* problem, not a speed problem. With 4–6 teams on one SPA, every release waits for everyone; MFEs give each team its own repo, pipeline and deploy.
@@ -168,11 +236,22 @@ new ModuleFederationPlugin({
 ```
 
 - **Real use case:** A digital-banking portal where payments, cards and loans teams release on different days.
-- **From my projects:** Module Federation MFEs are in my skill set, and I built the Fuel-ix shared UI design system at TELUS. In an MFE setup, a versioned design system like that is what keeps separately deployed remotes looking like one product.
+- **From my projects:** I built the Fuel-ix shared UI design system at TELUS (with MFE module sharing). A versioned design system is what keeps separately deployed remotes looking like one product.
 
 > **Fun fact:** The term "micro frontends" first appeared in the ThoughtWorks Technology Radar in November 2016.
 
+> **Quick check:**
+> 1. Which two packages must be `singleton: true` in Module Federation?
+> 2. True or false: MFEs are mainly a way to make the app faster — why?
+> 3. The payments remote's CDN is down. What should the user see?
+
+> **Answers:** 1. `react` and `react-dom`. 2. False — they solve team independence; bundles can even grow. 3. A fallback card — error boundary + `Suspense` + timeout per remote.
+
+> **Draw from memory:** The micro-frontend shell. Must show: shell (auth, nav, layout, error boundaries), three remotes (payments, accounts, admin), versioned design system, shared singletons (react, react-dom). Check against the diagram in C5.
+
 ## C6. Avoiding a distributed monolith
+
+> **Think first:** The cards team's small fix forces payments and loans to redeploy too. What did the teams share that they should not have?
 
 - **What it is:** A distributed monolith is MFEs that *look* separate but must deploy together — the worst of both worlds.
 - **Why we need it:** If one team's change forces three other teams to redeploy, you paid the MFE cost and got no independence.
@@ -191,9 +270,16 @@ flowchart TD
 **Example:** `window.dispatchEvent(new CustomEvent('payments:done', { detail: { txnId } }))` — Accounts listens and refetches its balance. No shared state, no import between remotes.
 
 - **Real use case:** A bank's cards team ships a fix on Tuesday without touching payments or loans.
-- **From my projects:** For a shared design system like the one I built at Fuel-ix (TELUS), the rule I'd follow is to version it so each app upgrades on its own schedule — the same rule keeps MFEs independent.
+- **From my projects:** The Fuel-ix (TELUS) design system rule applies here: version it so each app upgrades on its own schedule — that keeps MFEs independent.
 
 > **Real interview moment:** Bank and service-company architect rounds often flip it: "when would you NOT use micro-frontends?". Strong answer: a small team, one release train, or no clear domain split.
+
+> **Quick check:**
+> 1. Name two safe ways for remotes to talk to each other.
+> 2. True or false: a shared Redux store across remotes is fine if it is typed — why?
+> 3. Two remotes both style `.card` and clash. Give one fix.
+
+> **Answers:** 1. URL state, typed `CustomEvent`s (or props from the shell). 2. False — it couples their deploys (a distributed monolith). 3. CSS Modules or prefixes, `@layer`, tokens as CSS variables.
 
 # Part B — Interview questions
 

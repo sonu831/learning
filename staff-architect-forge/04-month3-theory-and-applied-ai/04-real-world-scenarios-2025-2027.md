@@ -12,7 +12,9 @@
 
 ## C1. How to answer any incident question
 
-The idea is simple: the panel is checking whether you stay calm and work in the right order. Think of a bank branch with a fire alarm — first get people out (contain), then find the source (diagnose), then fix the wiring (fix forever). Never start with "I'd rewrite the service".
+> **Think first:** You are on call: the payments API error rate jumps from 0.1% to 12% right after a deploy. What is your first check?
+
+The panel checks whether you stay calm and work in the right order. Think of a bank branch fire alarm — get people out (contain), find the source (diagnose), fix the wiring (fix forever). Never start with "I'd rewrite the service".
 
 ```mermaid
 flowchart TD
@@ -23,11 +25,20 @@ flowchart TD
   E --> F["Blameless postmortem and runbook update"]
 ```
 
-**Say this order out loud** — check first, root cause, fix now, fix forever — and end with "and here's the test or alert that stops it coming back".
+**Say this order out loud** — check first, root cause, fix now, fix forever — then "here's the test or alert that stops it coming back".
+
+> **Quick check:**
+> 1. Name the four steps you say out loud for any incident.
+> 2. True or false: the best first move is to find the root cause before touching anything — why?
+> 3. An ADEPT triage agent starts posting wrong Jira tickets after a release. What do you do first?
+
+> **Answers:** 1. Check first, root cause, fix now, fix forever. 2. False — contain first (kill switch, rollback), then diagnose. 3. Contain: flag the agent off or roll back the release, then read the traces and what changed.
 
 ## C2. Why AI incidents are different
 
-So what's new with AI systems? Three things. **Cost is a failure mode** — a looping agent doesn't crash, it quietly burns money. **Input can act like code** — a document or email can carry instructions (prompt injection). **Quality drifts silently** — a model upgrade can pass "it still runs" checks and still give worse answers. So AI incidents need budgets, trust boundaries and evals, not just uptime alerts. Deep tech lives in [AI Agents](05-ai-agents-fundamentals-and-design.md) and [LLMOps](06-llmops-evals-observability-security.md).
+> **Think first:** You are on call: nothing is down, no errors, but the LLM bill for one tenant is 6x yesterday. What is your first check?
+
+What's new with AI systems? Three things. **Cost is a failure mode** — a looping agent doesn't crash, it quietly burns money. **Input can act like code** — a document or email can carry instructions (prompt injection). **Quality drifts silently** — a model upgrade can pass "it still runs" checks and still give worse answers. So AI incidents need budgets, trust boundaries and evals, not just uptime alerts. Deep tech lives in [AI Agents](05-ai-agents-fundamentals-and-design.md) and [LLMOps](06-llmops-evals-observability-security.md).
 
 **The big picture — where each incident in this chapter happens.** Keep this map in your head; every scenario is one box failing:
 
@@ -43,9 +54,18 @@ flowchart TD
   AG -.-> OB["Traces, cost alerts, evals"]
 ```
 
-**From my projects:** ADEPT, my multi-agent log-triage system at Alkami, is exactly the kind of system that needs these guardrails — bounded steps, loop detection, read-only tools, PII redaction, citation checks and OpenTelemetry traces per step.
+**From my projects:** ADEPT, my multi-agent log-triage system at Alkami, needs exactly these guardrails — bounded steps, loop detection, read-only tools, PII redaction, citation checks and OpenTelemetry traces per step.
 
 > **Real interview moment:** In AI-consulting and GCC loops, candidates report getting a vague symptom — "our AI bill doubled last month" — and the panel watches whether you ask for data before proposing fixes. The usual follow-up: "how would you have caught it earlier?" Answer with the alert you'd add.
+
+> **Quick check:**
+> 1. Name the three ways AI incidents differ from normal outages.
+> 2. True or false: if uptime and error-rate alerts are green, the AI feature is healthy — why?
+> 3. A Fuel-ix RAG bot answers worse after a model upgrade but every health check passes. Which control was missing?
+
+> **Answers:** 1. Cost is a failure mode, input can act like code, quality drifts silently. 2. False — a looping agent or a weaker model still "runs"; you need budgets and evals too. 3. An eval gate (per-slice golden set) before rollout.
+
+> **Draw from memory:** The incident map. Must show: user/API, agent runtime, semantic cache and vector DB, MCP tools, LLM gateway, untrusted documents, queue with DLQ, traces and cost alerts. Check against the big-picture diagram in C2.
 
 ---
 

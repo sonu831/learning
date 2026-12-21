@@ -43,6 +43,8 @@ flowchart LR
 
 ## C1. STAR + R — the shape of every story
 
+> **Think first:** Recall a time you cut cost or time on a project (Cvent AWS, Alkami SDK). Tell it aloud in 90 seconds now — did you reach the result before the minute ran out?
+
 **What it is:** STAR = **S**ituation, **T**ask, **A**ction, **R**esult. We add a second **R — Reflection**: what you learned or now do differently.
 
 **Why it exists:** without a shape, stories wander — two minutes of background and no result. The panel is scoring ownership and impact; STAR + R pushes both out in about 90 seconds.
@@ -62,7 +64,16 @@ flowchart LR
 
 **Example (Cvent):** *S:* Passkey/Pago APIs ran on AWS. *T:* cut the deployment bill. *A:* `[what you changed — sizing, pipeline, scheduling]`. *R:* cloud deployment cost down 15%. *Reflection:* measure the baseline before you start, or the 15% can't be defended.
 
+> **Quick check:**
+> 1. Does your Action take about 60% of the time, and do you say "I" for your own work?
+> 2. Does your Result have a number with a baseline (or a clear, observable change)?
+> 3. Does your story end with a one-line Reflection — what you do differently today?
+
+> **Answers:** A good story: S + T in ~25 sec; Action ~60% in "I" language; Result as a real number with its baseline ("cost down 15%"), never invented; one-line Reflection that shows a changed habit; a 30-sec version ready too.
+
 ## C2. The project deep-dive ladder
+
+> **Think first:** Recall a time a panel asked "and then?" three times about one resume line. On which rung did you start guessing?
 
 **What it is:** the panel picks one resume line and keeps asking "and then?" until they reach the edge of what you personally did.
 
@@ -87,7 +98,16 @@ flowchart TD
 
 > **Real interview moment:** candidates in Indian service and GCC manager rounds often report the panel reading one line aloud — "cut cloud cost by 15%" — then asking "15% of what, over which period, and how did you measure it?". The next question is usually "what did *you* change, not the team?".
 
+> **Quick check:**
+> 1. Can you answer all six rungs for ADEPT, Alkami SDK envs and Fuel-ix without guessing?
+> 2. For each resume number, can you say the baseline, the period and how it was measured?
+> 3. Do you have a ready line for when you reach your edge ("That part was owned by…")?
+
+> **Answers:** A good ladder answer: one honest line per rung; rung 3 says exactly what *you* did vs the team; rung 5 names the metric and how it was measured; at your edge, say who owned it — never bluff.
+
 ## C3. Talking about AI projects honestly
+
+> **Think first:** Recall the last time you described ADEPT or Fuel-ix to someone. Did you say "we built an AI platform" or name the exact part you built?
 
 **What it is:** a few rules for describing AI work without over-claiming — what *you* built vs the team, what the numbers are, and what failed.
 
@@ -114,7 +134,16 @@ flowchart TD
 - **The system, not the model:** talk about tools, guardrails, evals and cost — not "we used GPT/Claude".
 - **Python gap:** say it straight — production work is JS/TS; agent patterns transfer; show your ramp plan ([How to Answer](../01-market-playbook/04-how-to-answer-frameworks.md) F8).
 
+> **Quick check:**
+> 1. Does your AI story name what *you* built and what a teammate built?
+> 2. Is your accuracy claim a real count (`[N]` of `[M]` golden cases) — or an honest "no clean metric yet"?
+> 3. Do you name one failure and its fix, and the guardrails (read-only tools, PII scrubbing, HITL)?
+
+> **Answers:** A good AI answer: talks about the system (tools, guardrails, evals, cost), not "we used GPT/Claude"; real numbers with a baseline or an honest "not measured yet, here's how I would"; one failure + fix; the Python gap stated straight.
+
 ## C4. Leadership signals for Lead and Associate Director roles
+
+> **Think first:** Recall a time you changed a team decision without being the boss. What did you use — authority, or data and a POC?
 
 **What it is:** the five things a Lead/AD panel listens for in *every* answer — not just in "leadership" questions.
 
@@ -145,6 +174,15 @@ flowchart LR
 | Governance | Read-only tools, audit, HITL, evals | S1, S8 |
 
 > **Fun fact:** Google's Project Oxygen study of its own managers (2008–09) ranked "has key technical skills" *last* of the eight behaviours of its best managers — coaching and clear communication came first.
+
+> **Quick check:**
+> 1. Can you map each of the five signals to at least one story (S1–S10)?
+> 2. Does your mentoring story name one real person you grew, from what to what?
+> 3. Does at least one story show bad news told early, with options and their cost?
+
+> **Answers:** A good Lead/AD answer touches the signals even in a "technical" story: influence via RFC/data/POC; delivery with scope cut and risk named early; one person grown; client trust through options with cost; governance (read-only tools, audit, HITL, evals).
+
+> **Draw from memory:** The project deep-dive ladder. Must show: the resume line at the top, then the six rungs — what you built, why this design, you vs the team, what broke, how you measured, what you'd change. Check against the diagram in C2.
 
 ---
 

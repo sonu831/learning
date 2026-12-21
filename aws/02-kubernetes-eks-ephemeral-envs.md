@@ -29,6 +29,8 @@ flowchart TD
 
 ## C1. Containers vs VMs, and image layers `★★★ Must-know`
 
+> **Think first:** a bank developer says "works on my laptop, fails in CI". How does a container image end that argument?
+
 - **What it is:** a **VM** (virtual machine) runs a full guest OS on virtual hardware. A **container** is just a process on the host's Linux kernel, isolated with namespaces (what it can see) and cgroups (how much CPU/RAM it can use). An **image** is the read-only template — a stack of **layers**, one per `COPY`/`RUN` step.
 - **Why we need it:** "works on my machine" disappears — the same image runs on a laptop, in CI and in production. Containers start in seconds and pack densely.
 - **Picture it:** a VM is a separate house with its own kitchen. A container is a room in a PG — private room, shared building plumbing (kernel).
@@ -45,10 +47,18 @@ flowchart TD
 
 - Layers are cached: if `package.json` didn't change, `npm ci` is reused. So copy `package*.json` **before** the source code.
 - Containers share the kernel, so isolation is weaker than VMs — this matters for untrusted code (see C12).
-- **Real use case:** a bank's Node API image built once in CI, promoted unchanged dev → staging → prod.
-- **From my projects:** this is exactly what you built — Alkami SDK Dockerization. The point of an SDK image is that developers at 3,000+ FI customers get one identical environment for local work, CI and cloud previews.
+- **Real use case:** a bank's Node API image built once in CI, promoted unchanged dev → staging → prod. **From my projects:** this is exactly what you built — Alkami SDK Dockerization. The point of an SDK image is that developers at 3,000+ FI customers get one identical environment for local work, CI and cloud previews.
+
+> **Quick check:**
+> 1. Which two Linux features isolate a container?
+> 2. True or false: containers are as isolated as VMs — why?
+> 3. Every small code change re-runs a 3-minute `npm ci`. What do you fix in the Dockerfile?
+
+> **Answers:** 1. Namespaces (what it sees) and cgroups (how much CPU/RAM). 2. False — they share the host kernel; untrusted code needs micro-VMs (C12). 3. `COPY package*.json` and `npm ci` before `COPY . .`, so the layer is cached.
 
 ## C2. Production Dockerfile: multi-stage, non-root, scanned `★★★ Must-know`
+
+> **Think first:** your Node image is 1.1 GB and pulls slowly for every new ephemeral environment. How do you shrink it?
 
 - **What it is:** a **multi-stage** build uses one stage with compilers and dev dependencies to build, and copies only the output into a small runtime stage.
 - **Why we need it:** smaller images pull faster and have fewer CVEs (known vulnerabilities). Build tools and secrets never ship. Non-root limits damage if a dependency has an RCE (remote code execution) bug.
@@ -88,7 +98,16 @@ CMD ["node", "dist/server.js"]
 
 > **Fun fact:** Docker was first shown publicly in a 5-minute lightning talk at PyCon in March 2013. And Kubernetes removed "dockershim" in v1.24 (2022) — yet Docker-built images still run fine, because they follow the OCI (Open Container Initiative) image standard.
 
+> **Quick check:**
+> 1. What goes in the builder stage, and what reaches the runtime stage?
+> 2. True or false: baking `.env` into the image is fine if the registry is private — why?
+> 3. Node never receives SIGTERM in the pod. Which Dockerfile line do you check?
+
+> **Answers:** 1. Builder: dev deps, `tsc`, build, prune; runtime: only `dist`, prod `node_modules`, `package.json`, `USER node`. 2. False — secrets stay in layers; anyone who pulls can read them. 3. `CMD` — use exec form `["node", "dist/server.js"]`.
+
 ## C3. Kubernetes architecture in one picture `★★★ Must-know`
+
+> **Think first:** a node dies at 2 AM with 3 payments pods on it. Who brings them back, and how?
 
 - **What it is:** Kubernetes (K8s) keeps your **desired state** (e.g. "3 copies of payments-api v2") true. The **control plane** decides; **worker nodes** run pods.
 - **Why we need it:** at 50 services × 3 environments, humans can't restart crashed containers, place them on machines and roll out versions by hand.
@@ -110,7 +129,16 @@ flowchart TD
 - On **EKS**, AWS runs the control plane across AZs; you run (or let AWS manage) the nodes. Pods get VPC IPs via the AWS VPC CNI.
 - **Real use case:** a node dies at 2 AM; the ReplicaSet controller sees 2 of 3 pods, the scheduler places a new one elsewhere — nobody is paged.
 
+> **Quick check:**
+> 1. Where does all cluster state live?
+> 2. True or false: the scheduler starts the containers on a node — why?
+> 3. On EKS, who runs the control plane?
+
+> **Answers:** 1. In etcd, reached only via the API server. 2. False — the scheduler only picks a node; the kubelet runs the pod via containerd. 3. AWS, across AZs; you run (or let AWS manage) the nodes.
+
 ## C4. Pod, Deployment, Service, Ingress, ConfigMap, Secret `★★★ Must-know`
+
+> **Think first:** pods die and get new IPs all day. How does the checkout service always find payments?
 
 - **What it is:** **Pod** = smallest unit, one or more containers sharing network and volumes. **ReplicaSet** keeps N pods alive. **Deployment** manages ReplicaSets for rolling updates. **Service** = stable virtual IP + DNS name in front of changing pods. **Ingress** = HTTP routing from outside to Services. **ConfigMap/Secret** = config and sensitive values injected as env vars or files.
 - **Why we need it:** pods die and get new IPs all the time; Services and Ingress give clients something stable to call.
@@ -131,6 +159,13 @@ flowchart TD
 - **Secrets** are only base64-encoded by default. Turn on KMS envelope encryption for etcd on EKS, or sync from AWS Secrets Manager (External Secrets Operator / Secrets Store CSI driver).
 - **Gateway API** is the newer, more expressive successor to Ingress *(as of Dec 2026)*.
 - **Real use case:** wildcard Ingress `*.sandbox.example.com` routes each preview URL to its own namespace's Service.
+
+> **Quick check:**
+> 1. Which object keeps N pods alive, and which one manages it for rolling updates?
+> 2. True or false: Kubernetes Secrets are encrypted by default — why?
+> 3. Each PR preview needs its own URL. What routes `*.sandbox.example.com`?
+
+> **Answers:** 1. ReplicaSet; Deployment. 2. False — only base64; turn on KMS envelope encryption or sync from Secrets Manager. 3. A wildcard Ingress rule to each namespace's Service.
 
 ## C5. StatefulSet, DaemonSet, Job, CronJob `★★☆ Should-know`
 
@@ -157,6 +192,8 @@ flowchart TD
 
 ## C6. Probes: startup, readiness, liveness `★★★ Must-know`
 
+> **Think first:** Redis restarts for 3 seconds, and all 50 API pods restart with it. What was in the probe?
+
 - **What it is:** health checks the kubelet runs. **Startup** — "has the app finished booting?" (other probes wait). **Readiness** — "can this pod take traffic now?" (fail = removed from Service endpoints). **Liveness** — "is the process stuck?" (fail = container restarted).
 - **Why we need it:** without them K8s sends traffic to pods still booting, and never restarts a deadlocked process.
 - **Picture it:** readiness is the shop's "open/closed" board; liveness is checking the shopkeeper is conscious. If the supplier's truck is late, you flip the board — you don't call an ambulance for the shopkeeper.
@@ -177,7 +214,27 @@ flowchart TD
 
 > **Real interview moment:** "Should your liveness probe check the database?" is one of the most reported K8s questions in Indian GCC and product loops. The follow-up: "So what happens to 50 pods when Redis restarts?" — walk through the cascade.
 
+> **Spot the bug:** this probe setup made the Redis blip a 10-minute outage.
+```yaml
+livenessProbe:
+  httpGet: { path: /health/deps, port: 3000 }   # pings Postgres + Redis
+  periodSeconds: 5
+  failureThreshold: 3
+readinessProbe:
+  httpGet: { path: /livez, port: 3000 }
+```
+> **Answers:** dependencies are checked in **liveness**, so a Redis blip restarts every pod at once. Swap them: liveness → cheap in-process `/livez`; readiness → `/health/deps` (or handle with circuit breakers).
+
+> **Quick check:**
+> 1. Which probe protects a slow first boot?
+> 2. True or false: when readiness fails, Kubernetes restarts the container — why?
+> 3. The SDK container needs 90 s on first boot and keeps getting killed. What do you add?
+
+> **Answers:** 1. The startup probe. 2. False — the pod is only removed from Service endpoints; liveness failure restarts. 3. A startup probe whose `failureThreshold × periodSeconds` covers 90 s.
+
 ## C7. Requests, limits, OOMKilled and QoS `★★★ Must-know`
+
+> **Think first:** a payments pod shows 14 restarts and exit code 137. What happened?
 
 - **What it is:** **request** = what the scheduler reserves for the pod. **Limit** = the hard ceiling. Go over the **memory** limit → container is **OOMKilled** (exit code 137). Go over the **CPU** limit → **throttled**, not killed.
 - **Why we need it:** without requests the scheduler overpacks nodes; without memory limits one leaky pod can starve the node.
@@ -198,7 +255,26 @@ flowchart TD
 - **LimitRange** gives default requests/limits per namespace; **ResourceQuota** caps the namespace total.
 - **Example:** limit 512 Mi, heap grows to 600 Mi → `OOMKilled`, restart count climbs → raise limit only after checking for a leak ([Node.js C6](../nodejs/01-nodejs-internals-eventloop-streams.md#C6)).
 
+> **Spot the bug:** this payments pod is evicted first and sometimes starves its node.
+```yaml
+containers:
+  - name: payments-api
+    image: payments-api@sha256:ab12
+    ports: [{ containerPort: 3000 }]
+    # no resources block
+```
+> **Answers:** no requests or limits → BestEffort QoS (evicted first), the scheduler overpacks, a leak can eat the node. Fix: `requests: {cpu: 250m, memory: 512Mi}`, `limits: {memory: 512Mi}`, heap ≈ 75%; LimitRange gives defaults.
+
+> **Quick check:**
+> 1. What happens above the memory limit, and above the CPU limit?
+> 2. True or false: requests equal to limits gives BestEffort QoS — why?
+> 3. The memory limit is 512 Mi. What `--max-old-space-size` do you set?
+
+> **Answers:** 1. Memory: OOMKilled (137); CPU: throttled, not killed. 2. False — that is Guaranteed; BestEffort means nothing set. 3. About 384 (≈75% of the limit).
+
 ## C8. Autoscaling: HPA, KEDA, Cluster Autoscaler, Karpenter `★★★ Must-know`
+
+> **Think first:** Diwali sale: HPA asks for 40 more pods, but they stay Pending. What is missing?
 
 - **What it is:** **HPA** (Horizontal Pod Autoscaler) adds/removes pods on CPU, memory or custom metrics. **KEDA** (Kubernetes Event-Driven Autoscaling) scales on event sources like queue length and can scale to **zero**. **Cluster Autoscaler** and **Karpenter** add/remove **nodes** when pods can't fit.
 - **Why we need it:** pods scale in seconds, but only if there are nodes to place them on — you need both layers.
@@ -217,7 +293,16 @@ flowchart TD
 - **VPA** (Vertical Pod Autoscaler) recommends right-sized requests; don't let VPA and HPA fight on the same CPU metric.
 - **Real use case:** queue workers scale on RabbitMQ/SQS depth with KEDA; idle preview environments scale to zero after 30 minutes.
 
+> **Quick check:**
+> 1. HPA vs Karpenter — what does each add?
+> 2. True or false: plain HPA scales a queue worker to zero at night — why?
+> 3. A queue worker should scale on RabbitMQ depth. Which tool?
+
+> **Answers:** 1. HPA adds pods; Karpenter adds nodes. 2. False — KEDA scales to zero on event sources like queue length. 3. KEDA.
+
 ## C9. Namespaces, RBAC, NetworkPolicy, quotas, pod identity `★★★ Must-know`
+
+> **Think first:** Bank A's and Bank B's sandbox pods share one EKS cluster. What stops A's code from calling B's pod?
 
 - **What it is:** the multi-tenancy toolbox. **Namespace** = a folder for resources. **RBAC** (Role-Based Access Control) = who can do what via the API. **NetworkPolicy** = pod-level firewall. **ResourceQuota/LimitRange** = resource caps. **Pod Security Standards** (`restricted`) = no root, no privilege escalation. **IRSA / EKS Pod Identity** = AWS permissions per pod.
 - **Why we need it:** in a shared cluster, one team's or customer's mistake must not affect another — a must for fintech.
@@ -244,7 +329,16 @@ flowchart TD
 - **IRSA / Pod Identity:** service account → IAM role; sandbox pods get zero AWS permissions ([AWS C9](01-aws-saa-and-microservices-qna.md#C9)).
 - **From my projects:** this is the isolation model to explain for Alkami-style ephemeral environments — namespace per environment with policy, quota and hardened pods (design in [Ephemeral K8s sandboxes](../staff-architect-forge/05-month4-staff-system-design/03-alkami-k8s-ephemeral-sandboxes.md)).
 
+> **Quick check:**
+> 1. Which tool is the pod-level firewall, and which caps a namespace's total CPU and RAM?
+> 2. True or false: a NetworkPolicy works on any CNI — why?
+> 3. Sandbox code must never reach node credentials. Which egress IP do you block?
+
+> **Answers:** 1. NetworkPolicy; ResourceQuota. 2. False — the CNI must enforce it (VPC CNI network policy, Calico, Cilium). 3. `169.254.169.254/32` (EC2 metadata).
+
 ## C10. Rollouts, Helm and GitOps `★★★ Must-know`
+
+> **Think first:** someone ran `kubectl edit` on prod and nobody knows what changed. How would GitOps prevent that?
 
 - **What it is:** **Rolling update** replaces pods gradually. **Blue-green** runs old and new side by side and switches traffic at once. **Canary** sends a small % to the new version first. **Helm** packages K8s YAML as a versioned, templated chart. **GitOps (ArgoCD)** = Git is the source of truth; ArgoCD keeps the cluster in sync with it.
 - **Why we need it:** safe releases with fast rollback, and no "who ran kubectl on prod?" mysteries.
@@ -272,7 +366,16 @@ flowchart TD
 
 > **Fun fact:** "Kubernetes" is Greek for helmsman or pilot, and "K8s" simply counts the 8 letters between K and s. It grew out of Google's internal Borg system and was open-sourced in 2014.
 
+> **Quick check:**
+> 1. Rolling vs blue-green vs canary — one line each.
+> 2. True or false: blue-green needs no extra capacity — why?
+> 3. A node drain during an upgrade took down all 3 pods of a service. What object prevents it?
+
+> **Answers:** 1. Rolling: replace pods gradually; blue-green: switch all traffic to a full new stack; canary: small % first, then grow. 2. False — double capacity while both run. 3. A PodDisruptionBudget.
+
 ## C11. Troubleshooting: CrashLoopBackOff, ImagePullBackOff, Pending `★★★ Must-know`
+
+> **Think first:** a pod is in CrashLoopBackOff during a live screen-share round. What are your first three commands?
 
 - **What it is:** the three pod states you will be asked to debug live.
 - **Why we need it:** "your pod is in CrashLoopBackOff — walk me through it" tests real hands-on experience, not theory.
@@ -293,7 +396,16 @@ flowchart TD
 - **Pending:** requests bigger than any node, node selector/taint mismatch, namespace quota hit, PVC not bound. Karpenter logs show why no node was added.
 - **Toolkit:** `kubectl describe`, `get events --sort-by=.lastTimestamp`, `logs -p`, `top pod`, `exec`, ephemeral debug containers (`kubectl debug`).
 
+> **Quick check:**
+> 1. What do exit codes 137 and 143 mean?
+> 2. True or false: ImagePullBackOff always means a wrong tag — why?
+> 3. A pod is Pending and `describe` says "Insufficient memory". What do you look at?
+
+> **Answers:** 1. 137 = OOMKilled; 143 = SIGTERM. 2. False — also no ECR pull rights, Docker Hub rate limit, or an amd64 image on Graviton (arm64). 3. Requests vs node sizes, quota, and why Karpenter added no node.
+
 ## C12. Ephemeral environments per customer or PR `★★★ Must-know`
+
+> **Think first:** 3,000+ FI developers each want a private preview of their SDK extension. How do you keep it fast, isolated and cheap?
 
 - **What it is:** short-lived, isolated copies of an app (or SDK + mocked platform) created per pull request or per customer developer, with a preview URL, and deleted automatically.
 - **Why we need it:** developers test real integrations without sharing a fragile "staging", and nothing lives forever to burn money.
@@ -319,6 +431,15 @@ flowchart TD
 - **From my projects:** this is exactly what you built at Alkami — SDK Dockerization and K8s ephemeral environments used daily by 3,000+ financial institution customers (Seek the Answer Award and Fan Favorite Hackathon, 2026).
 
 > **Real interview moment:** when your resume says "ephemeral environments", expect "design it for thousands of customers" in the system design round. Next comes "how do you stop one customer's code from reaching another's — or AWS credentials?" Lead with namespaces + NetworkPolicy + IMDSv2 + pod-level roles.
+
+> **Quick check:**
+> 1. Name the four controls of an ephemeral-environment platform.
+> 2. True or false: namespaces are strong enough isolation for untrusted customer code — why?
+> 3. Environments are left running over a weekend. What cleans them up?
+
+> **Answers:** 1. Namespace + default-deny NetworkPolicy; ResourceQuota + LimitRange; Pod Security `restricted`; warm pool + scale-to-zero + TTL reaper. 2. False — shared kernel; use vCluster or Kata/Firecracker micro-VMs. 3. Idle scale-to-zero (KEDA) and the 24 h TTL reaper.
+
+> **Draw from memory:** code to a running, scaled pod. Must show: multi-stage build + scan, ECR, ArgoCD + Helm, control plane, namespace with RBAC/NetworkPolicy/quota, Deployment with probes and limits, HPA + Karpenter. Check against the big-picture diagram at the top (C1–C10).
 
 ---
 

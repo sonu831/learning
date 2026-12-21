@@ -246,6 +246,25 @@ Rules for the label line on **every** question:
 - **Where asked:** India company types first (`Service`, `GCC`, `Mid-product`,
   `AI-consult`), then regions (`Dubai`, `EU`, `US`) if relevant.
 
+## 3b. Active learning — the book makes the reader think (owner's request, 2026-12-21)
+
+The owner learns by doing, not by reading plain English. Every chapter with concepts
+adds this layer (exact prefixes — the build styles and relocates them):
+
+| Markup (blockquote) | Where | What to write |
+|---|---|---|
+| `> **Think first:** …` | Right under the label line of every ★★★ `## C…`, before "What it is" | One real-life question the reader answers *before* reading ("Your agent called the same tool 9 times. What would you add?"). No answer here — the concept text is the answer. |
+| `> **Quick check:**` + numbered lines | End of every ★★★ concept | 2–3 short questions: one recall, one "true or false — why?", one apply-to-a-scenario. Keep each ≤ 1 line. |
+| `> **Answers:** 1. … 2. … 3. …` | Immediately after the Quick check / Predict / Spot the bug it answers | Short answers, ≤ 2 lines total. Print moves them to an **answer key at the end of the chapter**; HTML hides them behind "Show answers". |
+| `> **Predict the output:**` or `> **Spot the bug:**` + a code block | Code-heavy concepts (JS, Node, React, SQL, agents code) — 2–4 per such chapter | Small snippet (≤ 10 lines); then an `> **Answers:**` block. |
+| `> **Draw from memory:** …` | Once per chapter, near the end of Part A | Name the chapter's architecture picture and list 4–6 boxes the drawing must have; say which diagram to check against. |
+
+- Interview questions need no extra markup: the HTML **Practice mode** blurs every
+  "Say it" answer until clicked, and the print tells the reader to answer aloud first.
+- ★★☆/★☆☆ concepts: no Think first / Quick check (page budget ~250).
+- Questions must be answerable from the chapter; never trick questions; easy English.
+- Answers must be correct and consistent with the chapter text.
+
 ## 4. Diagrams (mermaid, must render in headless Chrome)
 
 - Use `flowchart LR/TD`, `sequenceDiagram`, or `stateDiagram-v2`.
@@ -369,6 +388,7 @@ never silently rewrite printed text. Instead:
 - [ ] Chapter has a focused architecture block diagram near the top; system designs also have a request-flow diagram.
 - [ ] Label line right under every `## Q…`; TOP (≥ 80) used honestly and TOP questions come first.
 - [ ] Cross-chapter references are relative `.md` links (they become clickable).
+- [ ] Active-learning layer (§3b): Think first + Quick check + Answers on every ★★★ concept; one Draw from memory; Predict/Spot the bug in code chapters.
 - [ ] 2–4 grill drills at the end of the chapter.
 - [ ] Fun facts + real interview moments present; examples are real, profile-relatable use cases.
 - [ ] Nothing from the previous version (`git show HEAD:<path>`) was lost.

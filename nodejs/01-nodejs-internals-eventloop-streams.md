@@ -27,8 +27,10 @@ flowchart TD
 
 ## C1. Event loop and the output-order puzzle `★★★ Must-know`
 
-- **What it is:** Node runs your JavaScript on **one main thread**. A C library called **libuv** does the waiting (network, files, timers). The **event loop** picks up ready callbacks and runs them one by one.
-- **Why we need it:** a thread-per-request server spends memory on threads that just wait for the DB. Node waits for free, so one process holds thousands of open connections.
+> **Think first:** your payments API waits ~200 ms on Postgres per request, yet one Node process serves 5,000 users on one thread. How?
+
+- **What it is:** Node runs your JavaScript on **one main thread**. A C library called **libuv** does the waiting (network, files, timers). The **event loop** runs ready callbacks one by one.
+- **Why we need it:** thread-per-request servers spend memory on threads that just wait for the DB. Node waits for free, so one process holds thousands of connections.
 - **Picture it:** one head cook at a dhaba. Helpers shout "order 12 ready!" and he plates it. But if he sits down to chop 50 kg onions himself, every table waits.
 
 ```mermaid
@@ -38,13 +40,12 @@ flowchart TD
   M["After EVERY callback: nextTick queue, then Promise queue"] -.-> PO
 ```
 
-- **How it works:** each phase has a queue. The loop runs one phase's queue, moves on, and sleeps in **poll** when nothing is due.
+- **How it works:** each phase has a queue; the loop runs one, moves on, and sleeps in **poll** when nothing is due.
 - After **each** callback (Node 11+), Node drains `process.nextTick` first, then Promise microtasks. So: sync → nextTick → Promise → timers/immediates.
 - `setTimeout(fn, 0)` vs `setImmediate` in the main script: order **not guaranteed**. Inside an I/O callback, `setImmediate` **always** wins — check comes right after poll.
-- **Real use case:** a payment API spends most of each request waiting on Postgres and the bank gateway — ideal for Node. PDF generation in the same process is not.
-- **From my projects:** a platform like the TELUS 70+ language translation REST APIs (Next.js + Node.js) is I/O-heavy — mostly waiting on network calls — exactly what this model is good at.
+- **Real use case:** a payment API mostly waits on Postgres and the bank gateway — ideal for Node; PDF generation in the same process is not. **From my projects:** the TELUS 70+ language translation REST APIs (Next.js + Node.js) are I/O-heavy — mostly network waits — exactly what this model is good at.
 
-**Example (CommonJS file):**
+> **Predict the output:** a CommonJS file. Write the order before you peek.
 ```js
 console.log('A sync');
 setTimeout(() => console.log('E timeout'), 0);
@@ -52,16 +53,36 @@ setImmediate(() => console.log('F immediate'));
 Promise.resolve().then(() => console.log('D promise'));
 process.nextTick(() => console.log('C nextTick'));
 console.log('B sync');
-// A, B, C, D — then E and F in either order
 ```
+> **Answers:** A, B, C, D — then E and F in either order (sync → nextTick → Promise; timeout vs immediate is not fixed in the main script).
 
-> **Real interview moment:** mid-size and service-company Node rounds very often show a 6–8 line snippet like this and ask for the output. The next question is nearly always: "now wrap it inside an `fs.readFile` callback — what changes?" (answer: `setImmediate` now always prints before the timeout).
+> **Predict the output:** same idea, but inside an I/O callback.
+```js
+require('node:fs').readFile(__filename, () => {
+  setTimeout(() => console.log('timeout'), 0);
+  setImmediate(() => console.log('immediate'));
+  Promise.resolve().then(() => console.log('promise'));
+  process.nextTick(() => console.log('tick'));
+});
+```
+> **Answers:** tick, promise, immediate, timeout — always. Microtasks drain after the callback; check (setImmediate) comes right after poll, timers wait for the next loop.
 
-> **Fun fact:** the Node.js docs themselves admit the naming is confusing — `process.nextTick()` fires more immediately than `setImmediate()`, and the docs say "the names should be swapped", but changing them would break too much code.
+> **Real interview moment:** mid-size and service-company Node rounds very often show a 6–8 line snippet like the first one. The next question is nearly always the second one: "now wrap it in an `fs.readFile` callback — what changes?"
+
+> **Fun fact:** the Node.js docs admit the naming is confusing — `process.nextTick()` fires sooner than `setImmediate()`; "the names should be swapped", but that would break too much code.
+
+> **Quick check:**
+> 1. Name the five event loop phases in order.
+> 2. True or false: a Promise `.then` runs before a `process.nextTick` callback — why?
+> 3. A bug keeps calling `process.nextTick` recursively. What happens to incoming HTTP requests?
+
+> **Answers:** 1. Timers, pending callbacks, poll, check, close. 2. False — nextTick queue drains first, then Promises (CommonJS). 3. They starve — the loop never reaches poll, so no I/O runs.
 
 ## C2. libuv thread pool vs OS async I/O `★★★ Must-know`
 
-- **What it is:** **network sockets** use the OS's own async notification (epoll on Linux, kqueue on macOS) — no extra thread. Work the OS can't do asynchronously goes to a **thread pool** of **4 threads** by default.
+> **Think first:** 50 customers log in at once; your login API hashes with `crypto.scrypt`. p99 jumps, but CPU is half idle. What is queueing?
+
+- **What it is:** **network sockets** use the OS's own async notification (epoll on Linux, kqueue on macOS) — no extra thread. Work the OS can't do async goes to a **thread pool** of **4 threads** by default.
 - **Why we need it:** file system calls and heavy built-ins (hashing, compression) have no good non-blocking OS API, so libuv runs them on background threads.
 - **Picture it:** a bank branch. The token display (OS) serves hundreds for free, but only 4 cashiers (pool) count cash — the 5th cash customer waits.
 
@@ -74,10 +95,18 @@ flowchart TD
 
 - **How it works:** uses the pool — async `fs.*`, `dns.lookup` (used by `http.get` with a hostname), async `crypto` (pbkdf2, scrypt, randomBytes), async `zlib`. Not the pool — TCP/HTTP/DB drivers, `dns.resolve*`.
 - **Tuning:** `UV_THREADPOOL_SIZE=16 node server.js` (max 1024). Set it as an env var **before** start; raise only when profiling shows pool queueing.
-- **Real use case / example:** a login API hashes with `crypto.scrypt`. 50 concurrent logins on 4 threads → 46 queue, p99 jumps while CPU is half idle. Fix: pool 8–16 on a pod with enough vCPU, or a separate auth service.
-- **From my projects:** when a Node API is slow, I first separate "waiting on network" from "waiting on the pool" — the fixes are completely different.
+- **Real use case:** 50 concurrent `scrypt` logins on 4 threads → 46 queue, p99 jumps while CPU is half idle. Fix: pool 8–16 on a pod with enough vCPU, or a separate auth service. **From my projects:** when a Node API is slow, I first separate "waiting on network" from "waiting on the pool" — the fixes are completely different.
+
+> **Quick check:**
+> 1. Name two things that use the libuv pool and one that does not.
+> 2. True or false: a Postgres query holds a pool thread while it waits — why?
+> 3. A KYC service gzips 200 files at once with async `zlib` and slows down. First thing to check?
+
+> **Answers:** 1. Pool: async `fs`, `dns.lookup`, `scrypt`/`pbkdf2`, `zlib`; not: TCP/HTTP/DB sockets. 2. False — the socket is watched by OS epoll; only the host's first `dns.lookup` uses the pool. 3. Pool queueing on 4 threads — measure, then raise `UV_THREADPOOL_SIZE` as an env var.
 
 ## C3. Blocking the loop and scaling across cores `★★★ Must-know`
+
+> **Think first:** an AI upload API parses a 30 MB PDF inside the request, and Kubernetes keeps restarting the pod. Why would a *busy* pod get killed?
 
 - **What it is:** the loop is **blocked** when one piece of sync JS runs long. **Event loop lag** is how late a timer fires vs when it was due — the best single health signal for Node.
 - **Why we need it:** while blocked, Node can't accept requests or answer health checks; Kubernetes may kill a pod that is just busy.
@@ -93,11 +122,19 @@ flowchart TD
 
 - **Common blockers:** `JSON.parse` on huge bodies, catastrophic-backtracking regex, `readFileSync`/`pbkdf2Sync` in handlers, big array loops, image/PDF work.
 - **Detect:** `perf_hooks.monitorEventLoopDelay()` → export p99 lag as a metric (alert above ~100 ms); `performance.eventLoopUtilization()`; CPU profile with `node --cpu-prof` or `clinic flame`.
-- **worker_threads** = real threads, own V8 isolate, talk by messages (or share a `SharedArrayBuffer`) — for CPU work like PDF text extraction, image resizing or AST code chunking, so health checks never stall. **cluster** = N forked processes sharing a port — for a plain VM. In containers, **one process per pod**: simpler memory limits, probes and logs.
-- **Real use case / example:** an AI upload API parses a 30 MB PDF inline → health checks time out → pod restarts. Move parsing to a worker pool or a queue-fed worker service.
-- **From my projects:** for containerized Node work like the Alkami SDK images on K8s ephemeral environments, the rule is one Node process per container — scale by pods, never `cluster` inside a pod.
+- **worker_threads** = real threads, own V8 isolate, talk by messages (or share a `SharedArrayBuffer`) — for CPU work like PDF text extraction, image resizing or AST chunking, so health checks never stall. **cluster** = N forked processes sharing a port — for a plain VM. In containers, **one process per pod**: simpler limits, probes and logs.
+- **Real use case:** the 30 MB PDF parsed inline → health checks time out → pod restarts. Move parsing to a worker pool or a queue-fed worker service. **From my projects:** for the Alkami SDK images on K8s ephemeral environments, the rule is one Node process per container — scale by pods, never `cluster` inside a pod.
+
+> **Quick check:**
+> 1. What is event loop lag, and above roughly what p99 would you alert?
+> 2. True or false: on Kubernetes, run `cluster` with 4 workers inside each pod — why?
+> 3. A regex on user input takes 2 s for some inputs. What happens to every other request?
+
+> **Answers:** 1. How late a timer fires vs when it was due; alert above ~100 ms. 2. False — one Node process per container, scale pods with HPA. 3. They all wait — the loop is blocked; fix the regex or move the work to a worker.
 
 ## C4. Streams and backpressure `★★★ Must-know`
+
+> **Think first:** you must export 5 lakh bank transactions as CSV from a pod with a 512 MB limit. Would you build one big array first?
 
 - **What it is:** a **stream** handles data in small chunks. Types: Readable, Writable, Duplex (both, e.g. socket), Transform (changes data, e.g. gzip). **Backpressure** is the "slow down" signal from a slow consumer to a fast producer.
 - **Why we need it:** `fs.readFile` on a 4 GB file needs 4 GB RAM → OOMKilled. Streaming keeps memory flat.
@@ -112,8 +149,7 @@ flowchart TD
 
 - `write()` returns `false` when the buffer passes `highWaterMark` (64 KiB for byte streams in Node 22+, 16 KiB before; 16 objects in object mode). The producer must wait for `'drain'`.
 - `pipeline()` handles backpressure **and** errors — any failing stage destroys all stages. Old `.pipe()` does not clean up on error → leaked file handles.
-- **Real use case:** export 5 lakh transactions as CSV — Postgres cursor → CSV transform → HTTP response, no 500 MB array in memory. Or read a 4 GB NDJSON log file from S3, transform each line and batch-insert into Postgres — memory stays flat (tens of MB) whether the file is 4 GB or 50 GB.
-- **From my projects:** ADEPT does production log triage; logs are large, so streaming them (not reading whole files) is the natural fit.
+- **Real use case:** 5 lakh transactions as CSV — Postgres cursor → CSV transform → HTTP response, no 500 MB array. Or a 4 GB NDJSON log from S3 → transform each line → batch-insert into Postgres; memory stays flat (tens of MB) for 4 GB or 50 GB. **From my projects:** ADEPT does production log triage; logs are large, so streaming them (not reading whole files) is the natural fit.
 
 **Example:**
 ```js
@@ -124,9 +160,29 @@ import { createGzip } from 'node:zlib';
 await pipeline(createReadStream('a.log'), createGzip(), createWriteStream('a.log.gz'));
 ```
 
-> **Real interview moment:** mid-size digital-engineering firms (Nagarro, Persistent-style loops) like a hands-on version: "stream a 5 GB CSV into Postgres without running out of memory." The follow-up: "what if the DB is slower than the file read?" — that is your backpressure answer.
+> **Spot the bug:** this CSV export works on test data but gets OOMKilled in prod.
+```js
+import { createWriteStream } from 'node:fs';
+const out = createWriteStream('txns.csv');
+for await (const row of fetchRows()) {   // 5 lakh rows from a Postgres cursor
+  out.write(toCsv(row));
+}
+out.end();
+```
+> **Answers:** `write()`'s `false` is ignored — no backpressure, so rows pile up in RAM when the disk is slower; errors also leak the stream. Fix: `await pipeline(Readable.from(fetchRows()), csvTransform, out)` (or `if (!out.write(x)) await once(out, 'drain')`).
+
+> **Real interview moment:** mid-size digital-engineering firms (Nagarro, Persistent-style loops) ask: "stream a 5 GB CSV into Postgres without running out of memory." Follow-up: "what if the DB is slower than the file read?" — your backpressure answer.
+
+> **Quick check:**
+> 1. Name the four stream types with one example each.
+> 2. True or false: `.pipe()` closes every stage when one stage fails — why?
+> 3. Postgres inserts are slower than the S3 read in your stream. What keeps RAM flat?
+
+> **Answers:** 1. Readable (file), Writable (HTTP response), Duplex (TCP socket), Transform (gzip). 2. False — `.pipe()` leaks handles on error; `pipeline()` destroys all stages. 3. Backpressure: `write()` returns false, reading pauses until `'drain'`.
 
 ## C5. Errors and the Express pipeline `★★★ Must-know`
+
+> **Think first:** a Postgres timeout and an `undefined is not a function` both hit your bank API. Should you handle them the same way?
 
 - **What it is:** **operational errors** are expected failures in correct code (DB timeout, bad input, partner 500) — handle them. **Programmer errors** are bugs (`undefined is not a function`) — log, crash, let the orchestrator restart.
 - **Why we need it:** after an unknown bug, process state may be corrupt (half-updated cache, held lock). A clean restart is safer than serving on.
@@ -142,8 +198,7 @@ flowchart TD
 - **Express 4:** a rejected promise in a handler is not caught — wrap handlers or call `next(err)`. **Express 5** (stable since late 2024) forwards rejections automatically.
 - **Order:** headers and body limits → request id/logs → rate limit → auth → validation → routes → 404 → error handler `(err, req, res, next)`.
 - `unhandledRejection`: since Node 15 the default is **crash** — keep it. `uncaughtException`: log, flush, `process.exit(1)`. Never swallow and continue.
-- **Real use case:** a bank API maps `ValidationError → 400`, `NotFound → 404`, `Conflict → 409`, else 500 — with request id, never the stack trace.
-- **From my projects:** for REST platforms like the TELUS translation APIs, this is the pattern to describe — typed errors for upstream failures, one central handler.
+- **Real use case:** a bank API maps `ValidationError → 400`, `NotFound → 404`, `Conflict → 409`, else 500 — with request id, never the stack trace. **From my projects:** for REST platforms like the TELUS translation APIs, this is the pattern to describe — typed errors for upstream failures, one central handler.
 
 **Example:**
 ```js
@@ -154,7 +209,14 @@ app.use((err, req, res, _next) => {
 process.on('unhandledRejection', (e) => { logger.fatal(e); process.exit(1); });
 ```
 
-> **Fun fact:** Express 5 took about ten years to ship — the first 5.0 alpha appeared in 2014 and the stable release came in late 2024. Its headline feature is exactly this chapter's pain point: rejected promises in handlers now reach the error middleware.
+> **Fun fact:** Express 5 took about ten years to ship — first 5.0 alpha in 2014, stable in late 2024. Its headline feature is exactly this pain point: rejected promises in handlers now reach the error middleware.
+
+> **Quick check:**
+> 1. Give one operational error and one programmer error.
+> 2. True or false: in Express 4, a rejected promise in an async handler reaches the error middleware by itself — why?
+> 3. Your error middleware has 3 arguments and never runs. Why?
+
+> **Answers:** 1. Operational: DB timeout, bad input; programmer: a `TypeError` bug. 2. False — Express 4 needs a wrapper or `next(err)`; Express 5 does it. 3. Express needs exactly 4 args `(err, req, res, next)` to treat it as an error handler.
 
 ## C6. Memory leaks and heap profiling `★★☆ Should-know`
 
@@ -175,6 +237,8 @@ flowchart LR
 
 ## C7. Graceful shutdown on SIGTERM in Kubernetes `★★★ Must-know`
 
+> **Think first:** every rolling deploy of your Alkami SDK pods throws a few 502s. What is the app doing wrong when Kubernetes stops it?
+
 - **What it is:** to stop a pod, Kubernetes sends **SIGTERM**, waits `terminationGracePeriodSeconds` (default 30 s), then **SIGKILL**. Graceful shutdown = finish in-flight work inside that window.
 - **Why we need it:** if Node exits instantly, every deploy throws 502s for in-flight requests.
 - **Picture it:** a restaurant closing at 11 pm — "closed" board up, seated guests finish, then the kitchen shuts.
@@ -189,8 +253,17 @@ flowchart TD
 - Endpoint removal is async — new requests can arrive for a few seconds; hence the short wait or a `preStop` sleep.
 - Run `node` as PID 1 (exec form `CMD ["node","server.js"]`). `npm start` or shell form may not forward SIGTERM.
 - `server.closeIdleConnections()` (Node 18.2+) stops idle keep-alive sockets holding `close()` open. Add a hard-exit timer before 30 s.
-- **Real use case:** a payments pod mid-transfer during a rolling deploy finishes the transfer instead of dropping it.
-- **From my projects:** Alkami SDK K8s ephemeral environments are created and torn down constantly for 3,000+ FI customers, so clean SIGTERM handling matters in every container.
+- **Real use case:** a payments pod mid-transfer during a rolling deploy finishes the transfer instead of dropping it. **From my projects:** Alkami SDK K8s ephemeral environments are created and torn down constantly for 3,000+ FI customers — clean SIGTERM handling matters in every container.
+
+> **Spot the bug:** this pod still throws 502s and broken queries on every deploy.
+```js
+const server = app.listen(3000);
+process.on('SIGTERM', async () => {
+  await db.end();
+  process.exit(0);
+});
+```
+> **Answers:** no drain — it closes the DB under running queries and exits at once. Missing: readiness 503, a ~5 s wait for the LB, `server.close()` + `closeIdleConnections()`, then close pools, plus a hard-exit timer (see the example below).
 
 **Example:**
 ```js
@@ -206,6 +279,13 @@ process.on('SIGTERM', async () => {
 ```
 
 > **Real interview moment:** GCC and product loops ask "our pods throw 502s during every deploy — why?" The follow-up is "why flip readiness and not liveness?" Answer with the C7 sequence and the PID 1 trap.
+
+> **Quick check:**
+> 1. What does Kubernetes send first, and what after the grace period?
+> 2. True or false: fail the liveness probe on SIGTERM so traffic drains — why?
+> 3. Deploys always wait the full 30 s, then 502. What do you check first?
+
+> **Answers:** 1. SIGTERM, then SIGKILL after `terminationGracePeriodSeconds` (default 30 s). 2. False — liveness failure restarts the container; flip readiness. 3. Is `node` PID 1? `npm start` or shell-form CMD may swallow SIGTERM — use exec form.
 
 ## C8. Security, performance and CommonJS vs ESM `★★☆ Should-know`
 
@@ -230,6 +310,8 @@ const T = z.object({ to: z.string().length(12), paise: z.number().int().positive
 const r = T.safeParse(req.body); // unknown keys stripped by default
 if (!r.success) return res.status(400).json({ errors: r.error.issues });
 ```
+
+> **Draw from memory:** one Node process in production. Must show: main JS thread, event loop, OS async sockets, libuv 4-thread pool, worker_threads, SIGTERM graceful shutdown. Check against the big-picture diagram at the top of this chapter (C1–C7).
 
 ---
 

@@ -10,6 +10,8 @@
 
 ## C1. Core Web Vitals: LCP, INP, CLS
 
+> **Think first:** Users say the Alkami login page "feels slow", but Lighthouse shows 95. How would you turn "feels slow" into a number?
+
 - **What it is:** Three Google numbers for real user experience. LCP (Largest Contentful Paint) = how fast the main content shows. INP (Interaction to Next Paint) = how fast the page reacts to a click or key. CLS (Cumulative Layout Shift) = how much the page jumps.
 - **Why we need it:** "The app feels slow" becomes a number you can fix and track; it also affects Google ranking.
 - **Picture it:** A restaurant. LCP = how soon the main dish comes. INP = how fast the waiter comes when you call. CLS = the table shaking while you eat.
@@ -33,7 +35,16 @@ flowchart TD
 
 > **Fun fact:** INP replaced FID (First Input Delay) as a Core Web Vital on 12 March 2024 — FID only measured the *first* click; INP looks at all of them.
 
+> **Quick check:**
+> 1. What are the "good" limits for LCP, INP and CLS?
+> 2. True or false: a Lighthouse score is enough to prove users are happy — why?
+> 3. The "Pay" button jumps down when an ad banner loads. Which vital, and the fix?
+
+> **Answers:** 1. LCP ≤ 2.5 s, INP ≤ 200 ms, CLS ≤ 0.1 (p75 of real users). 2. False — it is lab data; RUM (field data) tells the truth. 3. CLS — reserve the banner's space (width/height).
+
 ## C2. Bundle splitting, lazy loading, virtualization
+
+> **Think first:** The Fuel-ix analytics dashboard ships a 400 KB chart library on the login page. Does the login page need it?
 
 - **What it is:** Code splitting = break one big JS file into small chunks. Lazy loading = load a part only when it is needed. Virtualization = put only the visible rows in the DOM.
 - **Why we need it:** Users on mid-range phones pay for every KB. And 50,000 DOM rows freeze any browser.
@@ -58,7 +69,16 @@ const ReportChart = lazy(() => import('./ReportChart')); // downloaded on first 
 - **Real use case:** 100,000-row transaction history: server paging + virtual table + filters in the URL.
 - **From my projects:** For a dashboard like the Fuel-ix AI usage analytics, I'd lazy-load the chart library so the first view stays light.
 
+> **Quick check:**
+> 1. What is the first step before cutting bundle size?
+> 2. True or false: a virtual list puts all 50,000 rows in the DOM but hides them — why?
+> 3. A PDF viewer is used by 2% of users. How do you load it?
+
+> **Answers:** 1. Measure (`@next/bundle-analyzer`). 2. False — only visible rows (~30) are in the DOM, swapped on scroll. 3. Lazy-load it (`React.lazy` / `next/dynamic`) on first use.
+
 ## C3. Web security: XSS, CSRF, CSP, CORS, token storage
+
+> **Think first:** Your bank app keeps the JWT in `localStorage`. One third-party script has an XSS bug. What can the attacker take?
 
 - **What it is:** XSS (cross-site scripting) = attacker's script runs on your page. CSRF (cross-site request forgery) = another site makes the user's browser send a request with their cookies. CSP (Content Security Policy) = a header that lists which scripts may run. CORS (Cross-Origin Resource Sharing) = which other sites may *read* your API responses in a browser.
 - **Why we need it:** XSS can steal anything JS can read — including tokens in `localStorage`. In banking, that means account takeover.
@@ -93,11 +113,31 @@ Set-Cookie: sid=abc; HttpOnly; Secure; SameSite=Lax; Path=/
 - **Real use case:** A loan portal showing user notes as HTML — sanitise with DOMPurify first.
 - **From my projects:** For CRM plugins like the TELUS Zendesk/Helpshift ones, the rule is: accept host-page messages only after an `event.origin` check.
 
+> **Spot the bug:** (a loan portal shows the customer's notes)
+
+```jsx
+function LoanNote({ note }) {
+  // note.html comes from the customer's "comments" box
+  return <div dangerouslySetInnerHTML={{ __html: note.html }} />;
+}
+```
+
+> **Answers:** Stored XSS — raw user HTML runs as script (e.g. `<img onerror=...>`). Fix: `DOMPurify.sanitize(note.html)` first (or render plain text), plus a nonce-based CSP as a second wall.
+
 > **Fun fact:** The 2005 "Samy" worm on MySpace was pure XSS — it added over a million friend requests in under a day.
 
-> **Real interview moment:** Candidates in Indian GCC and bank loops report a direct "Where will you store the JWT?" — and if you say `localStorage`, the next question is "what happens with one XSS bug?". Lead with HttpOnly cookies and a BFF.
+> **Real interview moment:** Indian GCC and bank loops ask straight: "Where will you store the JWT?" Say `localStorage` and the next question is "what happens with one XSS bug?". Lead with HttpOnly cookies and a BFF.
+
+> **Quick check:**
+> 1. Which cookie flags make the safest session cookie?
+> 2. True or false: a strict CORS policy stops CSRF — why?
+> 3. A partner site auto-submits a hidden "transfer money" form to your bank. Name two defences.
+
+> **Answers:** 1. `HttpOnly; Secure; SameSite=Lax`. 2. False — CORS only controls who may *read* responses; the request still reaches the server. 3. `SameSite` cookies, a CSRF token / custom header, an Origin check.
 
 ## C4. Accessibility basics (WCAG, keyboard, ARIA)
+
+> **Think first:** A visually impaired customer uses only the keyboard. Can they press your "Pay" button if it is a `<div onClick>`?
 
 - **What it is:** Making the UI usable by keyboard, screen readers and people with low vision. WCAG (Web Content Accessibility Guidelines) 2.2 AA is the usual target.
 - **Why we need it:** It is a legal need for banks and public services in the EU (European Accessibility Act, from 28 June 2025) and the US (ADA). It helps everyone else too.
@@ -116,9 +156,18 @@ flowchart TD
 **Example:** `<div onClick>Pay</div>` cannot be reached by Tab and is not announced. `<button type="submit">Pay ₹5,000</button>` fixes both with zero ARIA.
 
 - **Real use case:** An OTP screen — labelled input, errors with `role="alert"`, warn before timeout.
-- **From my projects:** In a shared design system like the one I built for Fuel-ix, keyboard and ARIA behaviour belongs in the base components, so every team gets it free.
+- **From my projects:** In a design system like Fuel-ix's, keyboard and ARIA behaviour lives in the base components, so every team gets it free.
+
+> **Quick check:**
+> 1. What is the usual WCAG target level?
+> 2. True or false: adding ARIA roles is always better than plain HTML — why?
+> 3. A balance updates after an async call. How does a screen reader user hear it?
+
+> **Answers:** 1. WCAG 2.2 AA. 2. False — semantic HTML first; "no ARIA is better than bad ARIA". 3. Put it in an `aria-live="polite"` region.
 
 ## C5. Design systems at scale
+
+> **Think first:** Eight Alkami teams each built their own date picker. What breaks when the brand colour changes?
 
 - **What it is:** Shared tokens (colours, spacing, fonts), React components and usage rules used by many apps, so all products look and behave the same.
 - **Why we need it:** Without one, eight teams build eight date pickers — each with its own bugs and accessibility gaps.
@@ -140,7 +189,16 @@ flowchart TD
 - **Real use case:** A bank's customer web, partner portal and admin console with one look.
 - **From my projects:** This is exactly what I built — at TELUS I led an 8-developer team on Fuel-ix and built its shared UI design system.
 
+> **Quick check:**
+> 1. What is the single source of truth in a design system?
+> 2. True or false: removing a prop from a shared Button is a minor release — why?
+> 3. The brand changes blue to teal. What do you change?
+
+> **Answers:** 1. Design tokens. 2. False — removing a prop breaks callers, so it is a major (with changelog and codemod). 3. `--color-primary` in tokens → minor release; apps get it on upgrade.
+
 ## C6. Frontend testing strategy
+
+> **Think first:** Your tests break every time a developer renames a CSS class. Are the tests checking what the user sees?
 
 - **What it is:** A mix of static checks, unit, integration and end-to-end (E2E) tests, with most weight on integration tests that use the UI like a real user.
 - **Why we need it:** Tests tied to class names and internals break on every refactor, and then the team stops trusting them.
@@ -166,9 +224,18 @@ expect(await screen.findByText('₹5,000')).toBeVisible();
 - **Real use case:** A payment form: RTL for validation, MSW for API errors, one Playwright test end to end.
 - **From my projects:** Jest is my daily tool; shared design-system components like Fuel-ix's are best tested in isolation before each release.
 
+> **Quick check:**
+> 1. Which test type should be the bulk of a React app's tests?
+> 2. True or false: MSW mocks need a separate copy for Storybook — why?
+> 3. Which flows get a Playwright E2E test in a bank app?
+
+> **Answers:** 1. Integration (RTL + MSW). 2. False — MSW mocks at the network level, so one set serves tests, Storybook and local dev. 3. Money paths: login, payment.
+
 ## C7. Frontend system design in 30 minutes
 
-- **What it is:** A round like "design a dashboard / chat UI / feed", judged on structure, not pixels. A simple order is RADIO — Requirements, Architecture, Data model, Interface (API), Optimisations.
+> **Think first:** "Design the Fuel-ix AI usage dashboard" — what would you ask in the first 5 minutes, before drawing any component?
+
+- **What it is:** A "design a dashboard / chat UI / feed" round, judged on structure, not pixels. Simple order: RADIO — Requirements, Architecture, Data model, Interface (API), Optimisations.
 - **Why we need it:** Without a frame, people jump into components and forget caching, errors and accessibility.
 - **Picture it:** Building a house: ask what the family needs, draw the floor plan, then plumbing, then finishing.
 
@@ -197,9 +264,20 @@ flowchart TD
 - **Real use case:** "Design an analytics dashboard for 10,000 tenants" — a common GCC lead question.
 - **From my projects:** The Fuel-ix AI usage analytics dashboard is my go-to example for this round.
 
-> **Real interview moment:** Mid-product and GCC loops often run this as "design the frontend of a chat app" on a whiteboard tool. Candidates report the follow-up is almost always "how will it behave on a slow 3G network?" — have offline, retry and skeleton answers ready.
+> **Real interview moment:** Mid-product and GCC loops often run "design the frontend of a chat app" on a whiteboard tool. The follow-up is almost always "how will it behave on slow 3G?" — have offline, retry and skeleton answers ready.
+
+> **Quick check:**
+> 1. Expand RADIO.
+> 2. True or false: one page-level spinner is fine for a 6-widget dashboard — why?
+> 3. A live tile's WebSocket drops on a train. What does it do?
+
+> **Answers:** 1. Requirements, Architecture, Data model, Interface (API), Optimisations. 2. False — one slow API blanks the page; give each widget its own Suspense boundary. 3. Reconnect with backoff and show its last value.
+
+> **Draw from memory:** The dashboard frontend design. Must show: shell (auth, layout, filters in URL), KPI widget with Suspense, lazy chart widget, live WebSocket tile with reconnect, shared TanStack Query cache. Check against the second diagram in C7.
 
 ## C8. Streaming AI chat UI over SSE
+
+> **Think first:** A Fuel-ix RAG answer takes 8 seconds. Should the user stare at a spinner for 8 seconds?
 
 - **What it is:** A chat screen that shows the AI answer word by word while it is being generated. SSE (Server-Sent Events) is a simple one-way stream of `data:` lines over HTTP.
 - **Why we need it:** LLM answers take seconds. Streaming shows the first words in under a second, and users can stop early.
@@ -224,7 +302,16 @@ sequenceDiagram
 - **Real use case:** A bank's support assistant streaming answers with source links and a Stop button.
 - **From my projects:** The Fuel-ix enterprise AI platform (TELUS) served RAG answers through a chat UI with RAG prompt management behind it.
 
+> **Quick check:**
+> 1. Why not use `EventSource` for a chat API?
+> 2. True or false: each network chunk is always one full SSE frame — why?
+> 3. The user clicks Stop mid-answer. What does the code call?
+
+> **Answers:** 1. It is GET-only and cannot send auth headers. 2. False — a frame can break across chunks; buffer and split on blank lines. 3. `abortController.abort()` on the `fetch`.
+
 ## C9. Chrome extension MV3 basics
+
+> **Think first:** Your TELUS extension keeps a login flag in a variable. After 30 seconds idle the flag is gone. Where did it go?
 
 - **What it is:** Manifest V3 (MV3) is the current Chrome extension format: a service worker as background, content scripts inside web pages, and a popup or side panel.
 - **Why we need it:** Chrome has switched off MV2. MV3 forces safer patterns — no remote code, event-driven background.
@@ -244,6 +331,13 @@ flowchart TD
 
 - **Real use case:** CRM helpers, translators, password managers.
 - **From my projects:** This is exactly what I built — the TELUS MV3 Chrome extension, with Zendesk/Helpshift plugins, for the 70+ language translation platform.
+
+> **Quick check:**
+> 1. What replaced the background page in MV3?
+> 2. True or false: host page CSS cannot affect injected UI by default — why?
+> 3. A CRM host page sends `postMessage`. What must you check first?
+
+> **Answers:** 1. A service worker. 2. False — it can; put the UI in a Shadow DOM. 3. `event.origin`.
 
 # Part B — Interview questions
 

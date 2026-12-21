@@ -27,6 +27,8 @@
 # Part A — Concepts in plain English
 
 ## C1. Why RAG — and when long context is enough
+> **Think first:** Branch staff ask about last week's staff-loan circular. The LLM was trained a year ago. How can it answer — and only from circulars their role may see?
+
 - **What it is:** Before answering, we fetch the most relevant pieces of *our own* documents and put them in the prompt. The LLM answers from those pieces and cites them.
 - **Why we need it:** The model doesn't know our private documents, knows nothing after its cutoff, and can't respect who-may-see-what. Fine-tuning facts in is slow, goes stale and loses citations (*Foundations* C9).
 - **Picture it:** An open-book exam. The librarian (retriever) brings the right 5 pages; the student (LLM) writes the answer and quotes the page numbers.
@@ -50,15 +52,24 @@ flowchart LR
 **How it works:**
 - Two pipelines: **offline ingestion** (C2–C5) and **online query** (C6–C8), wrapped in **permissions** (C9) and **evaluation** (C11).
 - The prompt says: "Answer only from the context. Cite `[doc-id]`. If the answer isn't there, say *insufficient context*." That refusal path matters as much as the answer.
-- **Long context vs RAG:** *(as of Dec 2026)* 1M-token windows exist. For a small fixed corpus (one 200-page contract) you can send it whole with prompt caching. RAG still wins when the corpus is far bigger than the window, changes daily, needs per-user permissions, or cost and latency matter — and long prompts suffer "lost in the middle" (*Foundations* C2). Many systems combine both: RAG picks 20–50K tokens of best material, long context reasons over it.
+- **Long context vs RAG:** *(as of Dec 2026)* 1M-token windows exist. A small fixed corpus (one 200-page contract) can go whole with prompt caching. RAG still wins when the corpus is far bigger than the window, changes daily, needs per-user permissions, or cost and latency matter — and long prompts suffer "lost in the middle" (*Foundations* C2). Many systems combine both: RAG picks 20–50K tokens, long context reasons over them.
 
-* **Example:** 10,000 policy docs × 5,000 tokens = 50M tokens — 50× a 1M window. Even one 100K-token contract per question at $2 per 1M input *(illustrative)* = $0.20 per question, vs ~$0.007 for a 3,300-token RAG prompt.
-* **Real use case:** A bank's policy assistant for branch staff answers "Can we waive the processing fee for staff loans?" with the circular number — and only from circulars that the user's role may see.
-* **From my projects:** Fuel-ix (enterprise AI platform with RAG prompt management) and ADEPT (multi-agent + RAG log triage) are both open-book systems, not memorised knowledge.
+* **Example:** 10,000 policy docs × 5,000 tokens = 50M tokens — 50× a 1M window. Even one 100K-token contract per question at $2 per 1M input *(illustrative)* = $0.20, vs ~$0.007 for a 3,300-token RAG prompt.
+* **Real use case:** A bank's policy assistant answers "Can we waive the processing fee for staff loans?" with the circular number — only from circulars the user's role may see.
+* **From my projects:** Fuel-ix (enterprise AI platform with RAG prompt management) and ADEPT (multi-agent + RAG log triage) are both open-book systems.
 
 > **Fun fact:** The term RAG comes from a 2020 Facebook AI Research paper led by Patrick Lewis. He later joked that the team would have picked a nicer name had they known how widely it would spread.
 
+> **Quick check:**
+> 1. What must the prompt say when the answer is not in the context?
+> 2. True or false: with 1M-token windows, RAG is no longer needed — why?
+> 3. One fixed 200-page contract, asked about daily. RAG or long context?
+
+> **Answers:** 1. Say "insufficient context" — refuse, don't guess. 2. False — RAG wins for big, changing, permissioned corpora, and on cost/latency. 3. Long context + prompt caching is fine.
+
 ## C2. Ingestion pipeline
+> **Think first:** Ingestion runs inside your API pods, and chat freezes whenever a 300-page PDF arrives. Why?
+
 - **What it is:** The async pipeline that turns raw files into searchable chunks: load → parse → clean and redact PII → chunk → add metadata → embed → upsert into the indexes.
 - **Why we need it:** Retrieval quality is mostly decided here. A badly parsed PDF table or a missing `tenant_id` ruins everything downstream.
 - **Picture it:** A courier sorting hub. Parcels are opened, labelled with pincode and owner, split into packets, barcoded and shelved — so the delivery boy finds them in seconds later.
@@ -75,8 +86,8 @@ flowchart TD
 ```
 
 **How it works:**
-- Run it on **worker pods behind a queue**, never on API pods — PDF parsing and embedding are heavy and would block the Node event loop. Retries with exponential backoff, a DLQ (dead-letter queue) for poison files.
-- **Parse with layout awareness:** keep headings, keep tables as Markdown rows with their header, OCR scanned pages. Bad parsing is the #1 silent killer.
+- Run it on **worker pods behind a queue**, never on API pods — parsing and embedding are heavy and block the Node event loop. Retries with exponential backoff, a DLQ (dead-letter queue) for poison files.
+- **Parse with layout awareness:** keep headings, tables as Markdown rows with their header, OCR scanned pages. Bad parsing is the #1 silent killer.
 - **Redact PII and secrets** (regex + NER — named-entity recognition) *before* indexing and before any external embedding API call.
 - **Metadata on every chunk:** `tenant_id`, `acl_groups`, source URL, section path, doc version, `updated_at`, content hash, embedding model version. Filters (C9) and freshness (C12) depend on it.
 - **Idempotent:** deterministic chunk IDs + content hash, so re-running a job never duplicates chunks.
@@ -96,7 +107,16 @@ new Worker("ingest", async (job) => {
 * **Real use case:** An insurer ingests 50,000 policy PDFs once, then Confluence edits every few minutes through the same queue.
 * **From my projects:** n8n (queue mode) and BullMQ are in my stack — the same queue-and-worker pattern runs ingestion.
 
+> **Quick check:**
+> 1. Name three metadata fields every chunk needs.
+> 2. True or false: re-running a job may duplicate chunks, and that's fine — why?
+> 3. A scanned PDF fails parsing 3 times. Where does it go?
+
+> **Answers:** 1. Any three: `tenant_id`, `acl_groups`, source URL, doc version, `updated_at`, content hash, embedding model. 2. False — deterministic chunk IDs + content hash keep it idempotent. 3. Dead-letter queue + alert.
+
 ## C3. Chunking strategies
+> **Think first:** The bot says "prepayment fee 2%" but misses the "not for individuals" exception one paragraph later. What went wrong?
+
 - **What it is:** How we split documents into retrievable pieces (*chunks*).
 - **Why we need it:** Too big → diluted embedding, wasted tokens. Too small → the chunk loses meaning. Wrong boundaries cut a table row or a clause in half — the main reason naive "chunk-and-embed" RAG fails.
 - **Picture it:** Serving a thali — each katori should hold one complete dish. Don't split the dal across two bowls, and don't dump the whole meal in one.
@@ -126,9 +146,18 @@ flowchart LR
 * **Real use case:** A contract-review tool chunks by clause, so "termination" answers never mix two clauses.
 * **From my projects:** For ADEPT-style data, split runbooks by heading and logs by event or trace — the source's natural structure, not fixed slices.
 
-> **Real interview moment:** "What chunk size do you use?" is a near-certain question in service and GCC AI rounds. A number alone is a weak answer. The follow-up is always "why that size?" → "structure-aware, then tuned by Recall@K on our golden set".
+> **Real interview moment:** "What chunk size do you use?" is a near-certain question in service and GCC AI rounds. A number alone is weak. The follow-up is always "why that size?" → "structure-aware, then tuned by Recall@K on our golden set".
+
+> **Quick check:**
+> 1. A sensible starting chunk size and overlap?
+> 2. True or false: bigger chunks always give better answers — why?
+> 3. The query matches a small chunk, but the answer needs the whole section. Which strategy?
+
+> **Answers:** 1. ~300–500 tokens, ~10–15% overlap. 2. False — diluted embeddings, wasted tokens. 3. Parent-child: match the child, send the parent.
 
 ## C4. Choosing an embedding model
+> **Think first:** TELUS-style users type Hinglish — "mera recharge fail ho gaya". Will an English-only embedding model find the right article?
+
 - **What it is:** Picking the model that turns chunks and queries into vectors (*Foundations* C3).
 - **Why we need it:** It sets the ceiling for semantic recall, and switching later means re-embedding everything (C12). Choose with data, once.
 - **Picture it:** Choosing the language of a library catalogue — every book and every reader's query must use the same language, and changing it means re-cataloguing the whole library.
@@ -148,9 +177,18 @@ flowchart LR
 
 * **Example:** 10M chunks × 1,536 dims × 4 bytes (float32) ≈ **61 GB** raw. At 1,024 dims as `halfvec` (2 bytes) ≈ **20 GB** — plus index overhead in both cases.
 * **Real use case:** A telecom support bot gets Hinglish queries ("mera recharge fail ho gaya"); the multilingual model beat the English-only one on real transcripts.
-* **From my projects:** The TELUS platform handled 70+ languages — so always test multilingual retrieval before picking an embedding model.
+* **From my projects:** The TELUS platform handled 70+ languages — always test multilingual retrieval before picking a model.
+
+> **Quick check:**
+> 1. What picks the embedding model — the MTEB leaderboard or your golden set?
+> 2. True or false: two embedding models can share one index — why?
+> 3. 10M chunks × 1,536 dims × 4 bytes. Roughly how much raw storage?
+
+> **Answers:** 1. Your golden set; MTEB is a shortlist only. 2. False — vectors aren't comparable; re-embed (C12). 3. ~61 GB, plus index overhead.
 
 ## C5. Vector indexes and stores — HNSW vs IVF, pgvector vs the rest
+> **Think first:** Your fintech already runs Postgres with 5M help-article chunks. Do you need a new vector database?
+
 - **What it is:** A *vector index* does approximate nearest-neighbour (ANN) search. A *vector store* is the database hosting it — pgvector (Postgres), Qdrant, Pinecone, Weaviate, Milvus, OpenSearch.
 - **Why we need it:** Exact search compares the query with every vector — 10M × 1,536 multiplications per query is too slow. ANN gives up a little recall for a huge speed-up.
 - **Picture it:** **HNSW** is finding a house via highway → main road → gali (layers of shortcuts). **IVF** is first picking the right pincode, then searching only inside it.
@@ -186,7 +224,16 @@ SET hnsw.ef_search = 100;  -- higher = better recall, slower query
 
 > **Fun fact:** HNSW was published by Yury Malkov and Dmitry Yashunin in 2016. Its "highway → local road" layering borrows from skip lists, a 1989 data structure.
 
+> **Quick check:**
+> 1. Which HNSW knob do you raise for better recall at query time?
+> 2. True or false: ANN search returns the exact nearest neighbours — why?
+> 3. 300M product vectors, heavy filters, high write rate. pgvector or a dedicated engine?
+
+> **Answers:** 1. `ef_search` (pgvector default 40). 2. False — approximate: a little recall for a big speed-up. 3. A dedicated engine (Qdrant, Milvus, Weaviate).
+
 ## C6. Hybrid search — BM25 + vector + RRF
+> **Think first:** An ADEPT engineer searches `ERR_UPI_504`; vector search returns generic "payment failure" docs. What is missing?
+
 - **What it is:** Run keyword search (**BM25**) and vector search in parallel, then merge the two ranked lists — usually with **RRF (Reciprocal Rank Fusion)**.
 - **Why we need it:** Vectors miss exact tokens (`ERR_UPI_504`, IFSC codes, SKUs, "clause 4.2(b)"). Keywords miss synonyms ("payment gateway timeout" vs "UPI 504"). Together they cover both.
 - **Picture it:** Two witnesses. One remembers the exact number plate; the other remembers "a red SUV". Trust the car both of them point to.
@@ -223,7 +270,16 @@ rrf([["A", "C", "X"], ["B", "D", "A", "E", "C"]]); // → A, C, B, D, X, E
 
 > **Fun fact:** BM25 means "Best Matching 25" — from the Okapi search system at City University London in the 1990s. RRF's `k = 60` comes from a 2009 paper by Cormack, Clarke and Büttcher.
 
+> **Quick check:**
+> 1. Does RRF combine scores or ranks?
+> 2. True or false: a doc ranked #1 in one list always beats a doc ranked well in both — why?
+> 3. Query: "penalty under clause 4.2(b)". Which retriever catches "4.2(b)"?
+
+> **Answers:** 1. Ranks only (`k = 60`). 2. False — in the example, A (1st and 3rd) beats B (1st in one list only). 3. BM25 keyword search.
+
 ## C7. Reranking with a cross-encoder
+> **Think first:** Hybrid search hands you 30 chunks. Do you send all 30 to the LLM?
+
 - **What it is:** A second-stage model that re-scores the top 20–50 candidates against the query and keeps the best 5–8.
 - **Why we need it:** First-stage retrieval is fast but rough. A reranker reads query and chunk *together*, so it judges relevance much better — fewer, better chunks, cheaper prompts.
 - **Picture it:** Campus placement. Resume shortlisting is fast and rough (retrieval); the face-to-face interview of the top 30 is slow and accurate (reranking).
@@ -245,7 +301,16 @@ flowchart LR
 * **Real use case:** Compliance Q&A where only the top 1–2 chunks really matter; precision beats recall.
 * **From my projects:** Log triage uses the same idea — rank evidence hard so the model reasons over the few lines that matter.
 
+> **Quick check:**
+> 1. Why can't a cross-encoder score every chunk in the index?
+> 2. True or false: if even the best reranked chunk scores very low, still answer from it — why?
+> 3. 30 chunks × 400 tokens, reranked to 6. How many input tokens saved?
+
+> **Answers:** 1. It scores each (query, chunk) pair live — nothing precomputed, too slow. 2. False — use a threshold, say "not found". 3. 9,600 (80%).
+
 ## C8. Query rewriting, multi-query and HyDE
+> **Think first:** After "1-year FD rate?", the user types "and for senior citizens?". What will the retriever search for?
+
 - **What it is:** Changing the question before retrieval. **Rewrite** = make it standalone and clean. **Multi-query** = 3–5 variants, retrieve for each, fuse. **HyDE** (Hypothetical Document Embeddings) = draft a fake answer, embed it, search with that. **Decomposition** = split multi-part questions.
 - **Why we need it:** Users type short, vague, Hinglish follow-ups ("and for NRIs?"); documents are formal. That gap kills recall.
 - **Picture it:** A good bank officer turns the customer's "my money is stuck" into "UPI transaction pending, reversal timeline" before opening the manual.
@@ -259,15 +324,24 @@ flowchart LR
 ```
 
 **How it works:**
-- **Conversational rewrite** is a must for chat — follow-ups with "it" or "that" retrieve nothing on their own. Summarise older turns into a rolling memory instead of replaying the full transcript.
-- **Multi-query** raises recall for one cheap LLM call + N retrievals. **HyDE** helps when questions and documents look very different — but a wrong fake answer pulls wrong documents; never show HyDE text to users.
+- **Conversational rewrite** is a must for chat — follow-ups with "it" or "that" retrieve nothing alone. Summarise older turns into a rolling memory, don't replay the transcript.
+- **Multi-query** raises recall for one cheap LLM call + N retrievals. **HyDE** helps when questions and documents look very different — but a wrong fake answer pulls wrong documents; never show it to users.
 - Use a small fast model, cache rewrites, and skip rewriting for keyword-like queries (error codes, IDs).
 
 * **Example:** After "1-year FD rates?", the user asks "and for senior citizens?" → rewritten to "1-year fixed deposit interest rate for senior citizens" → retrieves the right rate table.
 * **Real use case:** An e-commerce returns bot handling Hinglish ("refund kab aayega") rewrites into the policy's wording first.
 * **From my projects:** With Fuel-ix-style prompt management, rewrite prompts are prompts too — versioned and evaluated like the answer prompt.
 
+> **Quick check:**
+> 1. What does HyDE embed?
+> 2. True or false: rewrite every query, even error codes — why?
+> 3. "refund kab aayega" retrieves nothing. Fix?
+
+> **Answers:** 1. A drafted, hypothetical answer. 2. False — skip rewrite for codes and IDs; it only adds latency. 3. Rewrite into the policy's wording with a small fast model, then retrieve.
+
 ## C9. Metadata filters and multi-tenant ACLs (pre-filtering)
+> **Think first:** A teller at Bank A sees a citation from Bank B's circular. Where would you look first?
+
 - **What it is:** Restricting search to chunks this user may see — tenant, department, role, region, document status — **inside the retrieval query itself**.
 - **Why we need it:** Retrieve-then-filter (or "tell the LLM to ignore other tenants") lets restricted text reach the prompt, logs and caches — a data leak. Post-filtering also leaves you with too few results.
 - **Picture it:** A bank locker room. The guard checks your key *before* you enter the aisle, not after you've opened every locker.
@@ -303,7 +377,32 @@ const { rows } = await pg.query(
 
 > **Real interview moment:** Product and GCC panels often give this as a scenario: "users sometimes see citations from another tenant — find the bug". The usual follow-up: "two users in the same tenant with different permissions — can your semantic cache leak?" → yes, unless the ACL hash is in the key.
 
+> **Spot the bug:** this endpoint passed the demo. Why does it leak in a 50-bank SaaS?
+
+```js
+app.post("/ask", auth, async (req, res) => {
+  const vec = await embed(req.body.question);
+  const { rows } = await pg.query(
+    `SELECT id, text FROM chunks
+     WHERE acl_groups && $1::text[]
+     ORDER BY embedding <=> $2 LIMIT 20`,
+    [req.body.groups, pgvector.toSql(vec)]);
+  res.json(await answer(req.body.question, rows));
+});
+```
+
+> **Answers:** Two bugs. (1) No `tenant_id = $n` filter — Bank B's chunks with a matching group name (e.g. "tellers") come back. (2) Groups come from `req.body`, so the client can claim any group. Fix: `WHERE tenant_id = $1 AND acl_groups && $2`, with `req.user.tenantId` and `req.user.groups` from the verified JWT.
+
+> **Quick check:**
+> 1. Where must the tenant/ACL filter be built from?
+> 2. True or false: fetch the top 20, then drop other tenants' chunks — safe? Why?
+> 3. Two users, same tenant, different roles, one shared semantic cache. Risk?
+
+> **Answers:** 1. Server-side, from the verified token — never client or LLM. 2. False — restricted text already hit memory, logs, caches, and you get fewer than K. 3. A leak — key the cache by tenant + ACL hash.
+
 ## C10. GraphRAG and agentic RAG (brief)
+> **Think first:** "Which merchants share devices with accounts that raised chargebacks?" Can top-5 chunk search answer that?
+
 - **What it is:** **GraphRAG** extracts entities and relationships into a knowledge graph (often with community summaries) and retrieves by walking it. **Agentic RAG** lets an agent decide whether, what and where to retrieve, check the results, and retry.
 - **Why we need it:** Plain top-K chunk search fails on multi-hop questions ("which merchants share devices with accounts that raised chargebacks?") and on corpus-wide questions ("main themes across 5,000 complaints").
 - **Picture it:** GraphRAG = an org chart instead of a pile of letters. Agentic RAG = a researcher who decides which library to visit next.
@@ -329,7 +428,16 @@ flowchart TD
 * **Real use case:** AML investigation copilots combine transaction graphs with case notes.
 * **From my projects:** ADEPT combines multi-agent orchestration with RAG for log triage — an agentic-RAG shape; design depth lives in *Agents*, *Multi-agent* and *SD-02*.
 
+> **Quick check:**
+> 1. What does GraphRAG search over instead of plain chunks?
+> 2. True or false: go fully agentic from day one — why?
+> 3. An FAQ bot answers "what is the chargeback window?". GraphRAG needed?
+
+> **Answers:** 1. A knowledge graph of entities and relationships. 2. False — fixed pipeline first, then a router; agentic only when evals prove the gain. 3. No — plain RAG.
+
 ## C11. RAG evaluation — retrieval and generation, separately
+> **Think first:** The bot gave a wrong answer. How do you prove whether retrieval or generation failed?
+
 - **What it is:** Measuring retrieval and generation separately on a **golden set** (curated questions with known good sources and answers).
 - **Why we need it:** "Looks good in the demo" hides regressions. When an answer is wrong you must know whether retrieval or generation failed — the fixes are different.
 - **Picture it:** Judging a restaurant: was the right ingredient in the kitchen (retrieval), and did the chef cook it right (generation)?
@@ -345,7 +453,7 @@ flowchart LR
 ```
 
 **How it works:**
-- **Golden set:** 100–300 real questions with expected source chunks and reference answers. Include unanswerable, multi-hop, permission-restricted, Hinglish and adversarial cases. Build from real logs + SMEs; add every production bug to it.
+- **Golden set:** 100–300 real questions with expected chunks and reference answers — include unanswerable, multi-hop, permission-restricted, Hinglish and adversarial cases. Build from real logs + SMEs; add every production bug.
 - **Retrieval metrics:** **Recall@K** — was a relevant chunk in the top K? **MRR** (Mean Reciprocal Rank) — average of 1 / rank of the first relevant chunk. **nDCG@K** — graded relevance, discounted by position. **Context precision / recall** — how much of the context is relevant, and how much of the needed info was retrieved.
 - **Generation metrics:** **faithfulness / groundedness** (every claim traces to the context), **answer relevance**, correctness vs reference, **refusal accuracy** on out-of-scope questions, citation accuracy.
 - **Online metrics:** thumbs up/down, citation click-through, "not found" rate, p95 latency, cost per query, guardrail trigger rate.
@@ -355,9 +463,18 @@ flowchart LR
 * **Real use case:** Before changing chunk size from 800 to 400 tokens, the team runs the golden set and ships only if Recall@10 and faithfulness hold or improve.
 * **From my projects:** With RAG prompt management (Fuel-ix), every prompt change is judged on a golden set, not by eyeballing a few chats.
 
-> **Real interview moment:** "How do you evaluate RAG?" is the question that separates builders from tutorial-readers in AI-consultancy loops. Expect the drill-down: "which metric tells you retrieval failed?" → Recall@K; "and if Recall is fine but answers are wrong?" → faithfulness and prompt.
+> **Real interview moment:** "How do you evaluate RAG?" separates builders from tutorial-readers in AI-consultancy loops. Expect the drill-down: "which metric tells you retrieval failed?" → Recall@K; "and if Recall is fine but answers are wrong?" → faithfulness and prompt.
+
+> **Quick check:**
+> 1. Which metric tells you retrieval failed?
+> 2. True or false: high Recall@K guarantees correct answers — why?
+> 3. Two queries; first relevant chunk at rank 1 and rank 2. MRR?
+
+> **Answers:** 1. Recall@K (then MRR, nDCG). 2. False — generation can still fail; check faithfulness. 3. (1 + 1/2) / 2 = **0.75**.
 
 ## C12. Freshness, re-indexing and embedding upgrades
+> **Think first:** A circular deleted last week still shows up in answers. What did your sync miss?
+
 - **What it is:** Keeping the index in sync with source systems (adds, edits, deletes, permission changes), and migrating safely when the embedding model or chunking changes.
 - **Why we need it:** Stale answers (last month's FD rate) and "zombie" chunks from deleted documents are top production complaints — and a compliance issue when data must be erased.
 - **Picture it:** A railway departure board. When a train is cancelled, every board on every platform must update, not just the main one.
@@ -375,7 +492,7 @@ flowchart TD
 **How it works:**
 - **Event-driven sync** (webhooks, CDC — Change Data Capture, S3 events) plus a **nightly reconciliation** job that finds orphans and misses.
 - Deterministic chunk IDs (`docId#section#n`); on update, replace all chunks of the doc in one transaction — no orphans.
-- **Embedding or chunking upgrade (zero downtime):** vectors from different models or dimensions can't share an index. Build `docs_v2`, dual-write new docs to `docs_v1` and `docs_v2`, backfill v2 asynchronously with rate limits, shadow-evaluate v2 on the golden set, flip the read alias atomically, keep v1 for rollback, then decommission it.
+- **Embedding or chunking upgrade (zero downtime):** different models or dimensions can't share an index. Build `docs_v2`, dual-write new docs to v1 and v2, backfill v2 async with rate limits, shadow-evaluate v2 on the golden set, flip the read alias atomically, keep v1 for rollback, then drop it.
 - Show "last updated" dates in citations; boost recent docs where the domain needs it.
 
 ```mermaid
@@ -391,7 +508,16 @@ flowchart LR
 * **Real use case:** A bank revises FD rates monthly; the old rate sheet must vanish from answers the same day.
 * **From my projects:** Re-index jobs use the same BullMQ worker pattern as ingestion — retries, DLQ, rate limits.
 
+> **Quick check:**
+> 1. What catches orphan chunks that events missed?
+> 2. True or false: an ACL-only change needs re-embedding — why?
+> 3. You switch to a new embedding model. Name the steps in order.
+
+> **Answers:** 1. Nightly reconciliation (source IDs vs index). 2. False — update metadata only. 3. Create `docs_v2` → dual-write → backfill → shadow eval → flip alias → drop v1 later.
+
 ## C13. RAG cost and latency budget
+> **Think first:** Your RAG bot takes 4 seconds before the first word appears. Which step do you fix first?
+
 - **What it is:** Breaking per-query latency and cost into RAG steps, and tuning the biggest ones first.
 - **Why we need it:** RAG adds steps before the first token; users feel anything over 2–3 seconds. Cost grows mainly with how many chunk tokens you send the LLM.
 - **Picture it:** A Swiggy delivery timeline — prep, pickup, ride. You fix the slowest leg, not all of them.
@@ -406,7 +532,7 @@ flowchart TD
 ```
 
 **How it works:**
-- **Latency:** skip rewrite for standalone queries; run BM25 and vector search with `Promise.all`; cache query embeddings; rerank only ~30; stream the answer (*Foundations* C10). The budget above is an example — measure yours per step.
+- **Latency:** skip rewrite for standalone queries; run BM25 and vector search with `Promise.all`; cache query embeddings; rerank only ~30; stream the answer (*Foundations* C10). Measure your own budget per step.
 - **Cost:** the biggest lever is **fewer, better chunks** after reranking (top 5, not top 25). Then prompt caching of the static system prompt, model tiering and a tenant-scoped semantic cache — generic levers in *LLMOps* C4.
 - **Storage:** quantise (halfvec, int8, binary) and use fewer dimensions (C4).
 
@@ -414,7 +540,16 @@ flowchart TD
 * **Real use case:** An e-commerce support bot during a festive-sale midnight rush — a smaller context and a semantic cache keep both p95 latency and the bill in check.
 * **From my projects:** Fuel-ix's AI usage analytics is what makes a budget like this measurable per team and per feature.
 
+> **Quick check:**
+> 1. What is the biggest cost lever in RAG?
+> 2. True or false: run BM25, then vector search, one after the other — why?
+> 3. With the prices above, 10 chunks → 5 chunks (400 tokens each). Input saved per query?
+
+> **Answers:** 1. Fewer, better chunks after reranking. 2. False — run both in parallel with `Promise.all`. 3. 2,000 tokens = $0.004.
+
 ## C14. Common RAG failures and fixes
+> **Think first:** The bot says the prepayment fee is 2%; the policy says 0%. Do you blame the model first?
+
 - **What it is:** The usual ways RAG breaks in production, and a fixed order to debug them.
 - **Why we need it:** "The bot gave a wrong answer — debug it" is a favourite senior question. Walking layer by layer shows real experience.
 - **Picture it:** A doctor ruling out causes one by one — first check whether the right page was ever retrieved, before blaming the model.
@@ -443,6 +578,15 @@ flowchart TD
 * **Example:** Bot says the prepayment fee is 2%; the policy says 0% for floating-rate loans. Chunk exists ✓ → retrieved at rank 14 with top-K = 10 ✗ → the 1,500-token chunk diluted the embedding, and BM25 missed "foreclosure" vs "prepayment". Fix: smaller structure-aware chunks + hybrid; add the case to the golden set.
 * **Real use case:** Most production RAG incidents in banking and SaaS trace back to parsing, freshness or permissions — not to the LLM.
 * **From my projects:** ADEPT is itself a triage system — debug RAG the same way, one layer at a time, with evidence.
+
+> **Quick check:**
+> 1. What is the first question in the debug flow?
+> 2. True or false: most banking RAG incidents trace back to the LLM — why?
+> 3. Follow-up questions fail; standalone ones work. Fix?
+
+> **Answers:** 1. Is the right chunk in the index at all? 2. False — mostly parsing, freshness or permissions. 3. Conversational query rewrite (C8).
+
+> **Draw from memory:** Production RAG, offline + online. Must show: sources → queue workers (parse, redact, chunk, embed), index with ACL metadata, query rewrite, hybrid search with tenant filter, rerank to top 5, LLM cite-or-refuse, golden-set evals. Check against the diagram in C1.
 
 ---
 

@@ -23,9 +23,12 @@ flowchart TD
 # Part A — Concepts in plain English
 
 ## C1. SQL vs NoSQL — how to choose
-`★★★ Must-know` **What it is:** SQL databases like Postgres keep data in tables with fixed columns, joins and strong transactions. NoSQL is a family: document (MongoDB), key-value (Redis, DynamoDB), wide-column (Cassandra), graph (Neo4j).\
-**Why we need the choice:** The shape of the data and how you read it decide cost and correctness. Pick wrong and you either fight joins in a document store or fight schema changes in SQL.\
-**Picture it:** Postgres is the bank's ledger register — fixed columns, every entry must balance. MongoDB is a customer file folder — each folder holds whatever papers that customer has, and you pull the whole folder at once.
+`★★★ Must-know`
+> **Think first:** Fuel-ix keeps tenant prompts, 1 lakh usage events a day and billing invoices. Which store would you pick for each, and why?
+
+**What it is:** SQL databases like Postgres keep data in tables with fixed columns, joins and strong transactions. NoSQL is a family: document (MongoDB), key-value (Redis, DynamoDB), wide-column (Cassandra), graph (Neo4j).\
+**Why we need the choice:** Data shape and read pattern decide cost and correctness. Pick wrong and you fight joins in a document store, or schema changes in SQL.\
+**Picture it:** Postgres is the bank's ledger register — fixed columns, every entry must balance. MongoDB is a customer file folder — whatever papers that customer has, pulled out in one go.
 ```mermaid
 flowchart TD
   Q["What does the data need?"] --> A["Money, strict rules, many joins"]
@@ -37,17 +40,27 @@ flowchart TD
 ```
 **How it works:**
 - Default to Postgres for business data: transactions, joins, constraints — and JSONB columns when only part of the data is flexible.
-- Pick MongoDB when each entity is read and written as one self-contained document, its shape varies (catalog attributes, CMS content), and you want built-in sharding.
+- Pick MongoDB when each entity is read and written as one self-contained document of varying shape (catalog attributes, CMS content), and you want built-in sharding.
 - Redis is not the home of business truth; it's a cache, counter, lock and queue helper. Most real systems use all three — "polyglot persistence".
 
-**Real use case:** An e-commerce GCC keeps orders and payments in Postgres, the product catalog (every category has different attributes) in MongoDB, and sessions, rate limits and hot product cache in Redis.\
+**Real use case:** An e-commerce GCC keeps orders and payments in Postgres, the catalog (attributes differ per category) in MongoDB, and sessions, rate limits and hot product cache in Redis.\
 **Example:** A KYC store where each customer has 2–20 documents of different types → one Mongo document per customer. The loan ledger with debits and credits that must balance → Postgres.\
-**From my projects:** Postgres, MongoDB and Redis are all on your profile — for each, name one real thing you stored there and why that store fit.
+**From my projects:** Postgres, MongoDB and Redis are all on your profile — for each, name one real thing you stored there and why it fit.
 > **Fun fact:** MongoDB's name comes from "humongous" — it was built to hold huge amounts of data.
 
+> **Quick check:**
+> 1. Name the four NoSQL families with one example each.
+> 2. True or false: if part of your data is flexible, you must move to MongoDB — why?
+> 3. A loan ledger whose debits and credits must balance. Which store?
+
+> **Answers:** 1. Document (MongoDB), key-value (Redis, DynamoDB), wide-column (Cassandra), graph (Neo4j). 2. False — Postgres JSONB covers partly flexible data. 3. Postgres: transactions and constraints keep it balanced.
+
 ## C2. Indexes and EXPLAIN ANALYZE
-`★★★ Must-know` **What it is:** An index is a sorted lookup structure (usually a B-tree) that lets the database jump to matching rows instead of reading the whole table. `EXPLAIN ANALYZE` runs the query and shows the plan the database really used, with actual row counts and timings.\
-**Why we need it:** Most slow APIs are one missing or wrong index. But every index also slows writes and eats memory, so you index for real queries, not "just in case".\
+`★★★ Must-know`
+> **Think first:** An Alkami statement API — "last 7 days for account X" on 50 million rows — takes 4 s. What do you run first?
+
+**What it is:** An index is a sorted lookup structure (usually a B-tree) that lets the database jump to matching rows instead of reading the whole table. `EXPLAIN ANALYZE` runs the query and shows the real plan, with actual row counts and timings.\
+**Why we need it:** Most slow APIs are one missing or wrong index. But every index slows writes and eats memory — index real queries, not "just in case".\
 **Picture it:** A phone directory sorted by surname, then first name. Finding "Sharma, Rahul" is instant. Finding everyone called "Rahul" means reading the whole book — that's why column order matters.
 ```mermaid
 flowchart LR
@@ -61,7 +74,7 @@ flowchart LR
 - **Partial** index covers only the rows you query (`WHERE status = 'PENDING'`) — tiny and fast. **Covering** index adds `INCLUDE (...)` columns so Postgres can answer from the index alone. **GIN** indexes JSONB keys, arrays and full-text.
 - Reading a plan: Seq Scan on a big table; estimated rows far from actual (stale stats → run `ANALYZE`); `Rows Removed by Filter` in lakhs; `Sort Method: external merge Disk` (raise `work_mem` or index the sort); Nested Loop with huge `loops`. Note: `EXPLAIN ANALYZE` really runs the query — wrap writes in `BEGIN … ROLLBACK`.
 
-**Real use case:** A bank statement API — "last 7 days of transactions for account X" on a 50-million-row table — needs `(account_id, created_at)`. Avoid over-indexing write-heavy tables like event logs.\
+**Real use case:** A bank statement API ("last 7 days for account X", 50 million rows) needs `(account_id, created_at)`. Don't over-index write-heavy tables like event logs.\
 **Example:**
 ```sql
 -- Composite: equality column first, then range/sort column
@@ -74,13 +87,34 @@ CREATE INDEX idx_txn_cover ON transactions (account_id, created_at)
 -- GIN on JSONB: fast containment queries like metadata @> '{"env":"prod"}'
 CREATE INDEX idx_logs_meta_gin ON service_logs USING GIN (metadata jsonb_path_ops);
 ```
-**From my projects:** Pick one slow Postgres query you really fixed and say what the plan showed before and after. One real plan beats ten rules.
+**From my projects:** Pick one slow Postgres query you really fixed; say what the plan showed before and after.
+
+> **Predict the output:** Index Scan or Seq Scan? Say why before you read the answer.
+
+```sql
+-- transactions: 50 million rows; the only index is (account_id, created_at)
+EXPLAIN SELECT * FROM transactions
+WHERE created_at >= NOW() - INTERVAL '7 days';
+```
+
+> **Answers:** Seq Scan (often Parallel Seq Scan) — the filter skips the leftmost column `account_id`, so the composite index doesn't help. Add `account_id = $1` or a separate `created_at` index.
+
 > **Real interview moment:** The classic opener is "your API became slow in production — where do you start?" Candidates report the follow-up is almost always "you added an index and it's still slow — now what?" (stale stats, a function on the column, type mismatch, or the problem isn't the DB at all).
 
+> **Quick check:**
+> 1. For index `(a, b, c)`, which filters can use it (leftmost prefix rule)?
+> 2. True or false: `EXPLAIN ANALYZE` on a DELETE is safe because it only shows the plan — why?
+> 3. Pending jobs are 1% of a 10-million-row table and you only query those. Which index?
+
+> **Answers:** 1. `a`, `a+b`, `a+b+c` — not `b` or `c` alone. 2. False — it really runs the query; wrap it in `BEGIN … ROLLBACK`. 3. A partial index `WHERE status = 'PENDING'`.
+
 ## C3. Transactions, ACID and isolation levels
-`★★★ Must-know` **What it is:** A transaction groups statements so all of them happen or none do. ACID = Atomicity (all or nothing), Consistency (rules and constraints hold), Isolation (running transactions don't see each other's half-done work), Durability (committed data survives a crash, thanks to the write-ahead log, WAL).\
-**Why we need it:** Without isolation, two people changing the same balance at the same time can silently lose one change. Isolation levels trade safety for speed.\
-**Picture it:** Two cashiers read the same passbook balance of ₹1,000. One adds ₹500, the other takes out ₹200. Both write their own result — the final balance is ₹1,500 or ₹800, never the correct ₹1,300. That's a lost update.
+`★★★ Must-know`
+> **Think first:** Two Alkami tellers credit and debit the same account in the same second. How can one change silently vanish?
+
+**What it is:** A transaction groups statements so all happen or none do. ACID = Atomicity (all or nothing), Consistency (rules and constraints hold), Isolation (transactions don't see each other's half-done work), Durability (committed data survives a crash, thanks to the write-ahead log, WAL).\
+**Why we need it:** Without isolation, two people changing one balance together can silently lose a change. Isolation levels trade safety for speed.\
+**Picture it:** Two cashiers read the same passbook balance of ₹1,000. One adds ₹500, the other takes out ₹200. Each writes its own result — ₹1,500 or ₹800, never the correct ₹1,300. That's a lost update.
 ```mermaid
 sequenceDiagram
   participant T1 as Txn 1 - deposit 500
@@ -103,14 +137,38 @@ sequenceDiagram
 - Postgres defaults to Read Committed (MySQL InnoDB defaults to Repeatable Read). Postgres treats Read Uncommitted as Read Committed.
 - Fix lost updates with an atomic `UPDATE … SET balance = balance - 200`, a row lock (C4), or a higher level. Serializable is safest, but the app must retry serialization failures.
 
+> **Predict the output:** What does session A's second SELECT return? And under REPEATABLE READ?
+
+```sql
+-- Session A (READ COMMITTED, the default)  -- Session B
+BEGIN;
+SELECT balance FROM acct WHERE id = 1;      -- 1000
+                                            UPDATE acct SET balance = 500 WHERE id = 1;
+                                            -- auto-commits
+SELECT balance FROM acct WHERE id = 1;      -- ?
+COMMIT;
+```
+
+> **Answers:** Read Committed: 500 — each statement sees the latest committed data (a non-repeatable read). Repeatable Read: 1000 — one snapshot for the whole transaction.
+
 **Real use case:** Hospital rule "at least one doctor on call": two doctors go off call at once under Repeatable Read → write skew. Serializable, or `FOR UPDATE` on the on-call rows, stops it.\
 **Example:** In the passbook case, `UPDATE accounts SET balance = balance + 500 WHERE id = 1` from both cashiers queues on the row lock and ends at ₹1,300.\
-**From my projects:** On a banking platform like Alkami, explain which isolation level and locking you used for balance-changing flows — only what you know was configured.
+**From my projects:** For Alkami balance-changing flows, explain the isolation level and locking you know was configured.
 > **Fun fact:** Postgres started in 1986 as the POSTGRES project at UC Berkeley under Michael Stonebraker — the name means "post-Ingres", the database that came before it.
 
+> **Quick check:**
+> 1. Which anomaly lets two doctors both go off call at once?
+> 2. True or false: Postgres Read Committed allows dirty reads — why?
+> 3. Two cashiers update one balance. Fix it without raising the isolation level.
+
+> **Answers:** 1. Write skew. 2. False — no level in Postgres shows uncommitted data; Read Uncommitted acts as Read Committed. 3. Atomic `UPDATE … SET balance = balance + 500`, or `SELECT … FOR UPDATE`.
+
 ## C4. Locking — optimistic, pessimistic, SKIP LOCKED
-`★★★ Must-know` **What it is:** **Pessimistic locking** locks the row first (`SELECT … FOR UPDATE`) so others wait. **Optimistic locking** takes no lock; it checks a `version` column at write time and fails if someone changed the row. `SKIP LOCKED` lets workers skip rows that others have locked.\
-**Why we need it:** Many writers on one row is normal — wallet debits, seat booking, job queues. You want exactly one winner and no silent overwrite.\
+`★★★ Must-know`
+> **Think first:** IRCTC Tatkal: 5,000 users click "book" for the last berth in the same second. How do you make exactly one win?
+
+**What it is:** **Pessimistic locking** locks the row first (`SELECT … FOR UPDATE`) so others wait. **Optimistic locking** takes no lock; it checks a `version` column at write time and fails if someone changed the row. `SKIP LOCKED` lets workers skip rows that others have locked.\
+**Why we need it:** Many writers on one row is normal (wallets, seats, job queues). You want one winner, no silent overwrite.\
 **Picture it:** Pessimistic is locking the cash box while you count. Optimistic is the Google Docs warning "someone else edited this, reload". SKIP LOCKED is bank counters — if counter 1 is busy, you walk to counter 2 instead of waiting.
 ```mermaid
 flowchart TD
@@ -122,7 +180,7 @@ flowchart TD
   W --> S["FOR UPDATE SKIP LOCKED"]
 ```
 **How it works:**
-- `FOR UPDATE` holds the lock until COMMIT — keep the transaction short and never call an external API inside it. Lock rows in a fixed order (e.g. `min(acctA, acctB)` first) to avoid deadlocks; Postgres detects deadlocks and aborts one transaction.
+- `FOR UPDATE` holds the lock until COMMIT — keep the transaction short, no external API calls inside. Lock rows in a fixed order (e.g. `min(acctA, acctB)` first) to avoid deadlocks; Postgres detects one and aborts a transaction.
 - Optimistic: `UPDATE … WHERE id = $1 AND version = $2`; 0 rows → reload and retry, or return 409. Same idea in MongoDB with a version field (`__v`).
 - `SKIP LOCKED` turns a table into a safe job queue: each worker pod claims different rows without blocking — this is how outbox relays work. Store money as `BIGINT` paise, never float.
 
@@ -152,12 +210,22 @@ const res = await db.wallets.updateOne(
   { $inc: { balanceCents: -debitCents, __v: 1 } });
 if (res.matchedCount === 0) throw new ConflictError('Changed or insufficient funds');
 ```
-**From my projects:** Money movement on a banking platform (Alkami) is the natural place for "FOR UPDATE vs version column" — explain the choice by contention, not by taste.
+**From my projects:** Alkami money movement is the natural place for "FOR UPDATE vs version column" — choose by contention, not taste.
 > **Real interview moment:** "Two users book the last seat at the same time" is asked everywhere from service companies to GCCs. Once you answer with a conditional UPDATE, the usual next question is "now seat and payment live in different services — what changes?" (→ saga, [Microservices C6](../04-month3-theory-and-applied-ai/03-backend-nodejs-aws-k8s.md#C6)).
 
+> **Quick check:**
+> 1. When do you choose optimistic over pessimistic locking?
+> 2. True or false: calling the PSP API while holding `FOR UPDATE` is fine — why?
+> 3. Ten outbox-relay pods poll one table. Which clause stops double processing?
+
+> **Answers:** 1. Low contention, rare conflicts (profile edits). 2. False — the lock stays until COMMIT; keep transactions short, no external calls. 3. `FOR UPDATE SKIP LOCKED`.
+
 ## C5. N+1 queries and pagination
-`★★★ Must-know` **What it is:** **N+1** means loading a list with 1 query, then firing 1 more query per item. **Pagination** splits a big result into pages: **OFFSET** ("skip 5 lakh, take 20") or **keyset/cursor** ("give 20 after this last-seen value").\
-**Why we need it:** N+1 turns one page load into hundreds of round trips. OFFSET makes the database read and throw away every skipped row, so deep pages keep getting slower.\
+`★★★ Must-know`
+> **Think first:** Your TELUS orders page lists 100 orders and the trace shows 101 SQL queries. What went wrong?
+
+**What it is:** **N+1** means loading a list with 1 query, then firing 1 more query per item. **Pagination** splits a big result into pages: **OFFSET** ("skip 5 lakh, take 20") or **keyset/cursor** ("give 20 after this last-seen value").\
+**Why we need it:** N+1 turns one page load into hundreds of round trips. OFFSET reads and throws away every skipped row, so deep pages get slower.\
 **Picture it:** N+1 is a waiter walking to the kitchen once per dish instead of taking the whole table's order. OFFSET is counting 5 lakh pages from the start of a register every time; keyset is opening at your bookmark.
 ```mermaid
 flowchart LR
@@ -165,11 +233,11 @@ flowchart LR
   K["WHERE created_at, id after cursor LIMIT 20"] --> R2["Index seek, reads about 20 rows"]
 ```
 **How it works:**
-- Fix N+1 with a JOIN, one batched `WHERE id = ANY($1)` query, eager loading in the ORM, or DataLoader in GraphQL. Spot it in traces: many identical small queries inside one request.
+- Fix N+1 with a JOIN, one batched `WHERE id = ANY($1)` query, ORM eager loading, or DataLoader in GraphQL. In traces: many identical small queries in one request.
 - Keyset needs a stable, unique sort — `(created_at, id)` with a matching index. The API returns an opaque cursor (base64 of the last row's values). Cost stays `O(log N)` per page.
 - Keyset can't jump to "page 37" — fine for feeds, logs and infinite scroll. Keep OFFSET for small admin tables.
 
-**Real use case:** A bank's transaction-history API with millions of rows per corporate account uses keyset cursors; the mobile app only needs "load more".\
+**Real use case:** A bank's transaction-history API (millions of rows per corporate account) uses keyset cursors; the app only needs "load more".\
 **Example:**
 ```sql
 CREATE INDEX idx_audit_tenant_cursor ON audit_logs (tenant_id, created_at DESC, id DESC);
@@ -184,11 +252,34 @@ LIMIT 20;
 const ids = orders.map((o) => o.id);
 const { rows } = await db.query('SELECT * FROM items WHERE order_id = ANY($1)', [ids]);
 ```
-**From my projects:** The TELUS translation platform's Node REST APIs are a good place to explain list endpoints — describe the pagination you used and why.
+**From my projects:** For the TELUS translation platform's Node REST list endpoints, describe the pagination you used and why.
+
+> **Spot the bug:** This endpoint is slow only in production, where users have many orders.
+
+```js
+// GET /orders: list a user's orders with their items
+const { rows: orders } = await db.query(
+  'SELECT * FROM orders WHERE user_id = $1 LIMIT 100', [userId]);
+for (const o of orders) {
+  const { rows } = await db.query('SELECT * FROM items WHERE order_id = $1', [o.id]);
+  o.items = rows;
+}
+```
+
+> **Answers:** N+1 — 1 query for orders plus 100 for items. Use one `WHERE order_id = ANY($1)` query (or a JOIN) and group in JS; index `items(order_id)` too, or each lookup is a Seq Scan.
+
+> **Quick check:**
+> 1. Why does `OFFSET 500000` get slower on deep pages?
+> 2. True or false: keyset pagination lets users jump to page 37 — why?
+> 3. Audit-log API, newest first, per tenant. Which index backs the cursor?
+
+> **Answers:** 1. The DB reads and throws away every skipped row. 2. False — it only fetches "after this cursor"; fine for feeds and load-more. 3. `(tenant_id, created_at DESC, id DESC)`.
 
 ## C6. Connection pooling and PgBouncer
+> **Think first:** At an Alkami peak, EKS scales to 50 pods with a pool of 10 each, and Postgres says "too many clients". Why?
+
 **What it is:** A pool keeps a few database connections open and lends them to requests. **PgBouncer** is a small proxy that lets many app connections share a few real Postgres connections.\
-**Why we need it:** Each Postgres connection is a separate server process that uses memory, and the default `max_connections` is 100. Fifty Node pods with a pool of 10 each want 500 connections.\
+**Why we need it:** Each Postgres connection is a server process using memory; default `max_connections` is 100. Fifty pods × pool 10 want 500.\
 **Picture it:** A taxi stand with 20 cabs serving 500 passengers — nobody owns a cab; each takes one for the trip and brings it back.
 ```mermaid
 flowchart LR
@@ -202,14 +293,24 @@ flowchart LR
 - Transaction mode breaks session features: `SET` variables, session advisory locks, `LISTEN/NOTIFY`. PgBouncer 1.21+ can handle protocol-level prepared statements *(as of Dec 2026)*.
 - Size by what the DB CPU can run well, not by pod count. On AWS, RDS Proxy does the same job for Lambda and autoscaled pods ([AWS C3](../../aws/01-aws-saa-and-microservices-qna.md#C3)).
 
-**Real use case:** Lambdas or autoscaled pods during a sale open hundreds of connections; PgBouncer or RDS Proxy keeps Postgres alive.\
-**Example:** 50 pods × pool 10 = 500 client connections → PgBouncer → 40 server connections. A slow query now queues in PgBouncer instead of crashing Postgres with "too many clients".\
-**From my projects:** With autoscaled Node services on Kubernetes (EKS) on your profile, explain how pool size × replicas was kept under the database limit.
+**Real use case:** In a sale, Lambdas or autoscaled pods open hundreds of connections; PgBouncer or RDS Proxy keeps Postgres alive.\
+**Example:** 500 client connections → PgBouncer → 40 server connections. A slow query now queues in PgBouncer instead of crashing Postgres with "too many clients".\
+**From my projects:** For your autoscaled Node services on EKS, explain how pool size × replicas stayed under the DB limit.
+
+> **Quick check:**
+> 1. Which PgBouncer mode is the usual pick?
+> 2. True or false: transaction mode keeps `SET` variables and `LISTEN/NOTIFY` working — why?
+> 3. 50 pods × pool 10 against `max_connections` 100. What goes in between?
+
+> **Answers:** 1. Transaction mode. 2. False — the server connection goes back after each transaction, so session features break. 3. PgBouncer (or RDS Proxy) with 20–50 real connections.
 
 ## C7. Replication, read replicas and replica lag
-`★★★ Must-know` **What it is:** Replication copies every change from the primary to one or more replicas (Postgres streams its WAL). Read replicas serve read queries; only the primary takes writes.\
-**Why we need it:** Replicas scale reads and give a standby for failover. But async replicas run slightly behind — **replica lag** — so a user can save something and then not see it.\
-**Picture it:** Head office updates the rate card; branches get the photocopy a few seconds later. A customer who just changed something at head office and walks into a branch sees the old copy.
+`★★★ Must-know`
+> **Think first:** A user updates their mobile number, refreshes, and sees the old one. The write succeeded. What happened?
+
+**What it is:** Replication copies every change from the primary to one or more replicas (Postgres streams its WAL). Read replicas serve read queries; only the primary takes writes.\
+**Why we need it:** Replicas scale reads and give a failover standby. But async replicas run slightly behind (**replica lag**), so a user may save something and not see it.\
+**Picture it:** Head office updates the rate card; branches get the photocopy seconds later. A customer who just changed something at head office sees the old copy at a branch.
 ```mermaid
 flowchart LR
   A["Node API"] --> RT{"Read or write?"}
@@ -229,16 +330,25 @@ sequenceDiagram
 ```
 **How it works:**
 - Async replication (default) is fast, but a failover can lose the last few commits. Synchronous replication waits for a replica to confirm — safer, slower.
-- Read-your-writes fixes: send that user's reads to the primary for 2–5 s after they write, pin the session to the primary, or compare the replica's replay position (`pg_last_wal_replay_lsn()`) with the write's position.
+- Read-your-writes fixes: send that user's reads to the primary for 2–5 s after a write, pin the session to the primary, or compare the replica's replay position (`pg_last_wal_replay_lsn()`) with the write's.
 - Monitor lag in seconds and alert on it.
 
-**Real use case:** After a UPI payment, the "recent transactions" screen reads from the primary for that user for a short window; the monthly statement job reads from a replica.\
-**Example:** Lag is 2 s. User changes mobile number at 10:00:00; profile page reads the replica at 10:00:01 → old number. Primary reads for 5 s after a write fix it.\
-**From my projects:** If your AWS work (Cvent APIs, Alkami) used RDS read replicas, explain where reads went — otherwise say how you would route them.
+**Real use case:** After a UPI payment, "recent transactions" reads the primary for that user briefly; the monthly statement job reads a replica.\
+**Example:** Lag 2 s. Mobile number changed at 10:00:00; profile reads the replica at 10:00:01 → old number. Primary reads for 5 s after a write fix it.\
+**From my projects:** If your AWS work (Cvent APIs, Alkami) used RDS read replicas, say where reads went — otherwise how you'd route them.
+
+> **Quick check:**
+> 1. What is replica lag?
+> 2. True or false: async replication can lose the last few commits on failover — why?
+> 3. Right after a UPI payment, where should "recent transactions" read from?
+
+> **Answers:** 1. An async replica runs behind the primary, so its reads can be stale. 2. True — the primary doesn't wait for replicas to confirm. 3. The primary, for a 2–5 s read-your-writes window.
 
 ## C8. Partitioning vs sharding
+> **Think first:** You must remove 300 million 2019 audit-log rows from a live table. How do you do it in seconds?
+
 **What it is:** **Partitioning** splits one big table into smaller pieces inside the same database (by date range, list or hash). **Sharding** splits data across separate database servers using a shard key.\
-**Why we need it:** Partitioning keeps huge tables fast — queries touch fewer pieces, and old data can be dropped in seconds. Sharding is for when one server simply can't take the writes or the size.\
+**Why we need it:** Partitioning keeps huge tables fast — queries touch fewer pieces; old data drops in seconds. Sharding is for when one server can't take the writes or size.\
 **Picture it:** Partitioning is one almirah with a shelf per year. Sharding is opening new branches in different cities, each with its own almirah.
 ```mermaid
 flowchart TD
@@ -253,13 +363,22 @@ flowchart TD
 - Sharding: pick a key that spreads load and keeps most queries on one shard (tenant ID, account ID). Cross-shard joins and transactions get hard, and resharding hurts. Tools: Citus for Postgres; MongoDB has it built in.
 - Order of moves: indexes and queries → pooling → caching → read replicas → partitioning → sharding last.
 
-**Real use case:** Audit logs partitioned by month with 7-year retention; a multi-tenant SaaS shards by tenant once the biggest tenants outgrow one server.\
+**Real use case:** Audit logs partitioned by month with 7-year retention; a multi-tenant SaaS shards by tenant once big tenants outgrow one server.\
 **Example:** Removing 2019 logs: `DELETE` of 300 million rows bloats the table for hours; `DETACH PARTITION` + `DROP TABLE` takes seconds.\
 **From my projects:** Fuel-ix AI usage analytics is a natural time-partitioning story — describe it only as it was built.
 
+> **Quick check:**
+> 1. Partitioning vs sharding — one line each.
+> 2. True or false: sharding is the first fix when the DB is slow — why?
+> 3. A multi-tenant SaaS outgrows one server. Which shard key?
+
+> **Answers:** 1. Partitioning splits a table inside one server; sharding splits data across servers. 2. False — it's last, after indexes, pooling, cache, replicas, partitioning. 3. Tenant ID (or account ID).
+
 ## C9. MongoDB modelling, ESR indexes and shard keys
+> **Think first:** Each Fuel-ix tenant creates 1 lakh usage events a month. Do you push them into an array inside the tenant document?
+
 **What it is:** In MongoDB you design documents around how the app reads them: **embed** related data inside one document, or **reference** it by ID in another collection. The **ESR rule** orders compound index fields: Equality, Sort, Range. A **shard key** decides which shard holds each document.\
-**Why we need it:** Embedding makes reads one fetch, but a document is capped at 16 MB and arrays that keep growing are a trap. A wrong index order forces an in-memory sort. A bad shard key sends all writes to one shard.\
+**Why we need it:** Embedding makes reads one fetch, but documents cap at 16 MB and ever-growing arrays are a trap. Wrong index order forces an in-memory sort; a bad shard key sends all writes to one shard.\
 **Picture it:** Embedding is a tiffin box — the whole meal packed together. Referencing is a canteen token — you exchange it for the dish when you need it.
 ```mermaid
 flowchart TD
@@ -269,11 +388,11 @@ flowchart TD
   U --> R["Reference - events in own collection with parentId"]
 ```
 **How it works:**
-- Embed one-to-few bounded data read together (addresses, a few tags). Reference one-to-many data that grows — e.g. 1 lakh AI usage events per tenant go to a `usage_events` collection with `tenantId` and a TTL index, never an array inside the tenant document.
+- Embed one-to-few bounded data read together (addresses, a few tags). Reference growing one-to-many data — 1 lakh AI usage events per tenant go to a `usage_events` collection with `tenantId` and a TTL index, never an array in the tenant document.
 - ESR: equality fields first, then the sort field, then range fields, so Mongo reads the index in sorted order. Otherwise it does a blocking in-memory sort with a memory cap (32 MB in old versions, 100 MB since 4.4).
 - Shard key: high cardinality, even spread, present in most queries. Monotonic keys (`_id`, `createdAt`) send every insert to the last chunk on one shard. Use `{ tenantId: 1, _id: 'hashed' }` or `{ tenantId: 1, bucketHour: 1 }`. Multi-document transactions exist (4.0+) but cost more — design so most writes touch one document.
 
-**Real use case:** A prompt library per tenant: each prompt document embeds its few tags and the latest version; the full usage history lives in `usage_events`.\
+**Real use case:** A per-tenant prompt library: each prompt embeds its few tags and latest version; usage history lives in `usage_events`.\
 **Example:**
 ```js
 // Query: tenant's active prompts, created in the last 7 days, newest updated first
@@ -286,9 +405,19 @@ sh.shardCollection('app.usage_events', { tenantId: 1, _id: 'hashed' });
 ```
 **From my projects:** MongoDB is on your profile — pick one collection you designed and say why you embedded or referenced.
 
+> **Quick check:**
+> 1. What does ESR stand for?
+> 2. True or false: `createdAt` is a good shard key because every document has it — why?
+> 3. A customer has two addresses and thousands of transactions. Embed or reference each?
+
+> **Answers:** 1. Equality, Sort, Range — compound index field order. 2. False — it's monotonic, so every insert hits one shard. 3. Embed addresses; reference transactions in their own collection.
+
 ## C10. Redis data structures and use cases
-`★★★ Must-know` **What it is:** Redis is an in-memory key-value store with rich types: String, Hash, List, Set, Sorted Set, Stream, plus Bitmap, HyperLogLog and Geo.\
-**Why we need it:** Memory is far faster than disk, and Redis runs commands one at a time on its main thread, so each command is atomic — perfect for caches, counters, rate limits, locks and leaderboards.\
+`★★★ Must-know`
+> **Think first:** You need a limit of 100 Fuel-ix API calls a minute per user across 20 pods. Which Redis type do you reach for?
+
+**What it is:** Redis is an in-memory key-value store with rich types: String, Hash, List, Set, Sorted Set, Stream, plus Bitmap, HyperLogLog and Geo.\
+**Why we need it:** Memory beats disk, and Redis runs commands one at a time on its main thread, so each is atomic — ideal for caches, counters, rate limits, locks, leaderboards.\
 **Picture it:** Redis is the cashier's drawer — small, very fast, always at hand. The bank vault (Postgres) holds the real records.
 ```mermaid
 flowchart LR
@@ -303,14 +432,24 @@ flowchart LR
 - Persistence: **RDB** snapshots (compact, can lose minutes) and **AOF** append log (`everysec` loses up to about 1 s). A pure cache can run without persistence.
 - Multi-step atomic logic goes in a Lua script (e.g. rate-limit check-and-increment). Avoid big keys and `KEYS *` in production — use `SCAN`. Redis changed its licence in 2024; Valkey is the open-source fork, also offered by AWS ElastiCache *(as of Dec 2026)*.
 
-**Real use case:** A Swiggy-style app: Sorted Set of nearby riders by distance score, String cache for restaurant menus, Hash for sessions, Lua token bucket for per-user rate limits.\
+**Real use case:** A Swiggy-style app: Sorted Set of nearby riders by distance, String cache for menus, Hash for sessions, Lua token bucket for per-user rate limits.\
 **Example:** Sliding-window limit of 100 calls a minute: `ZADD rl:user1 now now`, `ZREMRANGEBYSCORE rl:user1 0 now-60000`, `ZCARD rl:user1` ≤ 100 → allow. Run all three in one Lua script so it's atomic.\
-**From my projects:** Redis and BullMQ (n8n queue mode) are on your profile — say what you kept in Redis and which data type you used.
+**From my projects:** Redis and BullMQ (n8n queue mode) are on your profile — say what you kept in Redis and which type.
 > **Fun fact:** Salvatore Sanfilippo wrote Redis in 2009 because his small real-time web-analytics startup needed something faster than MySQL for its counters.
 
+> **Quick check:**
+> 1. Why is a single Redis command atomic?
+> 2. True or false: `KEYS *` is fine in production to find session keys — why?
+> 3. A leaderboard of top support agents by tickets solved. Which type?
+
+> **Answers:** 1. Redis runs commands one at a time on its main thread. 2. False — it blocks Redis; use `SCAN`. 3. Sorted Set (`ZADD`, `ZREVRANGE`).
+
 ## C11. Caching patterns, TTL, eviction and stampede
-`★★★ Must-know` **What it is:** Caching keeps hot data in fast memory. Patterns: **cache-aside** (app reads cache; on a miss it loads the DB and fills the cache), **write-through** (write cache and DB together), **write-behind** (write cache now, DB later in batches). A **cache stampede** (thundering herd) is when a hot key expires and thousands of requests hit the DB at once.\
-**Why we need it:** Caching cuts latency and DB load, but brings stale data and new failure modes like stampedes.\
+`★★★ Must-know`
+> **Think first:** Sale day: the cached product key expires at 12:00:00 and Postgres CPU jumps to 100%. What happened?
+
+**What it is:** Caching keeps hot data in fast memory. Patterns: **cache-aside** (app reads cache; on a miss it loads the DB and fills the cache), **write-through** (write cache and DB together), **write-behind** (write cache now, DB later in batches). A **cache stampede** (thundering herd) is when a hot key expires and thousands of requests hit the DB at once.\
+**Why we need it:** Caching cuts latency and DB load, but brings stale data and stampedes.\
 **Picture it:** IRCTC Tatkal at 10:00 — the cached seat count expires and every user hits the DB together. Singleflight is one clerk going to check the register while everyone else waits for his answer.
 ```mermaid
 flowchart TD
@@ -330,11 +469,27 @@ flowchart LR
 **How it works:**
 - Cache-aside is the default. On update, write the DB and then **delete** the key (don't update it — two racing updates can leave old data). TTL is the safety net.
 - Write-through keeps the cache fresh but adds write latency; write-behind is fast but can lose writes if the cache dies — never for money.
-- Eviction (`maxmemory-policy`): `noeviction` (default — writes fail when full), `allkeys-lru`/`allkeys-lfu` for pure caches, `volatile-*` evicts only keys with a TTL. Don't let session or rate-limit keys get evicted by a cache policy — keep them in a separate instance.
+- Eviction (`maxmemory-policy`): `noeviction` (default — writes fail when full), `allkeys-lru`/`allkeys-lfu` for pure caches, `volatile-*` evicts only keys with a TTL. Keep session and rate-limit keys in a separate instance so a cache policy can't evict them.
 - Stampede fixes: singleflight (share one in-process promise, plus a short `SET NX` lock across pods), TTL jitter (`base + random(0, 60 s)`) so keys don't expire together, stale-while-revalidate, and a small in-process L1 LRU cache (5–10 s TTL) for the hottest keys.
 
-**Real use case:** Product page on Big Billion Day-style sales: hot keys get L1 + Redis, TTL 300 s + random 0–60 s, and singleflight on a miss.\
-**Example:**
+**Real use case:** Product page on Big Billion Day-style sales: hot keys get L1 + Redis, TTL 300 s + random 0–60 s, and singleflight on a miss.
+
+> **Spot the bug:** This works in testing. On sale day, Postgres CPU hits 100% every 5 minutes.
+
+```js
+// Hot key: 20,000 requests a second
+async function getProduct(id) {
+  const hit = await redis.get(`product:${id}`);
+  if (hit) return JSON.parse(hit);
+  const row = await db.getProduct(id);
+  await redis.set(`product:${id}`, JSON.stringify(row), 'EX', 300);
+  return row;
+}
+```
+
+> **Answers:** Cache stampede — when the key expires, every concurrent miss hits Postgres at once, and fixed 300 s TTLs expire together. Fix: singleflight (plus `SET NX` across pods) and TTL jitter, as below.
+
+**Example (the fix):**
 ```js
 const inflight = new Map(); // singleflight: one DB load per key per process
 async function getProduct(id) {
@@ -350,12 +505,21 @@ async function load(id) {
   return row;
 }
 ```
-**From my projects:** If you cached responses on the TELUS translation platform or the Cvent APIs, explain the pattern, TTL and invalidation you used — only what you built.
+**From my projects:** If you cached on the TELUS platform or Cvent APIs, explain the pattern, TTL and invalidation you really used.
 > **Real interview moment:** A favourite GCC question: "the cache and the DB show different values — how did that happen and how do you stop it?" The follow-up is nearly always "so do you update the key or delete it on write?" — answer delete, and explain the race.
 
+> **Quick check:**
+> 1. On update, do you update the cache key or delete it — and why?
+> 2. True or false: write-behind is a good fit for wallet balances — why?
+> 3. Rate-limit keys keep vanishing under `allkeys-lru`. Fix?
+
+> **Answers:** 1. Write the DB, then delete the key — racing updates can leave old data. 2. False — it can lose writes if the cache dies; never for money. 3. Keep sessions and limits in a separate Redis instance.
+
 ## C12. Distributed locks and Redlock caveats
+> **Think first:** A nightly settlement cron runs on 5 Alkami pods and settles 5 times. How do you make only one run count?
+
 **What it is:** A distributed lock makes sure only one process across many pods does a job at a time — e.g. one nightly settlement run. With Redis: `SET key token NX PX 30000`. **Redlock** takes the lock on a majority of several independent Redis nodes.\
-**Why we need it:** A cron job on 5 pods fires 5 times at 2 AM; without a lock you settle five times. But a lock with a timeout can expire while a slow or paused process still thinks it owns it.\
+**Why we need it:** A cron on 5 pods fires 5 times at 2 AM — you settle five times. But a lock with a timeout can expire while a paused process still thinks it owns it.\
 **Picture it:** One key to the bank's strong room that auto-returns after 30 minutes. If the officer is still inside when it returns, two people end up in the room.
 ```mermaid
 sequenceDiagram
@@ -372,7 +536,7 @@ sequenceDiagram
 - Even Redlock can give two owners after a process pause or clock jump. For correctness add a **fencing token** (a number that grows each time the lock is granted; storage rejects older numbers), or rely on the database (row lock, unique constraint, advisory lock), or etcd/ZooKeeper.
 - In short: a Redis lock is fine for efficiency (avoid duplicate work). For money, trust DB constraints and idempotency.
 
-**Real use case:** A nightly reconciliation job on Kubernetes: a Redis lock avoids duplicate runs, and a unique `(job_name, run_date)` row in Postgres means a second run can't commit.\
+**Real use case:** A nightly reconciliation job on K8s: a Redis lock avoids duplicate runs; a unique `(job_name, run_date)` row in Postgres means a second run can't commit.\
 **Example:**
 ```js
 const token = crypto.randomUUID();
@@ -381,12 +545,22 @@ const RELEASE = `if redis.call('get', KEYS[1]) == ARGV[1]
   then return redis.call('del', KEYS[1]) else return 0 end`;
 await redis.eval(RELEASE, 1, 'lock:settlement', token); // delete only if still ours
 ```
-**From my projects:** Scheduled and queue-driven jobs (BullMQ, n8n queue mode) on your profile are exactly where duplicate runs bite — explain how you prevented them.
+**From my projects:** Your scheduled and queue jobs (BullMQ, n8n queue mode) are where duplicate runs bite — explain how you prevented them.
 > **Fun fact:** In 2016 Martin Kleppmann published "How to do distributed locking", arguing Redlock is unsafe for correctness; Redis creator antirez replied with a public rebuttal. Interviewers love it when you know both sides.
 
+> **Quick check:**
+> 1. Why release a Redis lock with a Lua compare-and-delete?
+> 2. True or false: Redlock alone is safe for money correctness — why?
+> 3. What stops a second settlement run from committing?
+
+> **Answers:** 1. So you never delete a lock another owner now holds. 2. False — a GC pause or clock jump can give two owners; use fencing tokens or DB constraints. 3. A unique `(job_name, run_date)` row in Postgres.
+
 ## C13. CAP and PACELC in plain words
-`★★★ Must-know` **What it is:** **CAP:** when the network splits (a Partition), a distributed database must pick Consistency (refuse or wait rather than return stale data) or Availability (answer, maybe stale). **PACELC** adds: Else, when the network is fine, pick Latency or Consistency.\
-**Why we need it:** Network splits do happen, so "CA" isn't a real option for distributed systems. Every replicated store makes this trade-off — and you choose per feature, not per company.\
+`★★★ Must-know`
+> **Think first:** The network splits during a UPI payment. Should the app show a balance anyway, or say "pending"?
+
+**What it is:** **CAP:** when the network splits (a Partition), a distributed database must pick Consistency (refuse or wait rather than return stale data) or Availability (answer, maybe stale). **PACELC** adds: Else, when the network is fine, pick Latency or Consistency.\
+**Why we need it:** Network splits happen, so "CA" isn't real for distributed systems. Every replicated store makes this trade-off — chosen per feature, not per company.\
 **Picture it:** Bank branches lose the link to head office. Choice C: stop withdrawals until the link is back. Choice A: allow withdrawals and settle later, risking overdrafts.
 ```mermaid
 flowchart TD
@@ -400,10 +574,19 @@ flowchart TD
 - DynamoDB and Cassandra lean to availability and low latency (PA/EL) with tunable stronger reads; MongoDB with majority write and read concern leans to consistency.
 - Eventual consistency means replicas agree once writes stop — design the UI for it ("payment processing…") and make retries safe with idempotency.
 
-**Real use case:** In one app, the wallet balance is CP (strong, read from the primary) while product reviews and like counts are AP (eventually consistent, cached).\
+**Real use case:** In one app, the wallet balance is CP (strong, primary reads); reviews and like counts are AP (eventually consistent, cached).\
 **Example:** A network split during a UPI payment: the ledger refuses to confirm (C) and shows "pending"; the offers banner keeps serving from cache (A).\
-**From my projects:** For the Alkami banking platform, say which data must be strongly consistent and which can be eventually consistent — that split is the senior answer.
+**From my projects:** For Alkami, say which data must be strongly consistent and which can be eventual — that split is the senior answer.
 > **Fun fact:** CAP began as Eric Brewer's conjecture in a 2000 keynote and was formally proved by Gilbert and Lynch in 2002. PACELC came from Daniel Abadi about a decade later.
+
+> **Quick check:**
+> 1. What does PACELC add to CAP?
+> 2. True or false: a replicated Postgres is a "CA" system — why?
+> 3. Pick C or A: wallet balance; product like count.
+
+> **Answers:** 1. With no partition you still trade Latency vs Consistency. 2. False — CA means not distributed; during failover it behaves CP. 3. Balance: C. Likes: A.
+
+> **Draw from memory:** Where data lives in a Node backend. Must show: Node API pods, in-process L1 cache, Redis, PgBouncer, Postgres primary, read replica with async WAL lag, MongoDB. Check against the big-picture diagram at the top of this chapter.
 
 # Part B — Interview questions
 

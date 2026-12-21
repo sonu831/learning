@@ -106,6 +106,20 @@ for (const part of PARTS) {
     if (!NO_QUESTIONS.test(file) && /^##\s+Q\d/m.test(text) && !/\*\*Say it\b/.test(text)) {
       report('warn', file, 0, 'questions but no "Say it in the interview" scripts');
     }
+    // Active-learning layer (SKILL §3b) on ★★★ concepts
+    const concepts = text.split(/^(?=##\s+C\d+[a-z]?[.:)])/m).slice(1);
+    for (const c of concepts) {
+      const head = c.split('\n')[0];
+      // strip fenced code first so '# comment' lines inside code don't end the concept
+      const noCode = c.replace(/^.*\n/, '').replace(/^```[\s\S]*?^```/gm, '');
+      const body = noCode.split(/^#{1,2}\s(?!#)/m)[0];
+      if (/`★(★☆|☆☆)/.test(c.split('\n').slice(0, 4).join(' '))) continue;
+      if (!/\*\*Think first:\*\*/.test(body)) report('error', file, 0, `no "Think first" in ${head.slice(3, 50)}`);
+      if (!/\*\*Quick check/.test(body)) report('error', file, 0, `no "Quick check" in ${head.slice(3, 50)}`);
+      if (/\*\*(Quick check|Predict the output|Spot the bug)/.test(body) && !/\*\*Answers?\b[^*]*:\*\*/.test(body))
+        report('error', file, 0, `check without "Answers" in ${head.slice(3, 50)}`);
+    }
+    if (concepts.length && !/\*\*Draw from memory:\*\*/.test(text)) report('error', file, 0, 'no "Draw from memory" prompt');
     if (!/Fun fact:/.test(text)) report('warn', file, 0, 'no "Fun fact:" call-out');
     if (!/Real interview moment:/.test(text)) report('warn', file, 0, 'no "Real interview moment:" call-out');
   }

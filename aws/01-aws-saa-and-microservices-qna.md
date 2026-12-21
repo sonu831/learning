@@ -14,6 +14,8 @@ AWS prices and limits change often. Numbers here are *(as of Dec 2026)* — say 
 
 ## C1. 3-tier VPC: subnets, NAT, endpoints, security groups `★★★ Must-know`
 
+> **Think first:** a bank wants Postgres unreachable from the internet, yet app pods must call a partner KYC API. How do you wire the network?
+
 - **What it is:** a **VPC** (Virtual Private Cloud) is your own private network inside AWS. You split it into **public subnets** (can reach the internet directly) and **private subnets** (cannot), spread over 2–3 **AZs** (Availability Zones — separate data centres).
 - **Why we need it:** your API servers and database should never be open to the internet. Only the load balancer should face the public.
 - **Picture it:** a bank branch. The public hall has the enquiry counter (load balancer). Cashiers sit behind glass (app subnet). The locker room (DB subnet) has no door to the street at all.
@@ -32,12 +34,20 @@ flowchart TD
 - **NAT Gateway:** lets private servers call out (a partner API) but nobody can call in. Keep one per AZ, or one AZ failure breaks outbound calls for all.
 - **VPC endpoints:** keep AWS-service traffic off the NAT. **Gateway endpoints** (S3, DynamoDB) are free. **Interface endpoints** (PrivateLink — ECR, Secrets Manager, Bedrock…) cost per hour and per GB.
 - **Security group (SG):** stateful — allow inbound 443 and the response goes out automatically; sits on each server's network card; allow rules only; can say "allow 5432 from app-SG". **NACL:** stateless, subnet level, allow **and** deny, rules checked in number order — handy to block abusive IP ranges at the subnet edge.
-- **Example:** lending app — ALB-SG allows 443 from internet; app-SG allows 3000 only from ALB-SG; DB-SG allows 5432 only from app-SG. Three rules, no IP lists.
-- **From my projects:** this is the first diagram I draw in AWS rounds — straight from my AWS SAA-C03 preparation.
+- **Example:** lending app — ALB-SG allows 443 from internet; app-SG allows 3000 only from ALB-SG; DB-SG allows 5432 only from app-SG. Three rules, no IP lists. **From my projects:** this is the first diagram I draw in AWS rounds — straight from my AWS SAA-C03 preparation.
 
 > **Real interview moment:** service-company and GCC architect rounds often say "draw a secure 3-tier on AWS" on a whiteboard. The usual next question: "Where is the NAT, why one per AZ, and how do private pods pull images without NAT cost?"
 
+> **Quick check:**
+> 1. Which two things sit in the public subnets of a 3-tier VPC?
+> 2. True or false: a security group can deny one abusive IP — why?
+> 3. Private pods pull 500 MB images from ECR through NAT every day. Cheaper path?
+
+> **Answers:** 1. The ALB and the NAT Gateways. 2. False — SGs are allow-only; use a NACL or WAF. 3. VPC endpoints: interface for ECR, free gateway endpoint for S3 (image layers).
+
 ## C2. IAM: users, roles, policies, STS `★★★ Must-know`
+
+> **Think first:** your GitHub Actions pipeline deploys into the bank's AWS account. Where should the AWS keys live?
 
 - **What it is:** **IAM** (Identity and Access Management) decides who can do what. A **policy** is JSON listing allowed or denied actions. A **role** has policies but no password — a trusted caller "assumes" it and gets temporary keys from **STS** (Security Token Service).
 - **Why we need it:** long-lived access keys leak (GitHub, laptops). Role keys expire on their own.
@@ -57,7 +67,26 @@ flowchart TD
 - **Cross-account:** account B's role trusts account A; A calls `AssumeRole`. For vendors, add an **external ID** (stops the "confused deputy" problem).
 - **Real use case:** GitHub Actions deploys through OIDC federation into a deploy role — no AWS keys stored in GitHub.
 
+> **Spot the bug:** this policy is attached to the RAG ingestion pod's role. What is wrong?
+```json
+{
+  "Effect": "Allow",
+  "Action": "s3:*",
+  "Resource": "*"
+}
+```
+> **Answers:** far too wide — every S3 action (including delete) on every bucket in the account. Fix: exact actions (`s3:GetObject`) on the exact ARN (`arn:aws:s3:::rag-docs/tenant-a/*`), plus conditions; Access Analyzer finds unused rights.
+
+> **Quick check:**
+> 1. What does STS give a caller that assumes a role?
+> 2. True or false: an explicit Allow beats an explicit Deny — why?
+> 3. A vendor's AWS account must read one bucket in yours. What two things do you set up?
+
+> **Answers:** 1. Temporary keys (1 hour by default). 2. False — explicit deny always wins. 3. A role in your account that trusts the vendor's account, plus an external ID (stops confused deputy).
+
 ## C3. Compute: EC2 vs ECS/Fargate vs EKS vs Lambda `★★★ Must-know`
+
+> **Think first:** a KYC upload triggers a 2-minute parse job a few hundred times a day. Lambda, Fargate or EKS?
 
 - **What it is:** four ways to run code — from "you manage the server" to "you only give a function".
 - **Why we need it:** a wrong pick wastes money (idle servers) or team time (running Kubernetes for three services).
@@ -79,10 +108,18 @@ flowchart TD
 | EKS | Multi-tenant isolation, operators, ephemeral envs | Ops effort; needs Karpenter, NetworkPolicy discipline |
 | Lambda | Bursty events: S3 upload → SQS → chunk/embed | 15 min max, cold starts, Postgres connections |
 
-- **Real use case:** bank onboarding — Lambda for S3-upload triggers, Fargate for the core API, EKS once a platform team runs 40+ services.
-- **From my projects:** this is exactly what you built — Alkami SDK K8s ephemeral environments, used daily by 3,000+ FI customers. Per-customer environments need namespace-level isolation, which is the "pick EKS" branch.
+- **Real use case:** bank onboarding — Lambda for S3-upload triggers, Fargate for the core API, EKS once a platform team runs 40+ services. **From my projects:** this is exactly what you built — Alkami SDK K8s ephemeral environments, used daily by 3,000+ FI customers. Per-customer environments need namespace-level isolation, which is the "pick EKS" branch.
+
+> **Quick check:**
+> 1. What is Lambda's maximum run time?
+> 2. True or false: a team with three Node APIs should start on EKS — why?
+> 3. You need isolated per-customer environments for 3,000+ FIs. Which option?
+
+> **Answers:** 1. 15 minutes. 2. False — ECS on Fargate is simpler; EKS pays off with many services, K8s skills and namespace isolation. 3. EKS — namespace-level isolation per environment.
 
 ## C4. ALB vs NLB vs API Gateway vs CloudFront `★★★ Must-know`
+
+> **Think first:** a partner bank wants one fixed IP to whitelist and a private connection to your API. Which front door?
 
 - **What it is:** four "front doors". **ALB** = Layer 7 (HTTP) load balancer. **NLB** = Layer 4 (TCP/UDP) load balancer. **API Gateway** = managed API front with auth, throttling, keys. **CloudFront** = CDN (Content Delivery Network) caching near users.
 - **Why we need it:** each solves a different job — routing, raw speed, API management, global speed.
@@ -108,7 +145,16 @@ flowchart TD
 
 > **Fun fact:** Amazon SQS was AWS's first public infrastructure service (beta in Nov 2004) — older than both S3 and EC2, which launched in 2006.
 
+> **Quick check:**
+> 1. Which front door works at Layer 4 and which at Layer 7?
+> 2. True or false: API Gateway is the cheapest choice at sustained high RPS — why?
+> 3. React bundles must load fast worldwide while the S3 bucket stays private. How?
+
+> **Answers:** 1. NLB is Layer 4; ALB is Layer 7. 2. False — it gets costly at sustained high RPS (and has a ~29 s timeout). 3. CloudFront in front of S3 with OAC.
+
 ## C5. RDS vs Aurora vs DynamoDB `★★★ Must-know`
+
+> **Think first:** the core ledger needs joins and transactions; sessions need millions of fast key lookups. One database for both?
 
 - **What it is:** **RDS** = managed Postgres/MySQL. **Aurora** = AWS's Postgres/MySQL-compatible engine on shared, distributed storage. **DynamoDB** = serverless key-value NoSQL database.
 - **Why we need it:** relational for transactions and joins (ledger); key-value for huge scale on known lookups (sessions, carts).
@@ -131,7 +177,16 @@ flowchart TD
 - **Multi-AZ** = high availability (sync standby, auto failover; not for reads). **Read replica** = read scaling (async, can lag).
 - **Real use case:** core ledger on Aurora Postgres behind PgBouncer; idempotency keys and sessions in DynamoDB with TTL. Deeper DB design → [Databases & Caching](../staff-architect-forge/03-month2-lld-react-python-db/05-db-mongo-postgres-coding-drills.md).
 
+> **Quick check:**
+> 1. Multi-AZ vs read replica — which is for HA and which for reads?
+> 2. True or false: DynamoDB is great for searching by any field — why?
+> 3. Payments need SQL, fast failover and global reads. Which one?
+
+> **Answers:** 1. Multi-AZ = HA (sync standby, not for reads); read replica = read scaling (async). 2. False — fast only on known keys; other searches are painful. 3. Aurora (Global Database for other regions).
+
 ## C6. S3: presigned URLs, multipart, storage classes `★★★ Must-know`
+
+> **Think first:** users upload 2 GB loan documents for a Fuel-ix-style RAG pipeline. Should the file pass through your Node API?
 
 - **What it is:** **S3** stores files (objects) by key in buckets — 11 nines durability, strongly consistent reads. A **presigned URL** is a short-lived link that lets the browser upload or download one object directly.
 - **Why we need it:** pushing a 2 GB file through Node wastes pod memory and bandwidth and blocks scaling. Let the browser talk to S3.
@@ -150,7 +205,27 @@ flowchart TD
 - **Security:** Block Public Access on, SSE-KMS encryption, bucket policy limited to roles or a VPC endpoint.
 - **Real use case:** a RAG knowledge-base upload (Fuel-ix style) or KYC document upload — presigned PUT → event → scan → parse → chunk and embed; archive to Glacier later.
 
+> **Spot the bug:** the bucket policy of a KYC-documents bucket. What is wrong?
+```json
+{
+  "Effect": "Allow",
+  "Principal": "*",
+  "Action": ["s3:GetObject", "s3:PutObject"],
+  "Resource": "arn:aws:s3:::kyc-docs/*"
+}
+```
+> **Answers:** `"Principal": "*"` lets anyone on the internet read and write KYC files (only Block Public Access would save you). Fix: principal = the app role ARN, or a `aws:SourceVpce` condition; keep Block Public Access on.
+
+> **Quick check:**
+> 1. When is multipart upload required, and when should you start using it?
+> 2. True or false: a presigned URL makes the bucket public — why?
+> 3. KYC documents are read once a year but kept for 7 years. What do you set?
+
+> **Answers:** 1. Required above 5 GB; use it above ~100 MB. 2. False — it is a short-lived link for one object; the bucket stays private. 3. A lifecycle rule moving them to Glacier (Flexible or Deep Archive).
+
 ## C7. SQS vs SNS vs EventBridge vs Kinesis `★★★ Must-know`
+
+> **Think first:** an order must reach billing, inventory and email — and email being down must not stop billing. Which AWS pieces?
 
 - **What it is:** **SQS** = queue; workers pull jobs. **SNS** = pub/sub; pushes one message to many. **EventBridge** = event bus with routing rules. **Kinesis Data Streams** = ordered, replayable stream (Kafka-like).
 - **Why we need it:** so a slow or down consumer doesn't break the producer.
@@ -176,7 +251,16 @@ flowchart TD
 
 > **Real interview moment:** a common GCC prompt is "orders must go to billing, inventory and email — which AWS services?" Next comes: "a message is processed twice — what happens to billing?" Answer: idempotent consumer ([Microservices C7](../staff-architect-forge/04-month3-theory-and-applied-ai/03-backend-nodejs-aws-k8s.md#C7)).
 
+> **Quick check:**
+> 1. What does the SQS visibility timeout do, and what is its default?
+> 2. True or false: Standard SQS delivers each message exactly once — why?
+> 3. You must replay last week's clickstream in order. Which service?
+
+> **Answers:** 1. Hides a message while one worker handles it; 30 s default — set it above max processing time. 2. False — at-least-once, so consumers must be idempotent. 3. Kinesis Data Streams.
+
 ## C8. High availability vs disaster recovery `★★★ Must-know`
+
+> **Think first:** the regulator says payments may lose no data and be down at most 15 minutes after a region outage. What do you build?
 
 - **What it is:** **HA** (High Availability) = survive a server or AZ failure with little or no downtime. **DR** (Disaster Recovery) = come back after a region outage or data loss. **RPO** (Recovery Point Objective) = how much data you can lose. **RTO** (Recovery Time Objective) = how long you can be down.
 - **Why we need it:** the business (and the regulator, for banks) gives you RPO and RTO; your design and cost follow from those two numbers.
@@ -196,7 +280,16 @@ flowchart LR
 
 > **Fun fact:** the big S3 outage in us-east-1 on 28 Feb 2017 started with a mistyped command during routine debugging that removed more servers than intended. It is why "what depends on one region?" is a standard DR question.
 
+> **Quick check:**
+> 1. Define RPO and RTO in one line each.
+> 2. True or false: Multi-AZ RDS protects you from a region outage — why?
+> 3. An internal HR tool can be down for a day. Which DR strategy?
+
+> **Answers:** 1. RPO = how much data you can lose; RTO = how long you can be down. 2. False — Multi-AZ is HA inside one region; DR needs cross-region copies. 3. Backup and restore (cheapest).
+
 ## C9. Security: KMS, Secrets Manager, WAF, IMDSv2, IRSA `★★★ Must-know`
+
+> **Think first:** a customer's sandbox code has an SSRF bug and calls `169.254.169.254`. What stops it stealing the node's AWS keys?
 
 - **What it is:** **KMS** (Key Management Service) holds encryption keys. **Secrets Manager** stores and rotates secrets. **WAF** (Web Application Firewall) blocks bad HTTP traffic. **IMDSv2** protects the EC2 metadata endpoint. **IRSA** (IAM Roles for Service Accounts) gives each Kubernetes pod its own IAM role.
 - **Why we need it:** BFSI clients ask "where are the keys, who reads secrets, what stops SSRF?" in every review — this is mandatory in fintech.
@@ -216,7 +309,16 @@ flowchart TD
 - **IMDSv2** (`HttpTokens: required`, hop limit 1) blocks an SSRF bug in a customer sandbox or webhook worker from curling `169.254.169.254` to steal the node's IAM keys. **IRSA / EKS Pod Identity** gives each pod its own small role (e.g. S3 read-only on `tenant-A/*`) instead of the node's broad role.
 - **From my projects:** in multi-tenant K8s environments like Alkami's, customer code must never reach node credentials — details in [Docker & Kubernetes C9](02-kubernetes-eks-ephemeral-envs.md#C9).
 
+> **Quick check:**
+> 1. What is envelope encryption?
+> 2. True or false: all pods on a node should share the node's IAM role — why?
+> 3. A DB password must rotate automatically. Secrets Manager or Parameter Store?
+
+> **Answers:** 1. KMS encrypts a small data key; the data key encrypts the data. 2. False — IRSA / Pod Identity gives each pod its own small role. 3. Secrets Manager — it has rotation.
+
 ## C10. Cost optimisation `★★★ Must-know`
+
+> **Think first:** your NAT Gateway bill doubled overnight after a new RAG ingestion job went live. Where is the money going?
 
 - **What it is:** pay only for what you use — right size, right pricing model, right network path.
 - **Why we need it:** "how did you reduce cost?" comes up in almost every lead round, and service-firm clients buy on cost. Bills explode quietly — e.g. private pods pulling 500 MB images through NAT.
@@ -235,6 +337,13 @@ flowchart TD
 - **From my projects:** this is exactly what you did at Cvent — the Passkey/Pago AWS API work cut cloud deployment costs by 15%. Frame it as "measure → biggest bucket → fix → re-measure".
 
 > **Real interview moment:** almost every lead loop asks "tell me about a cost saving you drove". The follow-up is always "how did you measure it, and what did you not cut?" — have the 15% Cvent story ready with method, not just the number.
+
+> **Quick check:**
+> 1. Name three compute discount levers with their rough savings.
+> 2. True or false: Spot instances are fine for the payments API — why?
+> 3. Non-prod environments run 24×7 but are used only 10 hours a day. Fix?
+
+> **Answers:** 1. Spot up to ~90%, Savings Plans up to ~72%, Graviton up to ~40% better price-performance. 2. False — Spot is reclaimed with 2-minute notice; only interruption-safe work. 3. Stop non-prod at night; TTL for ephemeral environments.
 
 ## C11. Well-Architected pillars and serverless patterns `★★☆ Should-know`
 
@@ -256,6 +365,8 @@ flowchart TD
 > **Fun fact:** Sustainability became the sixth Well-Architected pillar only in Dec 2021; for years there were five.
 
 **Pointer — AI on AWS:** Amazon **Bedrock** (managed foundation models, including Claude), **Knowledge Bases** (managed RAG), **Guardrails**, and **AgentCore** (agent runtime, memory, identity) *(as of Dec 2026)*. Keep traffic private with a Bedrock VPC interface endpoint. How to answer AI-on-cloud questions: [Agentic AI in BFSI](../staff-architect-forge/04-month3-theory-and-applied-ai/07-agentic-ai-bfsi-and-leadership.md).
+
+> **Draw from memory:** the secure 3-tier VPC. Must show: CloudFront + WAF, ALB and NAT in public subnets across 3 AZs, private app subnets, isolated DB subnets, VPC endpoints. Check against the diagram in C1.
 
 ---
 

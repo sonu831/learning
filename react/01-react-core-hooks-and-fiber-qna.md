@@ -10,9 +10,11 @@
 
 ## C1. Virtual DOM, reconciliation and Fiber
 
+> **Think first:** A customer types in a filter over 10,000 bank transactions and the input lags. How could React let the keystroke go first?
+
 - **What it is:** The virtual DOM is a cheap JS copy of the UI. Reconciliation compares the old and new copy to find the smallest real DOM change. Fiber does this work in small, pausable pieces.
 - **Why we need it:** Touching the real DOM is slow, and one long render freezes typing. Fiber lets React pause low-priority work for a keypress.
-- **Picture it:** An architect edits the blueprint (virtual DOM), marks only the changed rooms, and the builder fixes just those rooms (commit). A foreman (Fiber) can pause painting to fix a leaking pipe first.
+- **Picture it:** An architect edits the blueprint (virtual DOM); the builder fixes only the changed rooms (commit). A foreman (Fiber) can pause painting to fix a leaking pipe first.
 
 ```mermaid
 flowchart TD
@@ -31,11 +33,20 @@ flowchart TD
 
 > **Fun fact:** Fiber was a ground-up rewrite of React's core engine; it shipped in React 16 in September 2017 without breaking the public API.
 
+> **Quick check:**
+> 1. Name the two phases of a React update. Which one can pause?
+> 2. True or false: changing `<div>` to `<section>` keeps the child's local state — why?
+> 3. Your team does DOM measuring inside render. Which phase should that move to?
+
+> **Answers:** 1. Render (pausable) and commit (never paused). 2. False — a new element type rebuilds the subtree, so state is lost. 3. After commit — an effect (`useLayoutEffect` for layout).
+
 ## C2. Why components re-render, and the fixes
+
+> **Think first:** On a checkout page, typing a card number makes the order summary and offers redraw 16 times. What is the first fix you would try?
 
 - **What it is:** A component re-renders when (1) its state changes, (2) a context it reads changes, or (3) its parent re-renders — even with the same props.
 - **Why we need it:** Most "React is slow" bugs are a big parent re-rendering many heavy children on every keystroke.
-- **Picture it:** One person sneezes in a meeting and the whole room stops. Fix it by moving that person to a small side room (colocation), not by giving everyone earplugs (memo everywhere).
+- **Picture it:** One person sneezes and the whole meeting stops. Move that person to a side room (colocation) — don't give everyone earplugs (memo everywhere).
 
 ```mermaid
 flowchart LR
@@ -45,7 +56,7 @@ flowchart LR
   D --> E["4. memo on heavy parts (or let React Compiler do it)"]
 ```
 
-**How it works:** Fix structure first, memo last. `children` created by the grandparent keep the same reference, so React skips them. `React.memo` skips a re-render when props are shallow-equal — useless if you pass a new `{}` or arrow each time, so pair it with `useMemo`/`useCallback`. Measure first with the React DevTools Profiler.
+**How it works:** Measure first (React DevTools Profiler), fix structure, memo last. `children` made by the grandparent keep the same reference, so React skips them. `React.memo` skips a re-render on shallow-equal props — useless with a new `{}` or arrow each time, so pair it with `useMemo`/`useCallback`.
 
 **Example:**
 ```jsx
@@ -59,13 +70,22 @@ function CardField({ children }) {   // typing state lives only here
 - **Real use case:** A checkout page where typing a card number re-rendered the summary, address and offers 16 times.
 - **From my projects:** For dashboards like the Fuel-ix AI usage analytics, the fix is the same: keep filter state local and memoise heavy charts, so typing does not redraw them.
 
-> **Real interview moment:** Re-render questions often come as a live snippet — "this list lags when I type, fix it". Interviewers watch whether you move state down before reaching for `useMemo`. The follow-up: "how do you prove it is fixed?" (React DevTools Profiler).
+> **Real interview moment:** Re-render questions often come as a live snippet — "this list lags when I type, fix it". Interviewers watch if you move state down before `useMemo`. Follow-up: "how do you prove it is fixed?" (React DevTools Profiler).
+
+> **Quick check:**
+> 1. Name the three reasons a component re-renders.
+> 2. True or false: `React.memo` helps even if you pass `onClick={() => save()}` — why?
+> 3. A heavy chart re-renders on every filter keystroke. Give the fix order.
+
+> **Answers:** 1. Own state, a context it reads, its parent re-renders. 2. False — a new arrow each render breaks shallow compare; use `useCallback`. 3. Colocate state → pass as `children` → split context → `memo`.
 
 ## C3. Hooks and effects (rules, cleanup, race conditions)
 
+> **Think first:** A user searches "a", then "ab". The slow "a" reply arrives last and shows the wrong rows. Where would you stop this?
+
 - **What it is:** Hooks (`useState`, `useEffect`, `useRef`…) give function components state and side effects. `useEffect` runs *after* paint; `useLayoutEffect` runs *before* paint.
 - **Why we need it:** Effects sync React with the outside world — APIs, sockets, timers. Without cleanup, they leak or show stale data.
-- **Picture it:** Checking into a hotel room: the effect sets things up; the cleanup is checkout — return the key before the next guest (next effect) or when leaving (unmount).
+- **Picture it:** A hotel stay: the effect checks in; the cleanup checks out — return the key before the next guest (next effect) or when leaving (unmount).
 
 ```mermaid
 flowchart LR
@@ -91,7 +111,46 @@ useEffect(() => {
 - **Real use case:** Search "a" (900 ms) then "ab" (150 ms) — without abort, the slow "a" result overwrites "ab".
 - **From my projects:** In a TELUS-style live translation UI, this is the pattern I'd use — abort the older translation call when the user keeps typing.
 
+> **Spot the bug:** (stale closure) The counter shows 1 and never goes up.
+
+```jsx
+function Ticker() {
+  const [count, setCount] = useState(0);
+  useEffect(() => {
+    const id = setInterval(() => setCount(count + 1), 1000);
+    return () => clearInterval(id);
+  }, []);
+  return <p>{count}</p>;
+}
+```
+
+> **Answers:** The effect ran once, so its closure always sees `count = 0` and sets 1 forever. Fix: `setCount((c) => c + 1)` (or add `count` to deps).
+
+> **Spot the bug:** (missing cleanup) Open and close this ADEPT live-log modal 20 times and the app slows down.
+
+```jsx
+function LiveLogs({ url }) {
+  const [lines, setLines] = useState([]);
+  useEffect(() => {
+    const ws = new WebSocket(url);
+    ws.onmessage = (e) => setLines((l) => [...l, e.data]);
+  }, [url]);
+  return <pre>{lines.join('\n')}</pre>;
+}
+```
+
+> **Answers:** No cleanup — every open leaves a live socket updating an unmounted component. Fix: `return () => ws.close();` inside the effect.
+
+> **Quick check:**
+> 1. When does an effect's cleanup run?
+> 2. True or false: a hook inside an `if` is fine if the condition rarely changes — why?
+> 3. You must place a tooltip next to a button without a flicker. Which hook?
+
+> **Answers:** 1. Before the next run of the effect and on unmount. 2. False — React stores hooks by call order; skipping one shifts every later slot. 3. `useLayoutEffect` (runs before paint).
+
 ## C4. Keys, controlled and uncontrolled inputs
+
+> **Think first:** You dismiss the first alert in a banking alert list, and the second alert suddenly appears expanded. What went wrong?
 
 - **What it is:** A `key` tells React which list item is which. A controlled input takes its value from state; an uncontrolled input keeps its own value in the DOM (read via `ref` or `FormData`).
 - **Why we need it:** Wrong keys make state jump between rows. Picking controlled vs uncontrolled decides re-render cost and validation style.
@@ -115,10 +174,32 @@ flowchart LR
 - **Real use case:** Dismissable banking alerts keyed by index — dismissing one moved its expanded state to the next alert.
 - **From my projects:** A shared design system like the one I built for Fuel-ix should let inputs work both controlled and uncontrolled.
 
+> **Spot the bug:** Delete the first payee and the typed note jumps to the next row.
+
+```jsx
+{payees.map((p, i) => (
+  <li key={i}>
+    {p.name} <input placeholder="Note" />
+    <button onClick={() => remove(p.id)}>Delete</button>
+  </li>
+))}
+```
+
+> **Answers:** `key={i}` — after a delete, indexes shift, so React reuses row 0's DOM (and its input text) for the next payee. Fix: `key={p.id}`.
+
+> **Quick check:**
+> 1. When is the index as key safe?
+> 2. True or false: `key={Math.random()}` fixes key warnings safely — why?
+> 3. A 50-field KYC form re-renders on every keystroke. Controlled or uncontrolled?
+
+> **Answers:** 1. Only for a static list that is never added to, removed from or sorted. 2. False — every render remounts every row. 3. Uncontrolled (React Hook Form).
+
 ## C5. Choosing state management: server vs client state
 
+> **Think first:** Your dashboard has 5 widgets that all need the account list. How many API calls should go out, and who should cache the result?
+
 - **What it is:** *Server state* is data owned by the backend (accounts, tickets) — it needs caching, refetch and invalidation. *Client state* is UI-only (modal open, wizard step, theme).
-- **Why we need it:** Teams put API data in Redux and hand-write loading flags, caching and refetch. A query library does that for you.
+- **Why we need it:** Teams put API data in Redux and hand-write loading, caching and refetch. A query library does it for you.
 - **Picture it:** Server state is the bank's ledger — you keep a cached passbook copy and refresh it. Client state is your own notepad.
 
 ```mermaid
@@ -145,7 +226,16 @@ flowchart TD
 
 > **Real interview moment:** "Redux or Context?" is close to a standard question in Indian service-company React rounds. The usual follow-up is "then why do big teams still use Redux?" — answer: conventions, devtools, middleware for many developers.
 
+> **Quick check:**
+> 1. Give one example each of server state and client state.
+> 2. True or false: Context is a store with built-in selectors — why?
+> 3. A theme toggle and a ticket list from the API. Where does each live?
+
+> **Answers:** 1. Server: accounts, tickets. Client: modal open, wizard step, theme. 2. False — Context is a transport; every reader re-renders on change. 3. Theme → Context; ticket list → TanStack Query.
+
 ## C6. Concurrent rendering: useTransition and useDeferredValue
+
+> **Think first:** In the Fuel-ix analytics filter, which can lag one frame — the input box or the charts?
 
 - **What it is:** Ways to mark some updates as *non-urgent* so React can interrupt them for urgent ones (typing, clicks).
 - **Why we need it:** Typing in a filter over a huge list lags because every key waits for the list to re-render.
@@ -173,11 +263,20 @@ function onChange(e) {
 - **Real use case:** A transaction search over thousands of rows (pair with virtualization — Ch. *Frontend Architecture*).
 - **From my projects:** The Fuel-ix analytics filters were a good fit — charts can lag a frame, the input cannot.
 
+> **Quick check:**
+> 1. Which hook do you use when you only receive the value as a prop?
+> 2. True or false: put the input's own `setQuery` inside `startTransition` — why?
+> 3. A transaction search over 20,000 rows still lags with a transition. What else do you add?
+
+> **Answers:** 1. `useDeferredValue`. 2. False — typing itself becomes laggy; only the list filter goes in the transition. 3. List virtualization.
+
 ## C7. React 19 and the React Compiler *(as of Dec 2026)*
 
+> **Think first:** A support agent clicks "Mark as read". Should the tick wait for the server, or show now and undo if it fails?
+
 - **What it is:** React 19 (stable Dec 2024) added **Actions** — async functions run inside transitions, plus form `action={fn}`. New hooks: `useActionState`, `useOptimistic`, `useFormStatus`, and `use()`. React Compiler 1.0 (Oct 2025) adds memoisation automatically at build time.
-- **Why we need it:** Every form re-wrote the same pending/error/optimistic code; every team argued about `useMemo`. React 19 and the Compiler remove that boilerplate.
-- **Picture it:** Earlier you filled the bank form, waited at the counter, and tracked the token yourself. Now the counter gives you a live status board.
+- **Why we need it:** Every form re-wrote pending/error/optimistic code; every team argued about `useMemo`. React 19 and the Compiler remove that boilerplate.
+- **Picture it:** Earlier you tracked your bank token yourself. Now the counter shows a live status board.
 
 ```mermaid
 flowchart TD
@@ -202,6 +301,15 @@ const [state, formAction, isPending] = useActionState(saveName, { error: null })
 - **From my projects:** For the TELUS Next.js platform, form + server-action patterns replace hand-written loading flags.
 
 > **Fun fact:** React was open-sourced at JSConf US in May 2013; the first reaction to JSX mixing HTML into JS was mostly negative.
+
+> **Quick check:**
+> 1. Which hook gives you pending, result and error for a form action?
+> 2. True or false: in React 19 you still need `forwardRef` to pass a ref — why?
+> 3. React Compiler is on. Do you add `useMemo` to every list?
+
+> **Answers:** 1. `useActionState`. 2. False — `ref` is a normal prop now. 3. No — the Compiler memoises at build time; keep manual memo as an escape hatch.
+
+> **Draw from memory:** React's update pipeline. Must show: state change, render (new virtual tree), diff / reconcile, commit (minimal DOM changes), and Fiber pausing render for an urgent update. Check against the diagram in C1.
 
 # Part B — Interview questions
 

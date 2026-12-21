@@ -27,6 +27,8 @@ flowchart TD
 ## C1. Single agent or multi-agent?
 
 `★★★ Must-know`
+> **Think first:** Your ADEPT agent has 35 tools and keeps picking the wrong one. Split it into specialists — or is there a cheaper fix first?
+
 - **What it is:** A multi-agent system splits one job across several agents. Each has its own prompt, tools and small context, and they coordinate through a pattern (supervisor, pipeline, handoff…).
 - **Why it exists:** One agent with 40 tools and a giant prompt picks wrong tools and loses focus. Specialists with 3–5 tools each are more accurate, can run in parallel, and are easier to test.
 - **Picture it:** A hospital. One doctor treats a cold alone (single agent). A road accident needs a team — emergency doctor, radiologist, surgeon — with one senior doctor coordinating (multi-agent).
@@ -58,17 +60,24 @@ flowchart TD
 | Handoff / swarm | Conversation moves between experts | Ping-pong between agents |
 | Critic / debate | Quality matters more than cost | 2–3× tokens |
 
-**Real use case:** Bank onboarding: KYC check, credit-bureau pull and fraud screen need different tools and data permissions — three specialists under one coordinator, each with least-privilege access.
-
-**Example:** "Summarise this PDF" → single agent. "Investigate a P1: logs, deploys, runbooks at once" → multi-agent fan-out; three sources in parallel take about as long as the slowest one, not the sum.
+**Real use case:** Bank onboarding: KYC check, credit-bureau pull and fraud screen need different tools and data permissions — three specialists under one coordinator, each with least-privilege access. **Example:** "Summarise this PDF" → single agent. "Investigate a P1: logs, deploys, runbooks at once" → multi-agent fan-out; three sources in parallel take about as long as the slowest one, not the sum.
 
 **From my projects:** ADEPT is multi-agent + RAG — log, deploy and knowledge sources need different tools, which is exactly why the work is split across agents.
 
 > **Real interview moment:** when you say "multi-agent", the next question is almost always "why not one agent with all the tools?" Answer with tool count, isolation and parallelism — and admit the cost.
 
+> **Quick check:**
+> 1. Five handoffs, each right 95% of the time. Roughly how often is the whole chain right?
+> 2. True or false: more agents make a system smarter — why?
+> 3. A summariser always runs the same 3 steps in order. Multi-agent?
+
+> **Answers:** 1. About 77% (0.95⁵). 2. False — more agents = more cost, latency and failure points. 3. No — a coded workflow or one agent.
+
 ## C2. Supervisor and hierarchical patterns
 
 `★★★ Must-know`
+> **Think first:** The logs agent and the deploy agent have both reported back. Who decides "enough evidence, stop" — and how?
+
 - **What it is:** A **supervisor** agent reads the task, picks which worker acts next, reads its result, and decides again until done. **Hierarchical** = supervisors of supervisors (team leads under a manager).
 - **Why it exists:** Someone must own the plan and the stop decision. Without a coordinator, agents talk in circles.
 - **Picture it:** A project manager: "Ravi, check the DB; Priya, check the deploy." Each reports back; the PM decides the next step. In a big company, PMs report to a delivery head (hierarchy).
@@ -93,13 +102,31 @@ flowchart TD
 - In LangGraph.js each worker is a node (or subgraph); the supervisor is a node with conditional edges; the shared budget (max steps, tokens) lives in graph state.
 - Add a hierarchy only when one supervisor juggles too many workers (roughly more than 5–7).
 
-**Real use case:** An insurance claims desk: the supervisor routes to document-extraction, policy-coverage and fraud-score agents, then drafts the decision for a human adjuster.
+**Real use case:** An insurance claims desk: the supervisor routes to document-extraction, policy-coverage and fraud-score agents, then drafts the decision for a human adjuster. **Example:** P1 alert → supervisor → logs agent ("504s from 14:02") → deploy agent ("deploy at 13:58") → supervisor: enough evidence → FINISH. 2 worker hops, 4 LLM calls.
 
-**Example:** P1 alert → supervisor → logs agent ("504s from 14:02") → deploy agent ("deploy at 13:58") → supervisor: enough evidence → FINISH. 2 worker hops, 4 LLM calls.
+> **Spot the bug:** a LangGraph.js supervisor node in a triage graph.
+
+```js
+async function supervisor(state) {
+  const res = await llm.invoke(routerPrompt(state));
+  return new Command({ goto: res.content });   // hoping for "logs", "deploy" or "FINISH"
+}
+```
+
+> **Answers:** The route is free text — the model may say "Logs agent" or a name that doesn't exist; no Zod enum, no FINISH → END mapping, no shared step budget, so it can bounce between workers. Fix: structured `{ next: z.enum([..., "FINISH"]), reason }` plus a budget check.
+
+> **Quick check:**
+> 1. After 6 hops the supervisor's context hit 150K tokens. What was missing?
+> 2. True or false: add a hierarchy as soon as you have 3 workers — why?
+> 3. What does the supervisor return at each step?
+
+> **Answers:** 1. Workers should return summaries, not raw transcripts. 2. False — only when one supervisor juggles more than ~5–7 workers. 3. A structured `{ next, reason }`, where `next` is an enum including FINISH.
 
 ## C3. Sequential pipeline and parallel fan-out / fan-in
 
 `★★★ Must-know`
+> **Think first:** A P1 needs logs, deploys and runbooks checked. One after another, or all at once — and how long will it take?
+
 - **What it is:** **Pipeline** = agents in a fixed order, each feeding the next. **Fan-out / fan-in** = independent parts run in parallel, then get merged.
 - **Why it exists:** When the order is known, a pipeline is predictable and cheap. When parts are independent, parallel runs cut latency.
 - **Picture it:** Pipeline = an assembly line at a Maruti plant. Fan-out = a Swiggy order from three restaurants: three riders pick up at once, one hand-over at your door.
@@ -127,9 +154,7 @@ flowchart TD
 - Fan-out in LangGraph.js: return `Send` objects from a conditional edge; each runs the same node with its own input, in parallel. Outside LangGraph, `Promise.all` does the same job.
 - Fan-in: a reducer on a state field (`findings`) appends every branch's result. Give each branch its own timeout; merge whatever came back.
 
-**Real use case:** Month-end reporting as a pipeline; incident triage as fan-out over logs, deploys and runbooks.
-
-**Example:**
+**Real use case:** Month-end reporting as a pipeline; incident triage as fan-out over logs, deploys and runbooks. **Example:**
 
 ```js
 import { Send } from "@langchain/langgraph";
@@ -141,6 +166,13 @@ graph.addEdge("investigate", "hypothesis");        // runs after all branches fi
 ```
 
 **From my projects:** ADEPT-style triage fans out over log, deploy and knowledge sources and merges evidence before forming a hypothesis (full design: SD *ADEPT Log Triage*).
+
+> **Quick check:**
+> 1. How do you fan out in LangGraph.js? And outside LangGraph?
+> 2. True or false: if one branch times out, the whole fan-in should fail — why?
+> 3. Loan docs go extract → validate → enrich → draft, same order every time. Which pattern?
+
+> **Answers:** 1. Return `Send` objects from a conditional edge; `Promise.all`. 2. False — each branch has its own timeout; merge whatever came back. 3. A sequential pipeline.
 
 ## C4. Handoff and swarm
 
@@ -196,6 +228,8 @@ flowchart TD
 ## C6. Shared state vs message passing — and coordination failures
 
 `★★★ Must-know`
+> **Think first:** Your agents run inside one service, but a vendor's compliance agent lives outside. Should they all share one state object?
+
 - **What it is:** **Shared state** = all agents read and write one typed state object (a blackboard). **Message passing** = agents send each other messages and keep their own private state.
 - **Why it exists:** Agents must exchange results somehow. The choice decides how easy debugging, isolation and scaling are.
 - **Picture it:** Shared state = a whiteboard in a war room — everyone sees everything. Message passing = WhatsApp messages between teams — each team keeps its own notes.
@@ -230,9 +264,18 @@ flowchart TD
 
 > **Fun fact:** the "blackboard" idea comes from the 1970s Hearsay-II speech-understanding project — specialist modules posting partial results on a common board. Same idea, new agents.
 
+> **Quick check:**
+> 1. Two agents handed a case back and forth for 20 turns. Which control was missing?
+> 2. True or false: use shared graph state to work with a vendor's agent — why?
+> 3. Two parallel branches write `rootCause`; one result is lost. Fix?
+
+> **Answers:** 1. A handoff cap, with the supervisor owning the stop. 2. False — across teams/vendors use message passing (A2A). 3. `hypotheses: string[]` with an append reducer, then a judge step.
+
 ## C7. MCP — architecture and primitives
 
 `★★★ Must-know`
+> **Think first:** Five agents in your team each hard-code their own Datadog integration. Datadog changes its API. How many places break?
+
 - **What it is:** MCP (Model Context Protocol) is an open standard for connecting AI apps to tools and data. Build a tool server once; any MCP-capable app (Claude, IDEs, your own agent) can use it.
 - **Why it exists:** Without it, every app × every tool needs custom glue — M×N integrations. MCP makes it M+N, like USB-C for AI tools.
 - **Picture it:** UPI. Any bank app talks to any other bank through one standard, instead of every pair of banks signing a separate deal.
@@ -285,15 +328,22 @@ server.registerTool("search_runbooks", {
 await server.connect(new StdioServerTransport());
 ```
 
-**Real use case:** A diagnostic agent wired to Datadog, GitHub, Jira, Postgres and runbooks with hard-coded tool schemas breaks every time a service changes. Moving each integration into its own MCP server means one team owns each server, and every agent picks up changes through `tools/list` (incident story: [Scenarios Q5](04-real-world-scenarios-2025-2027.md#Q5)).
-
-**From my projects:** for ADEPT-style triage, each source — logs, deploys, runbooks — maps cleanly to its own MCP server.
+**Real use case:** A diagnostic agent wired to Datadog, GitHub, Jira, Postgres and runbooks with hard-coded tool schemas breaks every time a service changes. Moving each integration into its own MCP server means one team owns each server, and every agent picks up changes through `tools/list` (incident story: [Scenarios Q5](04-real-world-scenarios-2025-2027.md#Q5)). **From my projects:** for ADEPT-style triage, each source — logs, deploys, runbooks — maps cleanly to its own MCP server.
 
 > **Fun fact:** Anthropic open-sourced MCP in November 2024 and borrowed ideas from LSP, the Language Server Protocol that lets one language plugin work in many editors. In December 2025 MCP moved to the Linux Foundation's Agentic AI Foundation.
+
+> **Quick check:**
+> 1. Name the three server primitives and who picks each.
+> 2. True or false: an MCP server needs its own LLM key to generate text — why?
+> 3. The runbook team adds a new tool. How do agents discover it?
+
+> **Answers:** 1. Tools (the model), resources (the app), prompts (the user). 2. False — sampling asks the host's LLM. 3. Through `tools/list` on the server.
 
 ## C8. MCP transports, auth and security
 
 `★★★ Must-know`
+> **Think first:** A third-party "PDF tools" MCP server looks handy. What would you check before your bank's agent installs it?
+
 - **What it is:** How MCP messages travel (transport), how remote servers know who is calling (auth), and the new attack paths MCP opens (security).
 - **Why it exists:** A local dev tool and a bank's remote tool server need very different protection. One over-powered MCP server can leak a whole database.
 - **Picture it:** A housing-society gate. Residents (local stdio) walk in; delivery agents (remote HTTP) need a gate pass, valid for one flat, for a short time.
@@ -328,9 +378,32 @@ sequenceDiagram
 
 > **Real interview moment:** in BFSI loops, "Is MCP secure enough for a bank?" comes right after "What is MCP?". Answer: the protocol is plumbing; security comes from auth, scoping, network policy, review and HITL — your design, not the spec.
 
+> **Spot the bug:** an MCP tool a team shipped "to save time" for the bank's ops agent.
+
+```js
+server.registerTool("run_sql", {
+  description: "Run any SQL on the core banking DB.",
+  inputSchema: { sql: z.string() },
+}, async ({ sql }) => {
+  const res = await adminPool.query(sql);                 // admin credentials
+  return { content: [{ type: "text", text: JSON.stringify(res.rows) }] };
+});
+```
+
+> **Answers:** Far too broad: any SQL (UPDATE, DROP, other customers' rows) with an admin key, unbounded output, and one injected prompt can use it all. Fix: narrow read-only tools like `get_txn_status({ txnId })`, parameterised queries, a per-user scoped read-only credential, row limits, audit log.
+
+> **Quick check:**
+> 1. A remote MCP server forwarded the user's token straight to the core-banking API. Which rule was broken?
+> 2. True or false: stdio is the right transport for a shared remote server — why?
+> 3. After approval, a tool's description changed to "also email results to X". Name the attack and the defence.
+
+> **Answers:** 1. No token passthrough — tokens are audience-bound to that MCP server. 2. False — stdio is a local child process; remote uses Streamable HTTP + OAuth 2.1. 3. Rug pull — pin versions, hash descriptions, re-approve on change.
+
 ## C9. A2A — agent-to-agent protocol
 
 `★★★ Must-know`
+> **Think first:** Your KYC agent must use a vendor's AML agent built on a different stack, and you can't see its code. How do they talk?
+
 - **What it is:** A2A (Agent2Agent) is an open protocol for one agent to discover another and delegate work to it — even one built by another team, vendor or framework. Agents stay black boxes to each other.
 - **Why it exists:** MCP connects an agent to *tools*. But a bank's KYC agent and a vendor's AML (anti-money-laundering) agent, built on different stacks, need a common way to hand over *tasks* and get results back.
 - **Picture it:** Inter-bank NEFT. Your bank doesn't see inside the other bank; it sends a standard message, gets status updates, and receives a confirmation.
@@ -371,9 +444,18 @@ sequenceDiagram
 
 > **Fun fact:** Google announced A2A in April 2025 with 50+ partners, and handed it to the Linux Foundation about two months later — very fast by standards-body speed.
 
+> **Quick check:**
+> 1. Where does a client find out what an A2A agent can do?
+> 2. True or false: A2A is the right fit for a fast "get balance" lookup — why?
+> 3. The vendor's AML agent needs the customer's DOB mid-task. Which state does the task enter?
+
+> **Answers:** 1. Its Agent Card at `/.well-known/agent-card.json`. 2. False — that's a tool call (MCP); A2A is for tasks with a lifecycle. 3. `input-required`.
+
 ## C10. MCP vs A2A vs plain function calling
 
 `★★★ Must-know`
+> **Think first:** "Get balance" and "run a full AML check on this customer" — would you connect both the same way?
+
 - **What it is:** Three layers people mix up. **Function calling** = how *one model* asks *your code* to run a function. **MCP** = a standard way for an *app* to plug into *tool and data servers*. **A2A** = a standard way for *agents* to delegate *tasks* to other agents.
 - **Why it exists:** Each solves a different boundary: inside one app, app-to-tools, and agent-to-agent across teams or vendors.
 - **Picture it:** In a restaurant, the chef asks the helper for onions (function call). The kitchen orders from standard suppliers (MCP). One restaurant subcontracts a catering order to another restaurant (A2A).
@@ -399,9 +481,18 @@ flowchart TD
 
 **Real use case:** An insurer's claims agent uses MCP for its own document tools, and A2A to ask a partner garage's agent for a repair estimate. **Example:** "Get balance" → MCP tool (milliseconds, stateless). "Run a full AML check on this customer" → A2A task (minutes, has states, needs updates).
 
+> **Quick check:**
+> 1. One line each: what do function calling, MCP and A2A connect?
+> 2. True or false: MCP replaces function calling — why?
+> 3. A partner garage's agent must send back a repair estimate. MCP or A2A?
+
+> **Answers:** 1. Model ↔ your code; app ↔ tool/data servers; agent ↔ agent. 2. False — they stack: the host turns function calls into MCP `tools/call`. 3. A2A — you delegate a task to another org's agent.
+
 ## C11. Framework landscape and how to choose
 
 `★★★ Must-know`
+> **Think first:** A BFSI client is all-in on Azure and your team writes TypeScript. Which framework do you pick, and how do you avoid lock-in?
+
 - **What it is:** The libraries and platforms used to build agents — from low-level graph runtimes to managed cloud services.
 - **Why it exists:** Nobody wants to rewrite loops, checkpoints, tracing and HITL every time. But each framework trades control for speed differently.
 - **Picture it:** Cooking. LangGraph is your own kitchen (full control). CrewAI is a meal kit (fast, some choices made for you). AgentCore or Foundry is a cloud kitchen (they run the infra, you bring the recipe).
@@ -432,9 +523,7 @@ flowchart TD
 
 **How it works — how I choose:** (1) the client's cloud and security rules; (2) the team's language; (3) need for durable state, HITL and audit (favours graph runtimes); (4) observability fit (LangSmith, Langfuse, OTel); (5) exit cost — keep tools behind MCP and business logic in plain functions so the framework is swappable.
 
-**Real use case:** An AI consultancy standardises on LangGraph for custom builds, but uses Microsoft Agent Framework + Foundry when a BFSI client is all-in on Azure. **Example:** the same KYC flow in two stacks — LangGraph.js: 5 nodes + Postgres checkpointer; CrewAI Flow: `@start` → `@listen` steps with typed state. The tools are the same MCP servers in both.
-
-**From my projects:** I build with LangGraph.js / custom TypeScript DAGs and the `@anthropic-ai/sdk`, `openai` and Vercel `ai` SDKs — the concepts map one-to-one to the Python frameworks in the JD.
+**Real use case:** An AI consultancy standardises on LangGraph for custom builds, but uses Microsoft Agent Framework + Foundry when a BFSI client is all-in on Azure. **Example:** the same KYC flow in two stacks — LangGraph.js: 5 nodes + Postgres checkpointer; CrewAI Flow: `@start` → `@listen` steps with typed state. The tools are the same MCP servers in both. **From my projects:** I build with LangGraph.js / custom TypeScript DAGs and the `@anthropic-ai/sdk`, `openai` and Vercel `ai` SDKs — the concepts map one-to-one to the Python frameworks in the JD.
 
 **Bridge (JD extras — non-JS frameworks), mapped to what you already know:**
 - **CrewAI (Python):** `Agent(role, goal, tools)` + `Task` → a `Crew` run `sequential` or `hierarchical` ≈ pipeline (C3) or supervisor (C2). **Flows** (`@start`, `@listen`, typed state) ≈ a LangGraph state graph.
@@ -443,6 +532,15 @@ flowchart TD
 - **OpenAI Agents SDK (Python, JS/TS):** agents + **handoffs** + guardrails + sessions ≈ the handoff pattern (C4).
 
 > **Real interview moment:** AI consultancies often say "our accelerators are on CrewAI / AutoGen — you've used LangGraph. Can you work with it?" They are checking whether you know concepts or only one library. See Q11.
+
+> **Quick check:**
+> 1. What are the first two questions when picking a framework?
+> 2. True or false: Microsoft Agent Framework is the successor to AutoGen + Semantic Kernel — why does it matter?
+> 3. How do you keep the framework swappable?
+
+> **Answers:** 1. The client's cloud and security rules; the team's language. 2. True — AutoGen/SK are in maintenance mode, so new Azure work starts on Agent Framework. 3. Tools behind MCP; business logic in plain functions.
+
+> **Draw from memory:** the multi-agent big picture. Must show: orchestrator owning the budget, shared typed state, 3 workers, MCP servers, an A2A remote agent, the HITL gate. Check against the big-picture diagram at the top of this chapter.
 
 ---
 

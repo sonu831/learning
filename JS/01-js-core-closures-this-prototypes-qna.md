@@ -12,8 +12,10 @@
 
 ## C1. Event loop
 
+> **Think first:** Your Alkami account page parses a 5 MB JSON on one click, and the loading spinner stops moving. Why does it freeze?
+
 - **What it is:** JS runs on one thread. The event loop decides *what runs next* once the current code finishes.
-- **Why we need it:** Without it, one slow network call would freeze the page. Slow work waits outside and comes back as a callback.
+- **Why we need it:** Otherwise one slow network call would freeze the page. Slow work waits outside and comes back as a callback.
 - **Picture it:** One bank cashier. The current customer finishes (call stack). Then *all* priority-token holders go (microtasks). The hall display refreshes (paint). Then *one* normal token is called (macrotask).
 
 ```mermaid
@@ -24,27 +26,39 @@ flowchart LR
   D --> A
 ```
 
-**How it works:** Sync code runs to completion. `await` splits a function — the rest becomes a microtask. After every task the *whole* microtask queue drains, even microtasks added while draining. The browser paints about every 16.6 ms (60 Hz); `requestAnimationFrame` (rAF) runs just before paint. Tasks over 50 ms block typing — split them (`setTimeout`, `scheduler.yield()`) or use a Web Worker.
+**How it works:** Sync code runs to completion. `await` splits a function — the rest becomes a microtask. After every task the *whole* microtask queue drains, even new ones. Paint comes about every 16.6 ms (60 Hz); `requestAnimationFrame` (rAF) runs just before it. Tasks over 50 ms block typing — split them (`setTimeout`, `scheduler.yield()`) or use a Web Worker.
 
-**Example (the classic puzzle):**
+> **Predict the output:** (the classic puzzle) Tag each line sync, micro or macro first.
+
 ```js
 console.log('1');
 setTimeout(() => console.log('2'), 0);
 Promise.resolve().then(() => console.log('3'));
 queueMicrotask(() => console.log('4'));
 (async () => { console.log('5'); await null; console.log('6'); })();
-console.log('7'); // Output: 1 5 7 3 4 6 2
+console.log('7');
 ```
+
+> **Answers:** `1 5 7 3 4 6 2` — sync lines 1, 5, 7 first; then microtasks in queue order: 3, 4, and 6 (the code after `await`); the timer 2 comes last.
 
 - **Real use case:** A sale countdown freezes while a huge JSON is parsed in one go; chunking gives paint and clicks a turn.
 - **From my projects:** In a TELUS-style translation UI, I'd append streamed text in small chunks so the UI keeps painting. Node's loop: [Node.js internals](../nodejs/01-nodejs-internals-eventloop-streams.md).
 
-> **Real interview moment:** In many Indian service and GCC first rounds, candidates get a `setTimeout`/`Promise`/`async` snippet in a shared editor and must write the output. The usual follow-up: "why?" and then "what changes in Node with `process.nextTick`?".
+> **Real interview moment:** Many Indian service and GCC first rounds paste a `setTimeout`/`Promise`/`async` snippet and ask for the output. Follow-ups: "why?", then "what changes in Node with `process.nextTick`?".
+
+> **Quick check:**
+> 1. After one task finishes, how many microtasks run before the next paint?
+> 2. True or false: `setTimeout(fn, 0)` runs before a `.then` callback — why?
+> 3. A 2-second loop freezes typing in your Fuel-ix UI. Name two fixes.
+
+> **Answers:** 1. All of them, even ones added while draining. 2. False — `.then` is a microtask; the timer is a macrotask and waits. 3. Chunk it (`setTimeout` / `scheduler.yield()`) or move it to a Web Worker.
 
 ## C2. Scope, hoisting, TDZ and closures
 
+> **Think first:** A debounced search box on a bank's customer page — how does each keystroke "remember" the same timer, with no global variable?
+
 - **What it is:** Scope = where a variable is visible. Hoisting = declarations are registered before code runs. A closure = a function that remembers the variables around it when it was created.
-- **Why we need it:** Closures give private state without classes (counters, caches, debounce timers). The TDZ (Temporal Dead Zone) catches "used before declared" bugs instead of a silent `undefined`.
+- **Why we need it:** Closures give private state without classes (counters, caches, timers). The TDZ (Temporal Dead Zone) turns "used before declared" into an error, not a silent `undefined`.
 - **Picture it:** A dabbawala's tiffin. The function leaves home, but the tiffin (outer variables) travels with it and can be opened later.
 
 ```mermaid
@@ -56,18 +70,30 @@ flowchart LR
 
 **How it works:** `var` is function-scoped, hoisted as `undefined`. `let`/`const` are block-scoped, hoisted but uninitialised until their line (TDZ → `ReferenceError`). `const` stops re-assignment, not mutation. Function declarations hoist fully; expressions do not. Leak trap: a closure held by `setInterval` or a window listener keeps big data alive until you clear it.
 
-**Example:**
+> **Predict the output:** (run each line on its own — hoisting, then a closure in a loop with `var` vs `let`)
+
 ```js
-console.log(a); var a = 1;  // undefined (var hoisted)
-console.log(b); let b = 2;  // ReferenceError (TDZ)
-for (var i = 0; i < 3; i++) setTimeout(() => console.log(i)); // 3 3 3
-for (let j = 0; j < 3; j++) setTimeout(() => console.log(j)); // 0 1 2
+console.log(a); var a = 1;                                     // line 1
+console.log(b); let b = 2;                                     // line 2
+for (var i = 0; i < 3; i++) setTimeout(() => console.log(i)); // line 3
+for (let j = 0; j < 3; j++) setTimeout(() => console.log(j)); // line 4
 ```
+
+> **Answers:** 1. `undefined` (var hoisted). 2. `ReferenceError` (TDZ). 3. `3 3 3` — one shared function-scoped `i`. 4. `0 1 2` — `let` makes a new binding per iteration.
 
 - **Real use case:** A per-user rate-limit counter or memo cache inside a closure — no globals, nobody else can touch it.
 - **From my projects:** The Fuel-ix AI usage analytics filters used debounced handlers, each closure keeping its own timer.
 
+> **Quick check:**
+> 1. In one line, what is a closure?
+> 2. True or false: `let` and `const` are not hoisted — why?
+> 3. A closure in a window `scroll` listener holds a 50 MB report. How do you free it?
+
+> **Answers:** 1. A function plus the outer variables it captured. 2. False — they are hoisted but stay in the TDZ till their line. 3. Remove the listener (cleanup); then GC can free the data.
+
 ## C3. `this`, prototypes and classes
+
+> **Think first:** You pass `onClick={account.save}` and inside `save`, `this` is `undefined`. Who "called" the function?
 
 - **What it is:** `this` is decided by *how* a function is called (arrows excepted). Prototypes are parent links objects use to share methods; `class` is cleaner syntax on top.
 - **Why we need it:** One method on the prototype is shared by 10,000 objects instead of 10,000 copies.
@@ -84,25 +110,40 @@ flowchart TD
 
 **How it works:** Priority: `new` > `bind/call/apply` > `obj.method()` > plain call. Property lookup walks `obj → prototype → … → Object.prototype → null`. `class B extends A` wires the chain; `super()` must run before `this`. Class bodies are always strict.
 
-**Example:**
+> **Predict the output:** (`this` binding, strict mode)
+
 ```js
 const user = { name: 'Asha', hi() { return this.name; } };
 const f = user.hi;
-user.hi();                 // 'Asha'
-f.call({ name: 'Ravi' });  // 'Ravi'; plain f() -> TypeError in strict mode
-class Account { deposit() {} }
-Object.getPrototypeOf(new Account()) === Account.prototype; // true
+console.log(user.hi());                // A
+console.log(f.call({ name: 'Ravi' })); // B
+const arrow = { name: 'Om', hi: () => this?.name };
+console.log(arrow.hi());               // C (module top level)
+console.log(f());                      // D
 ```
+
+> **Answers:** A `'Asha'` (left of the dot). B `'Ravi'` (`call` sets `this`). C `undefined` — arrows take the outer `this`. D `TypeError` — plain call, `this` is `undefined`.
+
+Prototype link: for `class Account { deposit() {} }`, `Object.getPrototypeOf(new Account()) === Account.prototype` is `true`.
 
 - **Real use case:** `onClick={user.save}` loses `this`; fix with `() => user.save()` or `bind`.
 - **From my projects:** In the Cvent first React migration, class components needed `this.handle = this.handle.bind(this)` — a common bug before hooks.
 
 > **Fun fact:** Brendan Eich wrote the first version of JavaScript at Netscape in about 10 days in May 1995.
 
+> **Quick check:**
+> 1. Put these in priority order: plain call, `new`, `obj.fn()`, `bind`.
+> 2. True or false: an arrow function is a good object method when it uses `this` — why?
+> 3. 10,000 `Account` objects need `deposit()`. Where should the method live?
+
+> **Answers:** 1. `new` > `bind` > `obj.fn()` > plain call. 2. False — an arrow has no own `this`; it uses the outer one. 3. Once on `Account.prototype` (a `class` method), shared by all.
+
 ## C4. Promises and async/await
 
+> **Think first:** A banking dashboard calls accounts, offers and alerts APIs. The offers API is down. Should the whole page go blank?
+
 - **What it is:** A Promise is an IOU for a future value: pending → fulfilled or rejected. `async/await` is a cleaner way to write `.then` chains.
-- **Why we need it:** Callbacks nested five deep ("callback hell") are hard to read and lose errors. Promises give one `catch` path and easy combining.
+- **Why we need it:** Deeply nested callbacks ("callback hell") are hard to read and lose errors. Promises give one `catch` path and easy combining.
 - **Picture it:** A Swiggy order ID. You get it now; food comes later, or the order is cancelled.
 
 ```mermaid
@@ -125,7 +166,16 @@ async function loadDashboard(api) {
 - **Real use case:** A banking dashboard uses `allSettled` so a failed offers API does not blank the page.
 - **From my projects:** On the Alkami banking platform, independent widgets load in parallel so one slow API does not hold the rest.
 
+> **Quick check:**
+> 1. Which combinator gives the first *success* and ignores failures?
+> 2. True or false: `arr.forEach(async x => await save(x))` waits for every save — why?
+> 3. Five independent API calls are awaited one by one in a loop. How do you speed it up?
+
+> **Answers:** 1. `Promise.any`. 2. False — `forEach` ignores the returned promises; use `for...of` or `Promise.all(arr.map(...))`. 3. Start them together and `await Promise.all([...])`.
+
 ## C5. Equality, coercion and copying
+
+> **Think first:** You copy a loan form with `{ ...form }`, change the city, and the original form changes too. Why?
 
 - **What it is:** `===` compares type and value. `==` converts types first (coercion). A shallow copy copies one level; a deep copy copies every level.
 - **Why we need it:** Most "weird JS" bugs are silent coercion, or nested objects still shared after a shallow copy.
@@ -153,7 +203,16 @@ const d = structuredClone(a); d.addr.city = 'Goa';  // a is safe
 
 > **Fun fact:** `typeof null === 'object'` is a bug from the very first JS engine. A 2013 proposal to fix it was dropped because it would break existing websites.
 
+> **Quick check:**
+> 1. What does `'5' - 2` give, and why?
+> 2. True or false: `JSON.parse(JSON.stringify(x))` keeps a `Date` as a `Date` — why?
+> 3. You need a safe deep copy of a nested object with a `Map`. Which API?
+
+> **Answers:** 1. `3` — `-` turns the string into a number. 2. False — the `Date` becomes a string (and `undefined` is dropped). 3. `structuredClone`.
+
 ## C6. Higher-order functions, currying, debounce, throttle
+
+> **Think first:** A customer types "Sharma" into a search box. How many API calls should go out — six or one?
 
 - **What it is:** A higher-order function (HOF) takes or returns a function. Currying turns `f(a, b)` into `f(a)(b)`. Debounce runs *after* calls stop; throttle runs *at most once* per interval.
 - **Why we need it:** A search box would hit the API on every key; scroll fires 100 times a second. Debounce and throttle cut that load.
@@ -185,7 +244,16 @@ const sum = (a) => (b) => (b === undefined ? a : sum(a + b)); // sum(1)(2)(3)() 
 
 > **Real interview moment:** "Write debounce" is one of the most common live-coding asks in Indian frontend rounds. Candidates report the next step is "add a `leading` option" or "add `cancel()`".
 
+> **Quick check:**
+> 1. Debounce or throttle for a window `resize` handler that updates a chart?
+> 2. True or false: debounce runs the first call straight away — why?
+> 3. What does `sum(1)(2)(3)()` return with the curried `sum` above?
+
+> **Answers:** 1. Throttle — at most once per window while resizing. 2. False — default (trailing) debounce runs only after calls stop. 3. `6`.
+
 ## C7. Collections and modules
+
+> **Think first:** Your TELUS Chrome extension caches data per DOM node, and the host page keeps deleting nodes. Will your cache leak?
 
 - **What it is:** `Map`/`Set` are keyed collections; `WeakMap`/`WeakSet` hold object keys *weakly*. ES Modules (ESM, `import`) and CommonJS (CJS, `require`) are the two module systems.
 - **Why we need it:** A `Map` keyed by DOM nodes keeps them alive forever; `WeakMap` lets garbage collection (GC) clean up. ESM's static imports allow tree-shaking (dropping unused code).
@@ -197,7 +265,7 @@ flowchart TD
   A -->|No| C["Map: any key, ordered, has size"]
 ```
 
-**How it works:** `Map` beats a plain object for any key type, insertion order, `size` and no prototype clashes. `WeakMap` keys must be objects. ESM is parsed before running and supports top-level `await`; CJS loads synchronously at runtime. `WeakMap` also tracks visited objects in `deepClone` (Q10). `Proxy` intercepts `get`/`set` (Vue 3, MobX); forward with `Reflect.get(target, prop, receiver)` so getters keep the right `this`.
+**How it works:** `Map` beats a plain object: any key type, insertion order, `size`, no prototype clashes. `WeakMap` keys must be objects (it also tracks visited objects in `deepClone`, Q10). ESM is parsed before running and supports top-level `await`; CJS loads synchronously at runtime. `Proxy` intercepts `get`/`set` (Vue 3, MobX); forward with `Reflect.get(target, prop, receiver)` so getters keep the right `this`.
 
 **Example:**
 ```js
@@ -209,6 +277,15 @@ el = null; // entry is now collectable, no leak
 
 - **Real use case:** Cache layout per DOM node in a `WeakMap`; when the node goes, the entry goes.
 - **From my projects:** In the TELUS MV3 Chrome extension, per-node state for injected UI suits a `WeakMap`, as host pages remove nodes freely.
+
+> **Quick check:**
+> 1. Name two things a `Map` gives you that a plain object does not.
+> 2. True or false: you can loop over a `WeakMap` — why?
+> 3. Your bundle ships unused lodash helpers. Which module system lets the bundler drop them?
+
+> **Answers:** 1. Any key type, insertion order, `size` (and no prototype clashes). 2. False — it is not iterable, so GC can remove keys any time. 3. ESM — static `import` allows tree-shaking.
+
+> **Draw from memory:** The event loop cycle. Must show: call stack, microtask queue (then / await), rAF + paint, one macrotask (timer / click), the loop back. Check against the diagram in C1.
 
 # Part B — Interview questions
 

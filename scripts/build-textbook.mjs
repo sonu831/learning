@@ -190,6 +190,49 @@ function linkChapters(html, relPath) {
  * Their full answers stay in the markdown and the full HTML edition.
  */
 const COMPACT_MUST_AT = 65;
+/**
+ * Print: lift every "> **Answers:** …" blockquote out of the flow and list them in an
+ * answer key at the end of the chapter (so the reader tries first, checks later).
+ */
+function moveAnswersToKey(md) {
+  const lines = md.split('\n');
+  const out = [];
+  const key = [];
+  let fence = false;
+  let current = '';
+  let folded = false;
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    if (/^\s*(```|~~~)/.test(line)) fence = !fence;
+    if (!fence) {
+      const h = line.match(/^#{2,3}\s+((?:C|Q|S)\d+[a-z]?|Grill\b[^\n]*|Drill\s*\d+)/);
+      if (h) current = h[1].replace(/^Grill:?\s*/, 'Grill: ').slice(0, 40);
+      // Print: fold a "Quick check:" numbered list into one line (saves ~3 lines per concept)
+      const qc = line.match(/^>\s*\*\*(Quick check[^*]*?):?\*\*:?\s*$/);
+      if (qc && /^>\s*1[.)]\s/.test(lines[i + 1] || '')) {
+        const items = [];
+        while (/^>\s*\d+[.)]\s/.test(lines[i + 1] || '')) items.push(lines[++i].replace(/^>\s*\d+[.)]\s*/, ''));
+        const nums = ['①', '②', '③', '④', '⑤', '⑥'];
+        out.push(`> **${qc[1]}:** ` + items.map((q, k) => `${nums[k] || k + 1 + '.'} ${q}`).join(' &nbsp;') + ' <span class="see-key-inline">→ key</span>');
+        folded = true;
+        continue;
+      }
+      if (/^>\s*\*\*Answers?\b[^*]*:\*\*/.test(line)) {
+        const block = [];
+        while (i < lines.length && /^>/.test(lines[i])) block.push(lines[i++].replace(/^>\s?/, ''));
+        i--;
+        key.push(`- **${current || 'Check'}:** ` + block.join(' ').replace(/^\*\*Answers?\b[^*]*:\*\*\s*/, ''));
+        if (!folded) out.push('<p class="see-key">Answers: answer key at the end of this chapter.</p>');
+        folded = false;
+        continue;
+      }
+    }
+    out.push(line);
+  }
+  if (key.length) out.push('', '## Answer key — quick checks', '', '<div class="answer-key">', '', ...key, '', '</div>');
+  return out.join('\n');
+}
+
 function compactMarkdown(md) {
   const lines = md.split('\n');
   const out = [];
@@ -207,7 +250,7 @@ function compactMarkdown(md) {
         continue;
       }
       // Revision tables and the by-chapter bank list live in the HTML edition only.
-      if (/^##\s+(Quick revision|\d+\. Should-know and good-to-know)/i.test(line)) {
+      if (/^##\s+(Quick revision|\d+\. Should-know and good-to-know)/i.test(line) && !/Answer key/.test(line)) {
         out.push('<p class="compact-note">' + line.replace(/^#+\s*/, '') + ': see the HTML edition.</p>');
         skipping = true;
         continue;
@@ -253,8 +296,14 @@ function readChapterAsHtml(relPath) {
       html
         .replace(/<blockquote>\s*<p><strong>Fun fact:<\/strong>/g, '<blockquote class="callout callout-fun"><p><strong>Fun fact:</strong>')
         .replace(/<blockquote>\s*<p><strong>Real interview moment:<\/strong>/g, '<blockquote class="callout callout-real"><p><strong>Real interview moment:</strong>')
-        .replace(/<blockquote>\s*<p><strong>Say it\b/g, '<blockquote class="callout callout-say"><p><strong>Say it');
-    const source = state.compact ? compactMarkdown(cleaned) : cleaned;
+        .replace(/<blockquote>\s*<p><strong>Say it\b/g, '<blockquote class="callout callout-say"><p><strong>Say it')
+        .replace(/<blockquote>\s*<p><strong>Think first:<\/strong>/g, '<blockquote class="callout callout-think"><p><strong>Think first:</strong>')
+        .replace(/<blockquote>\s*<p><strong>(Quick check|Predict the output|Spot the bug)([^<]*):<\/strong>/g, '<blockquote class="callout callout-check"><p><strong>$1$2:</strong>')
+        .replace(/<blockquote>\s*<p><strong>Draw from memory:<\/strong>/g, '<blockquote class="callout callout-draw"><p><strong>Draw from memory:</strong>')
+        // Full HTML edition: answers hidden until clicked
+        .replace(/<blockquote>\s*<p><strong>(Answers?)\b([^<]*):<\/strong>([\s\S]*?)<\/blockquote>/g,
+          '<details class="answers"><summary>Show answers</summary><p>$3</details>');
+    const source = state.compact ? moveAnswersToKey(compactMarkdown(cleaned)) : cleaned;
     const labelLines = cleaned.split('\n').filter((l) => l.includes('★★★ Must-know') && /Asked ~\d+/.test(l));
     const mustKnow = labelLines.length;
     const topCount = labelLines.filter((l) => Number((l.match(/Asked ~(\d+)/) || [])[1]) >= PRIO_TOP_THRESHOLD).length;
@@ -447,7 +496,7 @@ h4 { font-size: 10.4pt; margin: 8px 0 3px; }
 p, ul, ol { margin: 4px 0; }
 ul, ol { padding-left: 18px; }
 li { margin: 1.5px 0; }
-blockquote { margin: 6px 0; padding: 5px 10px; border-left: 3px solid #2563eb; background: #f8fafc; color: #1f2937; break-inside: avoid; }
+blockquote { margin: 4px 0; padding: 3px 9px; border-left: 3px solid #2563eb; background: #f8fafc; color: #1f2937; break-inside: avoid; }
 table { width: 100%; border-collapse: collapse; margin: 6px 0; font-size: 9pt; }
 tr { break-inside: avoid; }
 th, td { border: 1px solid #94a3b8; padding: 3px 5px; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
@@ -462,6 +511,16 @@ pre.code-block code { background: transparent; padding: 0; font-size: inherit; }
 .callout-fun { border: 1.5px dashed #7c3aed; border-left: 5px solid #7c3aed; background: #faf5ff; }
 .callout-real { border: 1.5px solid #0891b2; border-left: 5px double #0891b2; background: #ecfeff; }
 .callout-say { border: 1px solid #94a3b8; border-left: 5px solid #1d4ed8; background: #f8fafc; }
+.callout-think { border: 1.5px solid #d97706; border-left: 5px solid #d97706; background: #fffbeb; font-size: 8.8pt; padding: 2px 8px; }
+.callout-think strong:first-child::before { content: "? "; font-weight: 900; }
+.callout-check { border: 1.5px solid #059669; border-left: 5px solid #059669; background: #f0fdf4; font-size: 8.8pt; padding: 2px 8px; }
+.callout-draw { border: 1.5px dashed #0f172a; border-left: 5px solid #0f172a; background: #fff; }
+.see-key { font-size: 7.4pt; color: #64748b; margin: -2px 0 4px; font-style: italic; }
+.see-key-inline { font-size: 7pt; color: #059669; font-style: italic; white-space: nowrap; }
+.answer-key { column-count: 3; column-gap: 5mm; font-size: 7.4pt; line-height: 1.3; border-top: 1px solid #cbd5e1; padding-top: 3px; }
+.answer-key li { break-inside: avoid; }
+details.answers { border: 1px solid #059669; border-radius: 4px; padding: 3px 8px; margin: 4px 0; font-size: 9pt; }
+details.answers summary { cursor: pointer; color: #047857; font-weight: 700; }
 del { color: #b91c1c; text-decoration: line-through; text-decoration-thickness: 1.5px; }
 .badge { display: inline-block; font-size: 7.4pt; font-weight: 800; letter-spacing: .04em; padding: 0 4px; border-radius: 3px; border: 1.5px solid; vertical-align: middle; }
 .badge-new { color: #065f46; border-color: #059669; background: #ecfdf5; }
@@ -502,6 +561,8 @@ a.map-link, a.ix-row { color: inherit; }
   .mermaid-box.zoom::before { content: "Zoom: wheel or + / -   ·   drag to pan   ·   click or Esc to close";
     position: sticky; top: 0; display: block; background: #0f172a; color: #fff; font: 12px sans-serif; padding: 4px 8px; }
   .pm { display: none; }
+  .practice .callout-say:not(.shown) { filter: blur(5px); cursor: pointer; user-select: none; }
+  .practice .callout-say:not(.shown)::after { content: "Answer aloud first, then click to reveal"; display: block; filter: none; }
 }
 
 /* ---------- Index ---------- */
@@ -574,9 +635,20 @@ ${bodyParts.join('\n')}
   const bar = el('div', 'atl-bar screen-only');
   const input = el('input'); input.placeholder = 'Search questions & concepts…  ( / )';
   const modes = [['all', 'All'], ['must', 'MUST + TOP'], ['top', 'TOP only']];
+  const practice = el('button', '', 'Practice mode');
+  practice.title = 'Hide every Say-it answer until you click it — answer aloud first';
+  practice.addEventListener('click', () => {
+    document.body.classList.toggle('practice');
+    practice.classList.toggle('on', document.body.classList.contains('practice'));
+    document.querySelectorAll('.callout-say.shown').forEach((n) => n.classList.remove('shown'));
+  });
+  document.addEventListener('click', (e) => {
+    const say = e.target.closest('.practice .callout-say');
+    if (say) say.classList.add('shown');
+  });
   const btns = modes.map(([m, label]) => { const b = el('button', m === 'all' ? 'on' : '', label); b.dataset.mode = m; return b; });
   const count = el('span', 'atl-count');
-  bar.append(input, ...btns, count);
+  bar.append(input, ...btns, practice, count);
   const results = el('div', 'atl-results screen-only');
   const side = el('nav', 'atl-side screen-only');
   side.append(Object.assign(el('a', '', '🗺 Topic Map'), { href: '#MAP' }), Object.assign(el('a', '', '📑 Contents'), { href: '#TOC' }));
@@ -667,11 +739,11 @@ ${bodyParts.join('\n')}
       themeVariables: { fontSize: '13px' }, flowchart: { htmlLabels: false, useMaxWidth: true, nodeSpacing: 30, rankSpacing: 32, padding: 6 }, sequence: { useMaxWidth: true, actorMargin: 30, messageMargin: 24 } });
     // Fit every diagram to the A4 text block (~180 mm wide, max ~66 mm tall):
     // for flowcharts, try both directions and keep the one with the bigger text.
-    const MAX_W = 180, MAX_H = 66, PX = 0.2646; // mm per CSS px
+    const MAX_W = 180, MAX_H = 56, PX = 0.2646; // mm per CSS px
     const scaleOf = (svg) => {
       const vb = svg.viewBox && svg.viewBox.baseVal;
       if (!vb || !vb.width) return { s: 0 };
-      const s = Math.min(MAX_W / (vb.width * PX), MAX_H / (vb.height * PX), 1.4);
+      const s = Math.min(MAX_W / (vb.width * PX), MAX_H / (vb.height * PX), 1.1);
       return { s, w: vb.width * PX * s, h: vb.height * PX * s };
     };
     const fit = (svg) => {
