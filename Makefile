@@ -7,6 +7,8 @@ SOURCE_FILES := \
 	PRD.md \
 	profile/resume-profile.json \
 	scripts/build-textbook.mjs \
+	scripts/book-parts.mjs \
+	scripts/build-question-bank.mjs \
 	scripts/sync-profile-and-tags.mjs \
 	$(wildcard JS/*.md JS/*.js) \
 	$(wildcard react/*.md) \

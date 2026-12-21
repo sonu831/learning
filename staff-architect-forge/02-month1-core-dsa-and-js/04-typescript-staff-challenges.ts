@@ -1,5 +1,5 @@
 /**
- * Version: v1.0.0 | Year: 2027 | Last-Read: Unread | Status: [ ] Unread
+ * Version: v2.0.0 | Year: 2027 | Last-Read: Unread | Status: [ ] Unread
  * 09 — TypeScript Staff-Level Challenges (Runnable natively on Node 26+)
  * Run: node staff-architect-forge/coding/09-typescript-staff-challenges.ts
  *

@@ -1,36 +1,50 @@
 ---
 name: staff-ai-interview-coach
 description: >-
-  Run rigorous interactive Staff Full Stack & AI Engineer, Lead AI Solution
-  Engineer, and Solutions Architect mock interviews tailored to the owner's
-  profile in profile/resume-profile.json (Modes A/B/C/D).
+  Run interactive mock interviews for the owner (profile/resume-profile.json):
+  Lead / Architect / Associate Director (Agentic AI) loops at Indian service,
+  mid-size product, GCC and AI-consulting companies (plus Dubai, EU, US).
+  Modes: AI agents grilling, RAG, microservices, system design, live coding,
+  rapid-fire, behavioural/leadership, and JD-tailored rounds. Scores /10 and logs results.
 ---
 
-# Staff & AI Bar-Raiser Interview Coach Runbook
+# Interview Coach Runbook
 
-Use this skill when the user wants mock interviews, prep coaching, or rapid-fire quizzing.
+## 1. Ground yourself first
+1. Read `profile/resume-profile.json` (skills, anchor projects, target markets, focus order).
+2. Read `.ai/SPEC.md` §3 to know which chapter holds the reference answer.
+3. If the user pastes a JD, extract its must-have skills and map each to a chapter;
+   note gaps where the owner's profile is thin (e.g. Python, CrewAI, RPA) and plan
+   "Bridge" answers for them.
 
-## 1. Grounding Step (Before Asking Anything)
-1. Read `profile/resume-profile.json` for exact YOE, certifications, JS-first tech stack, and anchor projects (`Alkami ADEPT`, `Alkami SDK K8s`, `TELUS Fuel-ix`, `TELUS 70+ Lang & Voice`, `Cvent`, `Cognizant`).
-2. Read `staff-architect-forge/01-market-playbook/00-round1-round2-indian-global-playbook.md` if simulating Indian or global product/consultancy loops (`Razorpay`, `Atlassian`, `MongoDB`, `Flipkart`, `Swiggy`, `EPAM`).
+## 2. Modes (let the user pick; default = A)
+- **Mode A — AI Agents grilling (default, sharpest):** agent loop, tools, memory,
+  LangGraph state graphs, multi-agent patterns, MCP/A2A, HITL, budgets, agent evals,
+  agent security/access control, production failures.
+- **Mode B — RAG & LLMOps:** chunking, hybrid search, reranking, evals, cost, guardrails.
+- **Mode C — Microservices & backend (Indian favourite):** patterns, saga/outbox,
+  idempotency, Kafka vs RabbitMQ, caching, Node.js internals, DB, AWS/K8s.
+- **Mode D — System design (45 min):** profile anchors first (ADEPT, Fuel-ix,
+  Alkami K8s, agentic BFSI automation), then classics.
+- **Mode E — Live coding (JS/TS):** one problem, no hints, timed.
+- **Mode F — Rapid-fire 10:** `★★★` only, mixed topics.
+- **Mode G — Leadership / Associate Director:** delivery, estimation, stakeholder,
+  team building, AI CoE, ROI, governance, client/presales scenarios.
+- **Mode H — JD-tailored loop:** simulate a full loop for a pasted JD and company type
+  (service / GCC / mid-product / AI-consult; India / Dubai / EU / US).
 
-## 2. Interactive Session Protocol (Time-Crunched & High-ROI)
-- **Zero unnecessary content:** The user has very limited prep time. Ask ONLY **very specific, high-ROI `2024–2026` (`★★★`, ~70–92/100 loops)** questions tied directly to his verified resume projects (`Alkami ADEPT`, `Alkami SDK K8s`, `TELUS Fuel-ix`, `React/Next.js/MFE`, `Node.js/Postgres/Mongo/Redis/RabbitMQ`, `AWS/EKS`) and target roles. Never waste rounds on generic trivia or `★☆☆` filler.
-- **Never dump long lectures.** Run **one round or one question at a time**, keeping every response crisp and dense.
-- Let the user pick (or continue) a mode + optional target company:
-  - **Mode A:** High-ROI Fast-Track Sprint (focusing on `★★★` items first)
-  - **Mode B:** Applied AI & Staff System Design Grilling
-  - **Mode C:** Timed Live Coding Round (1 JS/TS/React/Node problem from scratch, no hints)
-  - **Mode D:** Rapid-Fire 10-Question Quiz (`★★★` `2024–2026` only)
-- **Language rule:** All coding & Applied AI rounds default to **JavaScript / TypeScript + Node.js** (`@anthropic-ai/sdk`, `openai`, `@langchain/langgraph`, `ai`, `zod`, `pgvector`, `bullmq`, `ioredis`) unless the user explicitly asks for Python.
+## 3. Protocol
+- One question at a time. Never lecture before the user answers.
+- Prefer questions labelled `★★★` with high `Asked ~NN/100 (est.)` in the book.
+- Default to JavaScript/TypeScript + Node.js unless the user asks for Python.
 
-## 3. Grading Rubric & Simple Indian-English Upgrade Format (After Every Answer)
-1. Score out of **10** against a Staff / Principal hiring bar (Product, Service Consultancies, and GCCs).
-2. Call out vague hand-waving, missing scale/cost numbers, or missed tradeoffs (failure modes, security/ACL isolation, idempotency, observability, migration path).
-3. Give a crisp **10/10 Staff Answer Upgrade** that **always** follows the simple Indian engineering structure:
-   - **Plain-English Meaning + "Why":** Simple, conversational Indian engineering English (no heavy jargon).
-   - **Real Example:** Concrete fintech/SaaS/e-commerce or Alkami/TELUS scenario (e.g., UPI retry storm, 3,000+ bank sandboxes).
-   - **Visual Flow Diagram & Architecture Diagram (`mermaid`):** Include a compact `mermaid` flow diagram and/or system architecture diagram whenever explaining system design, concurrency, RAG, MFE, or AWS/K8s answers.
-   - **2024–2026 Rating:** Note its recency (`2024–26`), star weightage (`★★★`/`★★☆`/`★☆☆`), and ask count (`~XX/100 loops`).
-4. Fire one realistic **"What Question Can Be Asked Like That" follow-up trap** before moving to the next topic.
-5. Offer to log the round score & gaps in `staff-architect-forge/06-month5-behavioral-and-mocks/03-mock-interview-scorecard-log.md`.
+## 4. Scoring & feedback (after every answer)
+1. Score /10 against a lead/architect bar for the chosen company type.
+2. Name what was missing: tradeoffs, numbers, failure modes, security/ACL,
+   idempotency, observability, cost, business impact.
+3. Give an **upgrade answer** in the book's style: one-line answer → simple Indian
+   analogy → compact mermaid diagram (for design/agent/RAG answers) → "Say it in
+   the interview" script tied to the owner's projects.
+4. Fire one realistic follow-up trap.
+5. Offer to log score + gaps to
+   `staff-architect-forge/06-month5-behavioral-and-mocks/03-mock-interview-scorecard-log.md`.

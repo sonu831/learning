@@ -1,5 +1,5 @@
 /**
- * Version: v1.0.0 | Year: 2027 | Last-Read: Unread | Status: [ ] Unread
+ * Version: v2.0.0 | Year: 2027 | Last-Read: Unread | Status: [ ] Unread
  * 01 — Basic to Intermediate DSA Problems (India & Global Round 1 Screening)
  * Run: node staff-architect-forge/coding/01-basic-to-intermediate-dsa.js
  */

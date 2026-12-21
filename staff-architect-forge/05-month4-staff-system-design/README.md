@@ -1,4 +1,4 @@
-# 05 — Month 4: Staff System Design Blueprints
+# 05 — System Design Blueprints
 
 [Root README](../../README.md) | [Forge Hub](../README.md) | [System Design Framework](../../system-design/README.md)
 
@@ -15,6 +15,7 @@
 | 8 | [08-realtime-notifications-and-activity-feed.md](./08-realtime-notifications-and-activity-feed.md) | Scale HLD | Bulkhead Priority Queues, SSE Gateway & Fanout-on-Write/Read |
 | 9 | [09-distributed-webhook-and-job-scheduler.md](./09-distributed-webhook-and-job-scheduler.md) | Fintech / n8n | Fair-Share Queues, Redis ZSET Delay Wheel, Per-Endpoint Circuit Breaker & SSRF |
 | 10 | [10-scalable-autocomplete-and-hybrid-search.md](./10-scalable-autocomplete-and-hybrid-search.md) | AI Search HLD | Precomputed Top-K Trie Shards + BM25/Vector RRF Hybrid Search |
+| 11 | [11-agentic-loan-kyc-automation-bfsi.md](./11-agentic-loan-kyc-automation-bfsi.md) | Agentic AI / BFSI | Agentic loan onboarding: KYC, document AI, underwriting assist, HITL, audit |
 
 ## Source Tree
 ```text
@@ -29,5 +30,6 @@
 ├── 07-url-shortener-and-analytics-pipeline.md
 ├── 08-realtime-notifications-and-activity-feed.md
 ├── 09-distributed-webhook-and-job-scheduler.md
-└── 10-scalable-autocomplete-and-hybrid-search.md
+├── 10-scalable-autocomplete-and-hybrid-search.md
+└── 11-agentic-loan-kyc-automation-bfsi.md
 ```

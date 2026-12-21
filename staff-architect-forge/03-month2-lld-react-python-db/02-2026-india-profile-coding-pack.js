@@ -1,5 +1,5 @@
 /**
- * Version: v1.0.0 | Year: 2027 | Last-Read: Unread | Status: [ ] Unread
+ * Version: v2.0.0 | Year: 2027 | Last-Read: Unread | Status: [ ] Unread
  * 08 — 2026 India Product-to-Service Profile Coding Pack (Runnable)
  * Run: node staff-architect-forge/coding/08-2026-india-profile-coding-pack.js
  *

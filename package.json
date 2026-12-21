@@ -16,14 +16,16 @@
     "test:m2-py": "python3 staff-architect-forge/03-month2-lld-react-python-db/04-python-ai-bridge-drills.py",
     "test:month1": "npm run test:js-core && npm run test:m1-dsa-basic && npm run test:m1-dsa-adv && npm run test:m1-js && npm run test:m1-ts",
     "test:month2": "npm run test:node-core && npm run test:m2-lld && npm run test:m2-india && npm run test:m2-ai-js && npm run test:m2-py",
-    "test": "npm run test:month1 && npm run test:month2",
-    "sync:resume": "node scripts/sync-profile-and-tags.mjs",
+    "test": "npm run test:month1 && npm run test:month2 && npm run lint:book",
+    "lint:book": "node scripts/lint-book.mjs --quiet",
+    "sync:resume": "node scripts/sync-profile-and-tags.mjs && node scripts/build-question-bank.mjs",
     "mark:read": "node scripts/mark-read.mjs",
     "build:book": "npm run sync:resume && node scripts/build-textbook.mjs"
   },
   "devDependencies": {
     "highlight.js": "^11.13.0",
     "marked": "^18.4.2",
-    "mermaid": "^13.0.0"
+    "mermaid": "^13.0.0",
+    "pdfjs-dist": "^5.7.284"
   }
 }

@@ -1,5 +1,5 @@
 /**
- * Version: v1.0.0 | Year: 2027 | Last-Read: Unread | Status: [ ] Unread
+ * Version: v2.0.0 | Year: 2027 | Last-Read: Unread | Status: [ ] Unread
  * 02 — Advanced DSA (Trees, Graphs, Heaps/Intervals & DP)
  * Run: node staff-architect-forge/coding/02-advanced-dsa-trees-graphs-dp.js
  */

@@ -1,0 +1,115 @@
+#!/usr/bin/env node
+/**
+ * Checks every book chapter (PARTS) against the print + template rules in
+ * .agents/skills/atlas-content-author/SKILL.md. Exit code 1 on errors.
+ *
+ *   errors   : missing label line under "## Q…", code line > 90 chars,
+ *              table > 5 columns, mermaid > 12 nodes, dead relative .md link,
+ *              no architecture/flow diagram in the first 30% of a chapter
+ *   warnings : chapter without "Say it" scripts, no fun fact / interview moment
+ *
+ * Usage: node scripts/lint-book.mjs [--quiet]
+ */
+import fs from 'node:fs';
+import path from 'node:path';
+import { PARTS } from './book-parts.mjs';
+
+const ROOT = path.resolve(import.meta.dirname, '..');
+const quiet = process.argv.includes('--quiet');
+const NO_QUESTIONS = /00-edition-notes|START-HERE|system-design\/README|02-complete-skill-question-bank|02-master-2027-checklist|05-month4-staff-system-design/;
+const NO_ARCH = /00-edition-notes|02-complete-skill-question-bank|02-master-2027-checklist/;
+let errors = 0;
+let warnings = 0;
+
+const report = (level, file, line, msg) => {
+  if (level === 'error') errors++;
+  else warnings++;
+  if (!quiet || level === 'error') console.log(`${level.toUpperCase().padEnd(7)} ${file}${line ? `:${line}` : ''}  ${msg}`);
+};
+
+for (const part of PARTS) {
+  for (const ch of part.chapters) {
+    const file = ch.file;
+    const full = path.join(ROOT, file);
+    if (!fs.existsSync(full)) {
+      report('error', file, 0, 'chapter file missing');
+      continue;
+    }
+    const lines = fs.readFileSync(full, 'utf8').split('\n');
+    let fence = null;
+    let mermaidNodes = new Set();
+    let mermaidStart = 0;
+    let firstDiagram = -1;
+
+    lines.forEach((line, i) => {
+      const n = i + 1;
+      const f = line.match(/^\s*(```+|~~~+)\s*(\w*)/);
+      if (f) {
+        if (!fence) {
+          fence = f[2] || 'text';
+          if (fence === 'mermaid') {
+            mermaidNodes = new Set();
+            mermaidStart = n;
+          }
+        } else {
+          if (fence === 'mermaid' && mermaidNodes.size > 12) report('error', file, mermaidStart, `mermaid has ${mermaidNodes.size} nodes (max 12)`);
+          fence = null;
+        }
+        return;
+      }
+      if (fence === 'mermaid') {
+        if (firstDiagram < 0 && /^\s*(flowchart|graph|sequenceDiagram)\b/.test(line)) firstDiagram = i;
+        if (/^\s*(participant|actor)\s+(\w+)/.test(line)) mermaidNodes.add(line.trim().split(/\s+/)[1]);
+        else if (/->>|-->>|-x|-\)/.test(line) && !/^\s*(flowchart|graph)/.test(line)) {
+          for (const m of line.matchAll(/(\w+)\s*-{1,2}[>x)]{1,2}[+-]?\s*(\w+)/g)) mermaidNodes.add(m[1]).add(m[2]);
+        } else if (!/^\s*(flowchart|graph|sequenceDiagram|stateDiagram|subgraph|end\b|%%|classDef|class |style |linkStyle|direction |click )/.test(line)) {
+          const bare = line
+            .replace(/"[^"]*"/g, '')
+            .replace(/(-->[^:]*):.*$/, '$1')
+            .replace(/\|[^|]*\|/g, ' ')
+            .replace(/\[[^\]]*\]|\([^)]*\)|\{[^}]*\}/g, '')
+            .replace(/:::\w+/g, '');
+          for (const m of bare.matchAll(/\b([A-Za-z_][\w]*)\b/g)) {
+            if (!/^(TD|LR|TB|BT|RL|end|state|as|o|x)$/.test(m[1])) mermaidNodes.add(m[1]);
+          }
+        }
+        return;
+      }
+      if (fence) {
+        if (line.length > 90) report('error', file, n, `code line is ${line.length} chars (max 90)`);
+        return;
+      }
+      if (/^\s*\|.*\|\s*$/.test(line) && /^\s*\|[\s:|-]+\|\s*$/.test(lines[i + 1] || '')) {
+        const cols = line.replace(/\\\|/g, '').split('|').length - 2;
+        if (cols > 5) report('error', file, n, `table has ${cols} columns (max 5)`);
+      }
+      if (/^##\s+Q\d+[a-z]?[.:)]/.test(line)) {
+        const next = (lines.slice(i + 1, i + 4).find((l) => l.trim()) || '').trim();
+        if (!/^`★[★☆]{2}[^`]*`\s*·\s*`Asked ~\d+\/100/.test(next)) report('error', file, n, 'question heading without label line right under it');
+      }
+      for (const m of line.matchAll(/\]\(([^)#\s]+\.md)(#[^)]*)?\)/g)) {
+        if (/^https?:/.test(m[1])) continue;
+        const target = path.resolve(path.dirname(full), decodeURI(m[1]));
+        if (!fs.existsSync(target)) report('error', file, n, `dead link: ${m[1]}`);
+        else if (m[2] && /^#[CQ]\d+[a-z]?$/i.test(m[2])) {
+          const id = m[2].slice(1).toUpperCase();
+          const re = new RegExp(`^##\\s+${id}[.:)]`, 'm');
+          if (!re.test(fs.readFileSync(target, 'utf8'))) report('error', file, n, `dead anchor: ${m[1]}${m[2]}`);
+        }
+      }
+    });
+
+    const text = lines.join('\n');
+    if (!NO_ARCH.test(file) && (firstDiagram < 0 || firstDiagram / lines.length > 0.3)) {
+      report('error', file, 0, 'no architecture/flow diagram in the first 30% of the chapter');
+    }
+    if (!NO_QUESTIONS.test(file) && /^##\s+Q\d/m.test(text) && !/\*\*Say it\b/.test(text)) {
+      report('warn', file, 0, 'questions but no "Say it in the interview" scripts');
+    }
+    if (!/Fun fact:/.test(text)) report('warn', file, 0, 'no "Fun fact:" call-out');
+    if (!/Real interview moment:/.test(text)) report('warn', file, 0, 'no "Real interview moment:" call-out');
+  }
+}
+
+console.log(`\nBook lint: ${errors} error(s), ${warnings} warning(s).`);
+process.exitCode = errors ? 1 : 0;

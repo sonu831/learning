@@ -1,38 +1,48 @@
 # React & TypeScript Live UI Coding Drills
 
-> **Tracking:** `Version: v1.0.0 | Year: 2027 | Last-Read: Unread | Status: [ ] Unread`
-> **Recency & Weightage:** `Last 2–3 Years Only (2024–2026)` | `★★★` Core (`~70–92/100 loops`) · `★★☆` Frequent (`~40–65/100 loops`) · `★☆☆` Specialist (`~15–35/100 loops`)
+> **Tracking:** `Version: v2.0.0 | Year: 2027 | Last-Read: Unread | Status: [ ] Unread`
 
-Expect 1–2 frontend live coding rounds for Staff Full Stack / UI Lead interviews. Write these cleanly without hints, watching for **race conditions**, **memory leaks**, and **accessibility**.
+Expect one 60–90 minute machine-coding round in most Indian full-stack / UI-lead loops (mid-product and GCC especially). Concepts behind each drill: Ch. *React Core* and Ch. *Frontend Architecture*.
 
----
+## How to approach a machine-coding round
 
-## Drill 1: Race-Free Debounced Async Search Hook (`useAsyncSearch`) `★★★` `2024–26 · Asked ~86/100 loops`
+```mermaid
+flowchart TD
+  A["Clarify needs and data (5 min)"] --> B["Plan: tree, state owner (5 min)"]
+  B --> C["Happy path working end to end first"]
+  C --> D["Edge cases: empty, loading, error, races, cleanup"]
+  D --> E["Accessibility and small perf wins"]
+  E --> F["Walk through trade-offs and next steps (5 min)"]
+```
 
-**What interviewers check:**
+Think out loud the whole time. A working, plain-looking app beats a beautiful half-app. Name what you are skipping ("I would add tests with RTL here").
+
+> **Fun fact:** `AbortController` — the hero of most drills here — was added to browsers around 2017–2018 to cancel `fetch`, and Node.js made it a global in v15 (2020), so the same cancel code now runs on both sides.
+
+> **Real interview moment:** Candidates commonly report nested comments, autocomplete search and a file explorer as the usual machine-coding asks. The follow-up is almost always "now the API is slow" or "now there are 10,000 items".
+
+## Drill 1: Debounced async search hook (`useAsyncSearch`)
+`★★★ Must-know` · `Asked ~80/100 (est.)` · `India: Service · GCC · Mid-product` · `Also: Dubai · EU`
+
+**What the interviewer checks:**
 - Cancelling stale in-flight requests via `AbortController` (never letting slow request #1 overwrite fast request #2).
 - Cleaning up timers and abort controllers on unmount.
 - Avoiding unnecessary fetches for empty/whitespace queries.
 
+> **Say it:** "I debounce inside the effect with a `setTimeout`, and create an `AbortController` for each query. The cleanup clears the timer and aborts the old request, so a slow request for 'a' can never overwrite the result for 'ab'. Empty queries skip the fetch, and I ignore `AbortError` in the catch."
+
 ```tsx
 import { useEffect, useState } from 'react';
 
-interface SearchState<T> {
-  data: T[];
-  loading: boolean;
-  error: string | null;
-}
+interface SearchState<T> { data: T[]; loading: boolean; error: string | null }
 
 export function useAsyncSearch<T>(
   query: string,
   fetcher: (q: string, signal: AbortSignal) => Promise<T[]>,
   delayMs = 250
 ): SearchState<T> {
-  const [state, setState] = useState<SearchState<T>>({
-    data: [],
-    loading: false,
-    error: null,
-  });
+  const empty: SearchState<T> = { data: [], loading: false, error: null };
+  const [state, setState] = useState<SearchState<T>>(empty);
 
   useEffect(() => {
     const trimmed = query.trim();
@@ -51,11 +61,8 @@ export function useAsyncSearch<T>(
         }
       } catch (err) {
         if ((err as Error).name === 'AbortError') return;
-        setState({
-          data: [],
-          loading: false,
-          error: err instanceof Error ? err.message : 'Request failed',
-        });
+        const error = err instanceof Error ? err.message : 'Request failed';
+        setState({ data: [], loading: false, error });
       }
     }, delayMs);
 
@@ -69,16 +76,17 @@ export function useAsyncSearch<T>(
 }
 ```
 **Follow-up Trap:** *"What if `fetcher` is passed inline `((q, sig) => ...)` by the parent?"*
-- Wrap with `useRef` (`fetcherRef.current = fetcher`) or require `useCallback`, otherwise every parent render re-triggers the `useEffect`!
+- Wrap with `useRef` (`fetcherRef.current = fetcher`) or require `useCallback`; otherwise every parent render re-triggers the effect.
 
----
+## Drill 2: Streaming AI chat hook (`useStreamingChat` over SSE)
+`★★★ Must-know` · `Asked ~50/100 (est.)` · `India: GCC · AI-consult · Mid-product` · `Also: Dubai · EU · US`
 
-## Drill 2: Streaming AI Chat Hook (`useStreamingChat` over SSE) `★★★` `2024–26 · Asked ~72/100 loops`
+**What the interviewer checks:**
+- `fetch` + `response.body.getReader()` + `decode(value, { stream: true })` (keeps multi-byte UTF-8 characters intact across chunks).
+- Partial SSE frames across TCP chunks.
+- Clean abort on Stop or unmount.
 
-**What interviewers check:**
-- Using `fetch` + `response.body.getReader()` + `TextDecoder({ stream: true })` (handles split multi-byte UTF-8 characters across chunks!).
-- Handling partial SSE frames across TCP chunks.
-- Aborting stream cleanly when user clicks Stop or component unmounts.
+> **Say it:** "I use `fetch` with a stream reader, not `EventSource`, because chat needs POST and auth headers. I keep a text buffer, split on blank lines and keep the last partial frame for the next chunk. Stop and unmount both abort the controller, and `AbortError` is not shown as an error."
 
 ```tsx
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -150,12 +158,11 @@ export function useStreamingChat(endpoint: string) {
 }
 ```
 
----
+## Drill 3: Micro-frontend remote error boundary (`RemoteErrorBoundary`)
+`★★☆ Should-know` · `Asked ~45/100 (est.)` · `India: Service · GCC` · `Also: Dubai · EU`
 
-## Drill 3: Resilient Micro-Frontend Remote Boundary (`RemoteErrorBoundary`) `★★★` `2024–26 · Asked ~74/100 loops`
-
-**What interviewers check:**
-- A failing Module Federation remote must NEVER white-screen the host banking shell.
+**What the interviewer checks:**
+- A failing Module Federation remote must never white-screen the host banking shell.
 - Combine React `ErrorBoundary` + `Suspense` + retry key reset (`retryCount`).
 
 ```tsx
@@ -167,21 +174,14 @@ interface Props {
   children: React.ReactNode;
 }
 
-interface State {
-  hasError: boolean;
-  retryKey: number;
-}
+interface State { hasError: boolean; retryKey: number }
 
 export class RemoteErrorBoundary extends React.Component<Props, State> {
   state: State = { hasError: false, retryKey: 0 };
 
-  static getDerivedStateFromError(): Partial<State> {
-    return { hasError: true };
-  }
+  static getDerivedStateFromError(): Partial<State> { return { hasError: true }; }
 
-  componentDidCatch(error: Error, info: React.ErrorInfo) {
-    this.props.onError?.(error, info);
-  }
+  componentDidCatch(e: Error, info: React.ErrorInfo) { this.props.onError?.(e, info); }
 
   handleRetry = () => {
     this.setState((s) => ({ hasError: false, retryKey: s.retryKey + 1 }));
@@ -198,33 +198,33 @@ export class RemoteErrorBoundary extends React.Component<Props, State> {
         </div>
       );
     }
-    return <React.Fragment key={this.state.retryKey}>{this.props.children}</React.Fragment>;
+    return (
+      <React.Fragment key={this.state.retryKey}>{this.props.children}</React.Fragment>
+    );
   }
 }
 ```
 
----
+## Drill 4: Accessible combobox / autocomplete (say this checklist)
+`★★☆ Should-know` · `Asked ~50/100 (est.)` · `India: GCC · Mid-product` · `Also: EU · US`
 
-## Drill 4: Accessible Combobox / Autocomplete Checklist (Must Verbalize) `★★★` `2024–26 · Asked ~75/100 loops`
+**What the interviewer checks:** that the dropdown works with keyboard only and a screen reader announces the active option — not just mouse clicks.
+
 - Keyboard navigation: `ArrowDown`, `ArrowUp`, `Enter`, `Escape`.
 - ARIA attributes: `role="combobox"`, `aria-expanded`, `aria-controls`, `aria-activedescendant`, `role="listbox"`, `role="option"`, `aria-selected`.
 - Focus management: Keep focus in `<input>` while moving active visual highlight via `aria-activedescendant`.
 
----
+## Drill 5: Nested comments tree (Indian machine-coding classic)
+`★★★ Must-know` · `Asked ~60/100 (est.)` · `India: Service · Mid-product` · `Also: Dubai`
 
-## Drill 5: Nested Comments Tree (India Frontend Machine Coding Classic) `★★☆` `2024–26 · Asked ~56/100 loops`
+**What the interviewer checks:**
+- Normalized `Record<id, CommentNode>` state, or pure immutable recursion — never mutating the nested tree.
+- Collapse/expand and reply-box state kept local, so unrelated subtrees do not re-render.
 
-**What interviewers check:**
-- Normalized `Map`/`Record<id, CommentNode>` state vs deeply nested recursive mutation (Staff engineers normalize by `id` or use pure immutable recursion).
-- Lazy collapse/expand + reply box isolation without re-rendering unrelated subtrees.
+> **Say it:** "I render the tree with a recursive `Comment` component. For state I either normalise by id — `byId` plus `childIds` — which makes add and delete O(1), or I use pure immutable recursion like below. Collapse and the reply box are local state in each node, so typing a reply does not re-render the whole thread."
 
 ```tsx
-interface CommentNode {
-  id: string;
-  author: string;
-  text: string;
-  replies: CommentNode[];
-}
+interface CommentNode { id: string; author: string; text: string; replies: CommentNode[] }
 
 export function addReplyImmutable(
   nodes: CommentNode[],
@@ -241,44 +241,53 @@ export function addReplyImmutable(
 }
 ```
 
----
+## Drill 6: File explorer tree with search and rename
+`★★☆ Should-know` · `Asked ~50/100 (est.)` · `India: Mid-product · GCC` · `Also: EU`
 
-## Drill 6: File Explorer Tree with Search & Rename (Flipkart / Atlassian Frontend) `★★☆` `2024–26 · Asked ~54/100 loops`
+**What the interviewer checks:** recursion done cleanly, state that makes rename/move cheap, and edge cases (duplicate names, moving a folder into itself).
 
-**Key Design Decisions to Verbalize:**
+**Key design decisions to say out loud:**
 1. Store tree as normalized `nodesById` (`{ id, name, type: 'file'|'folder', parentId, childrenIds[] }`) for `O(1)` rename/delete/move instead of deep tree scans.
 2. When filtering by search query, automatically expand ancestor folders of matched children.
 3. Prevent duplicate sibling names and cycle moves (`cannot move folder into its own descendant`).
 
----
+## Drill 7: Custom `useSWR` hook (stale-while-revalidate + dedupe)
+`★★☆ Should-know` · `Asked ~45/100 (est.)` · `India: GCC · Mid-product` · `Also: EU`
 
-## Drill 7: Custom `useSWR` Hook (Stale-While-Revalidate + Request Deduplication) `★★★` `2024–26 · Asked ~76/100 loops`
-
-**What interviewers check:**
+**What the interviewer checks:**
 - Return cached stale data immediately (`status: 'revalidating'`), fetch fresh data in background, dedupe concurrent mounts requesting the same `key`, and revalidate on `window` focus.
 
----
+## Drill 8: Virtualized data grid (100K rows)
+`★★★ Must-know` · `Asked ~55/100 (est.)` · `India: GCC · Mid-product` · `Also: EU · US`
 
-## Drill 8: Configurable Virtualized Data Grid (Swiggy / Flipkart / Atlassian 2026) `★★★` `2024–26 · Asked ~80/100 loops`
+**What the interviewer checks:** you never render all rows, selection survives sort/filter, and stale page fetches are cancelled.
 
-**Requirements:** 100K rows, server-side sorting, multi-column filtering, persistent row selection across pages, zero scroll jank.
-**Key Design Decisions:**
+**Requirements:** 100K rows, server-side sort and multi-column filter, selection kept across pages, no scroll jank.
+
+> **Say it:** "I render only the visible window plus a small overscan, computed from `scrollTop` and row height. Sorting and filtering happen on the server, with the state in the URL and stale page fetches aborted. Selection is a `Set` of stable row ids, so it survives any sort or filter."
+
+**Key design decisions:**
 - Render only visible window (`startIdx..endIdx` + overscan) using container `scrollTop` + fixed or measured row height (`@tanstack/react-virtual` in prod, clean slice math in interview).
 - Keep selected IDs in a `Set<string>` by stable row ID (not array index!) so sorting/filtering never corrupts selection.
 - Combine filter + sort state into URL query params (`useSearchParams`) and cancel stale page fetches via `AbortController`.
 
----
+## Drill 9: Masked card / account number input (fintech)
+`★★☆ Should-know` · `Asked ~45/100 (est.)` · `India: GCC · Mid-product (BFSI)` · `Also: Dubai`
 
-## Drill 9: Masked Fintech Card / Account Input (Razorpay / Alkami Digital Banking) `★★★` `2024–26 · Asked ~72/100 loops`
+**What the interviewer checks:** formatting without cursor jumps, Luhn validation, and keystrokes not re-rendering the whole checkout form.
 
-**Requirements:** Auto-format `XXXX XXXX XXXX XXXX` without cursor jumping on mid-string edits, Luhn check, localized state so keystrokes never re-render parent checkout form.
-**Key Traps:**
+**Requirements:** auto-format `XXXX XXXX XXXX XXXX`, even for mid-string edits.
+
+**Key traps:**
 - Isolate input state inside the controlled field component; notify parent only with sanitized raw digits + `isValid` boolean.
 - Preserve caret position (`selectionStart`) when spaces are inserted/removed so editing the 4th digit doesn't jump the cursor to the end.
 
----
+## Drill 10: Debug a stale closure + leaking interval
+`★★★ Must-know` · `Asked ~70/100 (est.)` · `India: Service · GCC · Mid-product` · `Also: EU · US`
 
-## Drill 10: Debugging Stale Closure & Cache Mutation (Atlassian 2026) `★★★` `2024–26 · Asked ~82/100 loops`
+**What the interviewer checks:** you spot all three bugs quickly and explain *why* each happens, not just the fix.
+
+> **Say it:** "First, the interval callback closes over the first `count`, so it is always 0 — I switch to a functional update. Second, there is no cleanup, so every `ticketId` change adds another interval — I return `clearInterval`. Third, an old fetch can land after the ticket changes, so I abort it in the same cleanup."
 
 **Spot the 3 bugs in this classic interview snippet:**
 ```tsx
@@ -288,11 +297,11 @@ function PollingTicketBadge({ ticketId }: { ticketId: string }) {
   useEffect(() => {
     const id = setInterval(() => {
       fetchTicketUpdates(ticketId).then((res) => {
-        setCount(count + res.newEvents); // BUG 1: stale `count` closure (always 0!)
+        setCount(count + res.newEvents); // BUG 1: stale `count` closure (always 0)
       });
     }, 5000);
-    // BUG 2: missing cleanup `return () => clearInterval(id)` -> leak & duplicate timers!
-    // BUG 3: missing `AbortController` if `ticketId` changes before fetch resolves!
+    // BUG 2: no cleanup `return () => clearInterval(id)` -> leak, duplicate timers
+    // BUG 3: no AbortController if `ticketId` changes before fetch resolves
   }, [ticketId]);
 
   return <span>{count}</span>;

@@ -1,6 +1,6 @@
 # 2027 Mock Interview Scorecard & Gap Log
 
-> **Tracking:** `Version: v1.0.0 | Year: 2027 | Last-Read: Unread | Status: [ ] Unread`
+> **Tracking:** `Version: v2.0.0 | Year: 2027 | Last-Read: Unread | Status: [ ] Unread`
 
 Track every mock round (Mode B / Mode C / Mode D) and real company screen here so weak spots get fixed immediately.
 

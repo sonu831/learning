@@ -1,29 +1,84 @@
-# Living Project Memory — `architect-atlas`
+# Living Project Memory — Interview Readiness Book
 
-> **Purpose:** Fast context handoff so any AI agent (Antigravity, Claude Code, GitHub Copilot, Codex) immediately understands the repo state, decisions made, and how to help the user.
-
----
-
-## 1. Current State & Owner Context
-- **Repository:** `architect-atlas` (GitHub: `sonu831/learning`, branch `main`)
-- **Owner Baseline:** Stored in `profile/resume-profile.json` (`Yogendra Singh`, 13 YOE, Staff Full Stack & AI Engineer | Solutions Architect, AWS SAA-C03). Always read `profile/resume-profile.json` rather than assuming static facts.
-- **Prep Window:** 20-week plan (`Jan – May 2027`, reusable for `2028+` via `prepYear` in `profile/resume-profile.json`).
-- **Environment:** macOS, Node `v26+` (runs `.ts` erasable syntax natively), Python `3.14+`, Google Chrome headless installed for PDF rendering.
+> **Purpose:** Fast context handoff so any AI agent (Claude Code, Copilot, Codex,
+> Antigravity) understands the repo state, decisions, and how to help the owner.
 
 ---
 
-## 2. Key Architectural Decisions Already Implemented
-1. **Evergreen Naming:** Project renamed from interview/year-specific names to `architect-atlas` (`Full Stack & AI Architect Atlas`) with outputs `book/FullStack-AI-Architect-Atlas.pdf` and `book/Career-Prep-PRD.pdf`.
-2. **Resume Change Propagation:** `npm run sync:resume` hashes `resume/Yogenddra_Resume_Latest_2027.docx`. Any change to the resume binary or `profile/resume-profile.json` propagates to `README.md`, `PRD.md`, `01-star-stories-and-resume-audit.md`, file tracking headers, and PDF covers.
-3. **PDF Archiving + Git Hooks:** `.githooks/pre-commit` archives previous PDFs into `book/archive/<name>_<version>_<YYYY-MM-DD_HH-mm-ss>.pdf`, bumps patch version, and rebuilds latest PDFs; `.githooks/pre-push` runs `npm test` (85 assertion suites).
-4. **PDF Styling:** Compact `10mm 8mm` A4 margins, `@top-right` section/version header, `@bottom-center` `Page X of Y`, and embedded `mermaid.min.js` rendering visual SVG diagrams offline inside Chrome headless.
-5. **JS-First Mandate:** User's primary backend/AI runtime is **JavaScript / TypeScript + Node.js**. All coding drills and Applied AI examples default to JS (`06-js-applied-ai-rag-agents-drills.js`).
-6. **Communication Style Preference:** Clear, direct Indian engineering English; explain *why* things work, include concrete examples (UPI/Razorpay/Flipkart/Swiggy/Alkami/TELUS), visual Mermaid diagrams, and *"What Question Can Be Asked Like That"* traps.
+## 1. Current state & owner context
+- **Repo:** `sonu831/learning` (`main`). Project code/title live in `profile/resume-profile.json → project`.
+- **Owner:** see `profile/resume-profile.json` (13 YOE, Staff Full Stack & AI Engineer,
+  AWS SAA-C03, JS/TS-first). Never assume facts not in the profile.
+- **Prep window:** 6 months (2027 cycle). Plan: `staff-architect-forge/00-START-HERE-2027-PLAN.md`.
+- **Env:** macOS, Node 24+ (native erasable TS), Python 3, Google Chrome (headless PDF).
 
----
+## 2. Decisions (newest first)
 
-## 3. How to Resume Coaching Mode Immediately
-If the user asks for interview coaching / mock rounds:
-- Run interactively **one round or one question at a time** (do not dump long lectures).
-- Offer or continue **Mode A** (20-week / 7-day plan), **Mode B** (Applied AI & System Design grilling), **Mode C** (Timed Live Coding in JS/TS/React/Node), or **Mode D** (Rapid-fire 10-question quiz).
-- Grade every answer out of **10** (Staff/Principal hiring bar), call out missing tradeoffs/numbers/security/cost/failure modes, provide a crisp 4–6 line **10/10 Staff Answer Upgrade**, fire a follow-up trap, and record scores in `staff-architect-forge/06-month5-behavioral-and-mocks/03-mock-interview-scorecard-log.md`.
+### 2026-12-21 — Edition 1 rewrite (owner request)
+1. **Book = interview readiness guide**, read offline as PDF only. Content must be
+   clear, visual, plain Indian engineering English, concise — no noise.
+2. **Target market changed:** not FAANG/MAANG. Indian service companies, mid-size
+   digital-engineering firms, mid-size product companies, GCCs, AI consultancies —
+   India first, then Dubai/UAE, Europe, USA.
+3. **Focus order:** owner's own profile tech first. Applied AI (RAG, AI agents,
+   multi-agent, MCP/A2A, evals, observability, guardrails) gets the most pages;
+   **microservices** is a first-class chapter (Indian favourite round); then
+   backend/cloud, frontend, leadership.
+4. **Reference JD:** "Associate Director – Agentic AI Implementation & Process
+   Automation" (AI consulting for financial services): Agentic AI, multi-agent,
+   LLMs, Python, LangGraph, CrewAI, AutoGen, MCP, A2A, RAG, AI process automation,
+   Azure/AWS/GCP, API integration, RPA, K8s, CI/CD, AI evaluation, agent
+   observability, access control; BFSI domain. Covered in chapter `07-agentic-ai-bfsi-and-leadership.md`; agents in `05-ai-agents-fundamentals-and-design.md` + `08-multi-agent-systems-mcp-a2a-frameworks.md` (sharpest chapters)
+   as *how to answer* — not deep tutorials. JD extras appear as "Bridge" boxes.
+5. **Every question carries** stars + `Asked ~NN/100 (est.)` + where-asked.
+   Frequencies are *estimates* from public 2024–26 interview reports — keep `(est.)`.
+6. **Chapter template:** Part A concepts (what → why → Indian analogy → diagrams →
+   how it works → use case → example → from my projects), then Part B questions
+   (label → one line → Say it in the interview → traps). Very easy English; at least
+   one diagram per concept and as many architecture-block / flow diagrams as the
+   topic needs; two or more per system design.
+7. **Print-stable editions:** owner downloads/prints the final books. After a
+   baseline, new content is appended or tagged `[NEW vX]`; changed/outdated text
+   is struck through (`~~…~~`) with `[UPDATED vX]`/`[OUTDATED vX]`, and logged in
+   `00-edition-notes.md`. Edition 1 baseline itself is a clean rewrite.
+8. **Plan length:** 6 months (was 10 weeks).
+9. **Engaging, not boring:** every chapter mixes in `> **Fun fact:**` boxes (true,
+   verifiable), `> **Real interview moment:**` boxes (how candidates report the
+   question being asked, paraphrased) and real use cases from the owner's resume.
+10. **Print layout:** A4, double-sided, spiral binding (inner 16 mm / outer 10 mm,
+    alternating), page numbers on outer corner, topic map + page-numbered contents
+    + back-of-book topic index generated by `build-textbook.mjs` (multi-pass via pdfjs).
+11. **Very easy English + many diagrams:** at least one diagram per concept and as
+    many architecture-block/flow diagrams as needed.
+13. **Grill drills:** every chapter ends with 2–4 chains of escalating follow-ups
+    (basic → why → scale → failure → measure), one-line answers each.
+14. **No content loss:** rewrites must keep every question/fact/example from the
+    previous version (check `git show HEAD:<path>`); real, profile-relatable examples only.
+12. **Git:** no intermediate commits/pushes — one commit + push when everything is done.
+
+### Earlier (still valid)
+- Evergreen naming; outputs `book/FullStack-AI-Architect-Atlas.pdf` + `book/Career-Prep-PRD.pdf`.
+- Resume hash sync (`npm run sync:resume`) propagates profile blocks and version stamps.
+- Pre-commit archives old PDFs to `book/archive/` and rebuilds; pre-push runs `npm test`.
+- JS-first mandate for all code and AI examples (`@anthropic-ai/sdk`, `openai`, `ai`,
+  `@langchain/langgraph`, `zod`, `pgvector`, `bullmq`, `ioredis`).
+
+### Facts verified 2026-12 (fast-changing — re-check before next edition)
+- LangGraph / LangChain 1.0 GA: Oct 2025.
+- Microsoft Agent Framework 1.0 GA: Apr 2026 — successor to AutoGen + Semantic Kernel (both in maintenance mode).
+- A2A: Linux Foundation project (Jun 2025); v1.0 stable spec; supported in Azure AI Foundry, Bedrock AgentCore.
+- MCP spec 2025-11-25: tasks (experimental), URL-mode elicitation, JSON Schema 2020-12 default; HTTP+SSE transport deprecated in favour of Streamable HTTP.
+- RBI FREE-AI committee report: 13 Aug 2025 — 7 sutras, 6 pillars, 26 recommendations (recommendations, not binding directions).
+- EU AI Act: credit scoring is Annex III high-risk; AI Omnibus (Regulation (EU) 2026/1744, in force 27 Jul 2026) moves those obligations to 2 Dec 2027.
+
+## 3. How to coach (mock interviews)
+- Use `.agents/skills/staff-ai-interview-coach/SKILL.md`. One question at a time,
+  score /10, give an upgrade answer in the book's template, fire one trap, log to
+  `staff-architect-forge/06-month5-behavioral-and-mocks/03-mock-interview-scorecard-log.md`.
+
+## 2026-12-21 additions
+15. **Skim priority:** build shows TOP badge (★★★ + Asked ≥ 80; ~64 questions book-wide) and MUST badge (other ★★★); index marks TOP with ★; TOC shows TOP counts. Label line must sit right under the Q heading.
+16. **Architecture diagrams:** every chapter has a focused architecture block diagram near the top; system designs add a request-flow diagram.
+17. **Interactive guide:** PDF links are clickable (map, contents, index, chapter `.md` links); committed HTML adds sidebar, search, TOP-only filter, diagram zoom (screen-only).
+18. **Regulation facts (verified Dec 2026):** SR 11-7 replaced by revised interagency model-risk guidance (Fed SR 26-2, 17 Apr 2026; gen/agentic AI out of scope). EU AI Omnibus = Regulation (EU) 2026/1744, in force 27 Jul 2026; Annex III (credit scoring) from 2 Dec 2027. CBUAE AI guidance note Feb 2026. DPDP Rules notified Nov 2025, core duties ~May 2027.
+19. **Recency:** label line may end with `Trend: rising → HOT 2027` → HOT 2027 badge + own bank section; owner interviews in **2027**, so book is organised around questions asked 2024–2026 projected to 2027 loops, how to answer them, and target company types.

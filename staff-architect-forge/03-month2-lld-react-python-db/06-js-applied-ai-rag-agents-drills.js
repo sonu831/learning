@@ -1,6 +1,6 @@
 /**
  * 06 — Pure JavaScript Applied AI, RAG & Multi-Agent Drills (Runnable)
- * Version: v1.0.0 | Year: 2027 | Last-Read: Unread | Status: [ ] Unread
+ * Version: v2.0.0 | Year: 2027 | Last-Read: Unread | Status: [ ] Unread
  * Run: node staff-architect-forge/03-month2-lld-react-python-db/06-js-applied-ai-rag-agents-drills.js
  *
  * Production JS Libraries Mapping:

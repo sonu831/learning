@@ -17,6 +17,7 @@ node scripts/build-textbook.mjs --archive-only
 
 echo "[pre-commit] Bumping version & syncing tags across repo..."
 node scripts/sync-profile-and-tags.mjs --bump
+node scripts/build-question-bank.mjs
 
 echo "[pre-commit] Building latest Textbook & PRD PDFs..."
 node scripts/build-textbook.mjs --skip-archive
