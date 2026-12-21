@@ -1,4 +1,6 @@
-/** Book map shared by the PDF builder and the question-bank generator. Keep in sync with .ai/SPEC.md §3. */
+/**
+ * `print: false` = kept in the full HTML edition only, left out of the printed core PDF
+ * (keeps the print near 200 pages). Book map shared by the PDF builder and the question-bank generator. Keep in sync with .ai/SPEC.md §3. */
 export const SF = 'staff-architect-forge';
 export const AI = `${SF}/04-month3-theory-and-applied-ai`;
 export const SD = `${SF}/05-month4-staff-system-design`;
@@ -16,7 +18,7 @@ export const PARTS = [
     chapters: [
       { title: 'How to Use This Book, Legend & Edition Notes', file: `${SF}/00-edition-notes.md`, topics: 'Stars, ask-frequency, badges, what changed' },
       { title: 'Must-Know First — The Non-Negotiables', file: `${SF}/00-must-know-first.md`, topics: 'Top concepts to know cold, AI first' },
-      { title: '6-Month Interview Readiness Plan', file: `${SF}/00-START-HERE-2027-PLAN.md`, topics: 'Week-by-week plan, gates, daily routine' },
+      { title: '6-Month Interview Readiness Plan', file: `${SF}/00-START-HERE-2027-PLAN.md`, topics: 'Week-by-week plan, gates, daily routine', print: false },
     ],
   },
   {
@@ -60,7 +62,7 @@ export const PARTS = [
       { title: 'React Core', file: 'react/01-react-core-hooks-and-fiber-qna.md', topics: 'Rendering, hooks, state, React 19' },
       { title: 'Next.js & Micro-Frontends', file: 'react/02-nextjs-rsc-and-microfrontends.md', topics: 'SSR, RSC, caching, Module Federation' },
       { title: 'Frontend Architecture, Performance, Security & Testing', file: `${AI}/02-frontend-react-nextjs-mfe.md`, topics: 'Web Vitals, XSS/CSRF, a11y, design systems' },
-      { title: 'React Machine-Coding Patterns', file: `${M2}/03-react-ui-coding-drills.md`, topics: 'Typeahead, streaming chat, grids' },
+      { title: 'React Machine-Coding Patterns', file: `${M2}/03-react-ui-coding-drills.md`, topics: 'Typeahead, streaming chat, grids', print: false },
     ],
   },
   {
@@ -74,9 +76,9 @@ export const PARTS = [
       { title: 'Design: Ephemeral K8s Sandboxes (Alkami)', file: `${SD}/03-alkami-k8s-ephemeral-sandboxes.md`, topics: 'Anchor project' },
       { title: 'Design: Rate Limiter & API Gateway', file: `${SD}/05-distributed-rate-limiter-and-api-gateway.md`, topics: 'Classic' },
       { title: 'Design: Idempotent Payments & Ledger', file: `${SD}/06-idempotent-payment-and-ledger-system.md`, topics: 'Fintech classic' },
-      { title: 'Design: Notifications & Activity Feed', file: `${SD}/08-realtime-notifications-and-activity-feed.md`, topics: 'Classic' },
-      { title: 'Design: Webhooks & Job Scheduler', file: `${SD}/09-distributed-webhook-and-job-scheduler.md`, topics: 'Classic' },
-      { title: 'Design: Autocomplete & Hybrid Search', file: `${SD}/10-scalable-autocomplete-and-hybrid-search.md`, topics: 'Search + AI' },
+      { title: 'Design: Notifications & Activity Feed', file: `${SD}/08-realtime-notifications-and-activity-feed.md`, topics: 'Classic', print: false },
+      { title: 'Design: Webhooks & Job Scheduler', file: `${SD}/09-distributed-webhook-and-job-scheduler.md`, topics: 'Classic', print: false },
+      { title: 'Design: Autocomplete & Hybrid Search', file: `${SD}/10-scalable-autocomplete-and-hybrid-search.md`, topics: 'Search + AI', print: false },
     ],
   },
   {
@@ -85,7 +87,7 @@ export const PARTS = [
     chapters: [
       { title: 'STAR Stories & Leadership Questions', file: `${BH}/01-star-stories-and-resume-audit.md`, topics: 'Projects, conflict, delivery, AD-level' },
       { title: 'Master Question Bank', file: `${MK}/02-complete-skill-question-bank-with-star-ratings.md`, topics: 'Every question, stars, ask-frequency, page' },
-      { title: 'Final Revision & Interview-Day Checklist', file: `${BH}/02-master-2027-checklist.md`, topics: 'Last 2 weeks, day-of checklist' },
+      { title: 'Final Revision & Interview-Day Checklist', file: `${BH}/02-master-2027-checklist.md`, topics: 'Last 2 weeks, day-of checklist', print: false },
     ],
   },
 ];

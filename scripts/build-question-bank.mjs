@@ -23,7 +23,8 @@ const rows = [];
 let chapterNo = 0;
 for (const part of PARTS) {
   for (const ch of part.chapters) {
-    chapterNo += 1;
+    const inPrint = ch.print !== false;
+    if (inPrint) chapterNo += 1;
     if (SKIP.has(ch.file)) continue;
     const full = path.join(ROOT, ch.file);
     if (!fs.existsSync(full)) continue;
@@ -38,14 +39,15 @@ for (const part of PARTS) {
       const india = (label.match(/`India:\s*([^`]+)`/) || [])[1] || '';
       const tier = stars === '★★★' ? (asked >= TOP ? 'TOP' : 'MUST') : stars;
       const rising = /Trend: rising/i.test(label);
-      rows.push({ rising, q: h[1], text: h[2].replace(/\|/g, '/').replace(/\s*`?★.*$/, ''), stars, asked, india, tier, chapterNo, file: ch.file, chTitle: ch.title });
+      rows.push({ rising, q: h[1], text: h[2].replace(/\|/g, '/').replace(/\s*`?★.*$/, ''), stars, asked, india, tier, chapterNo: inPrint ? chapterNo : 'Ref', file: ch.file, chTitle: ch.title });
     });
   }
 }
 
 const rel = (file) => path.relative(path.dirname(BANK), path.join(ROOT, file)).split(path.sep).join('/');
 const link = (r) => `[p.](${rel(r.file)}#${r.q})`;
-const byAsked = (a, b) => b.asked - a.asked || a.chapterNo - b.chapterNo;
+const chNum = (r) => (typeof r.chapterNo === 'number' ? r.chapterNo : 999);
+const byAsked = (a, b) => b.asked - a.asked || chNum(a) - chNum(b);
 const table = (list) =>
   ['| # | Question | Asked | Ch | Page |', '|---|---|---|---|---|']
     .concat(list.map((r, i) => `| ${i + 1} | ${r.text} | ~${r.asked} | ${r.chapterNo} | ${link(r)} |`))
@@ -78,14 +80,14 @@ still come, but these are the ones that grew fastest in 2025–26 loops and will
 asked even more in 2027: agents, MCP/A2A, RAG evals, AI security, LLMOps, React 19/RSC.
 Panels use them to check that you are current — never skip these.
 
-${table(rising)}
+${rising.map((r) => `${r.text} (~${r.asked}, ${link(r)})`).join(' · ')}
 
 ## 4. Should-know and good-to-know, by chapter (${rest.length})
 
 ${chapters
   .map(([no, title]) => {
     const list = rest.filter((r) => r.chapterNo === no).sort(byAsked);
-    return `**Ch ${no} — ${title}:** ${list.map((r) => `${r.text} (${r.stars}, ~${r.asked}, ${link(r)})`).join(' · ')}`;
+    return `**${typeof no === 'number' ? `Ch ${no}` : 'HTML edition'} — ${title}:** ${list.map((r) => `${r.text} (${r.stars}, ~${r.asked}, ${link(r)})`).join(' · ')}`;
   })
   .join('\n\n')}
 

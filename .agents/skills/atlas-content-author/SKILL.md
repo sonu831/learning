@@ -316,6 +316,18 @@ The PDF must print cleanly on **A4 paper** (home/office printer, often black & w
   numbers, and a back-of-book topic index (built from every `## C…` / `## Q…`
   heading). So keep headings short and specific — they become index entries.
 
+## 4d. Two editions — printed core (~250 pages) and full HTML
+
+- **Printed core PDF** (`book/FullStack-AI-Architect-Atlas.pdf`, target 200–250 A4 pages):
+  every concept and every ★★★ answer in full (asked ≥ 66/100); ★★★ asked ≤ 65 print as
+  one-liner + Say-it; ★★☆/★☆☆ print as heading + label + one-liner; max 2 grill drills per
+  chapter; no per-chapter Quick revision tables; chapters marked `print: false` in
+  `scripts/book-parts.mjs` are left out.
+- **Full HTML edition** (`book/FullStack-AI-Architect-Atlas.html`): every chapter, every answer.
+- So nothing is ever deleted to save pages — write the full answer in markdown; the build decides.
+- If the print grows past ~250 pages, first tighten prose, then mark a low-priority chapter
+  `print: false`; never cut TOP/HOT content.
+
 ## 5. Edition change-marking (owner downloads/prints the books)
 
 The current book is **Edition 1 (baseline)**. After a baseline is printed,

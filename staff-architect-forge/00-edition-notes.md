@@ -59,6 +59,10 @@ Index entry to jump to that page; every chapter has a *Map · Contents · Index*
 row at the top to jump back. The HTML copy (`book/FullStack-AI-Architect-Atlas.html`)
 adds search (press `/`), a chapter sidebar, the TOP filter and click-to-zoom diagrams.
 
+**Two editions.** The printed book is the *core* edition (about 250 pages): every
+concept and every important answer in full; less-asked questions print as one line.
+The HTML edition has every chapter and every answer, so nothing is lost.
+
 **About "Asked ~NN/100 (est.)":** these numbers are **estimates** built from
 2024–2026 public interview reports (Glassdoor, AmbitionBox, LeetCode Discuss,
 Reddit, prep guides). They are a study-priority signal, not measured data.

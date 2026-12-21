@@ -100,6 +100,7 @@ Defined in full in `.agents/skills/atlas-content-author/SKILL.md`. Summary:
 | `scripts/sync-profile-and-tags.mjs` | Hashes resume; syncs `PROJECT_HEADER` / `RESUME_PROFILE` blocks; stamps `Version \| Year \| Last-Read \| Status` across `TRACKED_FILES` |
 | `scripts/book-parts.mjs` | `PARTS` (book) + `PRD_PARTS` (plan) — the chapter list, shared by the scripts below |
 | `scripts/build-textbook.mjs` | Compiles `PARTS` → HTML → A4 PDF via headless Chrome: mermaid SVGs, edition badges, TOP/MUST priority badges, clickable map/contents/index/cross-links, page numbers; the committed HTML copy is interactive (search, TOP filter) |
+| (editions) | Printed **core** PDF ≈ 250 A4 pages (compacted, `print: false` chapters left out) + **full** interactive HTML with everything — see SKILL §4d |
 | `scripts/build-question-bank.mjs` | Regenerates the Master Question Bank (sections 1–3) from every `## Q…` label line, sorted TOP → MUST → rest; run by `npm run sync:resume` and the pre-commit hook |
 | `scripts/mark-read.mjs` | `make read FILE=…` updates reading progress |
 | `.githooks/pre-commit` | Archives previous PDFs to `book/archive/`, bumps patch version, rebuilds PDFs |
