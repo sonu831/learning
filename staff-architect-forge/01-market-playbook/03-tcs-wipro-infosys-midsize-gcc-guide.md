@@ -1,6 +1,6 @@
 # Service, Consulting & GCC Client-Scenario Rounds
 
-> **Tracking:** `Version: v2.0.0 | Year: 2027 | Last-Read: Unread | Status: [ ] Unread`
+> **Tracking:** `Version: v3.0.0 | Year: 2027 | Last-Read: Unread | Status: [ ] Unread`
 
 **Why this chapter matters:** at service companies, consultancies and GCCs, the
 architect or manager round is often a *client case*, not a coding problem. They

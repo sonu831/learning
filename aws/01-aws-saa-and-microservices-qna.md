@@ -1,6 +1,6 @@
 # AWS Architecture for Lead/Architect Interviews
 
-> **Tracking:** `Version: v2.0.0 | Year: 2027 | Last-Read: Unread | Status: [ ] Unread`
+> **Tracking:** `Version: v3.0.0 | Year: 2027 | Last-Read: Unread | Status: [ ] Unread`
 
 **Why this chapter matters:** Indian service firms (TCS, Infosys, Wipro), GCCs and AI consultancies expect a lead or architect to draw a secure AWS setup from memory, pick services with reasons, and talk cost. Dubai, EU and US loops ask the same, plus DR and compliance.
 

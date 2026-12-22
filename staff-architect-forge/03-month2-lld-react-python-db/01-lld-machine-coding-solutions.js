@@ -1,5 +1,5 @@
 /**
- * Version: v2.0.0 | Year: 2027 | Last-Read: Unread | Status: [ ] Unread
+ * Version: v3.0.0 | Year: 2027 | Last-Read: Unread | Status: [ ] Unread
  * 04 — India & Global Round 2: Machine Coding / Low-Level Design (LLD) Solutions
  * Run: node staff-architect-forge/coding/04-lld-machine-coding-solutions.js
  *

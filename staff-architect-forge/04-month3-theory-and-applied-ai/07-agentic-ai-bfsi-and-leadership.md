@@ -1,6 +1,6 @@
 # Agentic AI in BFSI — Use Cases, Delivery, Regulation and AD-Level Questions
 
-> **Tracking:** `Version: v2.0.0 | Year: 2027 | Last-Read: Unread | Status: [ ] Unread`
+> **Tracking:** `Version: v3.0.0 | Year: 2027 | Last-Read: Unread | Status: [ ] Unread`
 
 **Why this chapter matters:** AI consultancies, BFSI GCCs and Dubai banks ask "which bank process would you automate, how do you keep it safe, how do you take it live". The tech lives in [AI Agents](05-ai-agents-fundamentals-and-design.md), [Multi-Agent Systems](08-multi-agent-systems-mcp-a2a-frameworks.md) and [LLMOps](06-llmops-evals-observability-security.md) — here we only link to it.
 

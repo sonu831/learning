@@ -1,6 +1,6 @@
 # Microservices Architecture & Patterns — The Indian Microservices Round
 
-> **Tracking:** `Version: v2.0.0 | Year: 2027 | Last-Read: Unread | Status: [ ] Unread`
+> **Tracking:** `Version: v3.0.0 | Year: 2027 | Last-Read: Unread | Status: [ ] Unread`
 
 **Why this chapter matters:** The microservices round is one of the most common rounds for lead and architect roles at Indian service companies (TCS, Infosys, Wipro, LTIMindtree), digital-engineering firms (EPAM, Nagarro, Publicis Sapient) and GCCs. Dubai, EU and US loops ask the same patterns, usually inside system design.\
 **Linked, not repeated:** event loop, streams, graceful shutdown → [Node.js internals](../../nodejs/01-nodejs-internals-eventloop-streams.md). Postgres locks, Redis, caching → [Databases & Caching](../03-month2-lld-react-python-db/05-db-mongo-postgres-coding-drills.md). SQS, SNS, gateways on AWS → [AWS](../../aws/01-aws-saa-and-microservices-qna.md). Docker, probes, rollouts → [Docker & Kubernetes](../../aws/02-kubernetes-eks-ephemeral-envs.md). Full designs → [Idempotent payments & ledger](../05-month4-staff-system-design/06-idempotent-payment-and-ledger-system.md), [Rate limiter & API gateway](../05-month4-staff-system-design/05-distributed-rate-limiter-and-api-gateway.md).

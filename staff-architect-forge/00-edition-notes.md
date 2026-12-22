@@ -1,6 +1,6 @@
 # How to Use This Book, Legend & Edition Notes
 
-> **Tracking:** `Version: v2.0.0 | Year: 2027 | Last-Read: Unread | Status: [ ] Unread`
+> **Tracking:** `Version: v3.0.0 | Year: 2027 | Last-Read: Unread | Status: [ ] Unread`
 
 This book is your one place for interview preparation over the next 6 months.
 Read it, scribble on it, revise from it. Everything here is written for **your**
@@ -12,24 +12,36 @@ companies, plus Dubai, Europe and US roles. Not FAANG.
 
 ## 1. How to read this book
 
+This edition comes as **four volumes** (about 250–300 A4 pages each) plus one full HTML copy.
+Every page number for every concept and question is in the **contents tree** at the front of each volume.
+
+| Volume | What is inside | Read it when |
+|---|---|---|
+| **Vol 1 — JavaScript, Coding Rounds & Node.js** | Must-Know First, JS core + coding questions, round 1 & 2 coding (JS + DSA), Node.js + backend scenarios | First — most rounds open with JS and a coding problem |
+| **Vol 2 — React & Frontend** | React core + coding questions, Next.js & micro-frontends, frontend architecture, React machine coding | Next — the React / frontend round |
+| **Vol 3 — System Design & Architecture** | How to answer, microservices, databases, AWS, Kubernetes, architecture styles & patterns, building blocks, most-asked designs, STAR stories | Weeks 5–14 of the plan |
+| **Vol 4 — Applied AI & Agents** | LLM basics, RAG, agents, multi-agent/MCP/A2A, evals and security, BFSI agentic AI, AI designs, question bank | Go deepest here for AI roles |
+
 ```mermaid
-flowchart TD
-  A["Part 0: Must-Know First"] --> B["Part II: Applied AI - go deepest here"]
-  B --> C["Part III: Microservices, Backend, Cloud"]
-  C --> D["Part V: System Design"]
-  D --> E["Part IV: Frontend"]
-  E --> F["Part VI: STAR, Question Bank, Final Checklist"]
-  A -. "keep handy" .-> G["Part I: Rounds and How to Answer"]
+flowchart LR
+  A["Vol 1 Must-Know and JS"] --> B["Vol 1 Coding rounds and Node"]
+  B --> C["Vol 2 React and Frontend"]
+  C --> D["Vol 3 System Design"]
+  D --> E["Vol 4 Applied AI and Agents"]
+  E --> F["Vol 4 Question Bank"]
 ```
 
-- **Day 1:** read *Must-Know First* end to end. It tells you what you cannot skip.
-- **Then follow the 6-month plan.** It tells you which chapter to read each week.
-- **Inside a chapter:** first read **Part A — Concepts** (understand it), then
-  **Part B — Interview questions** (practise saying it). Never mug up Part B
-  without Part A.
-- **Say the answers aloud.** Every question has a *"Say it in the interview"*
-  script. Speak it, then say it again in your own words.
-- **Last 2 weeks:** use the Master Question Bank and the Final Checklist.
+- **Day 1:** read *Must-Know First* (start of Vol 1). It tells you what you cannot skip.
+- **Inside a chapter:** look at the chapter map first. Then **Part A — Concepts** (picture first,
+  then the words), **Part B — Interview questions**, and **Part C — coding or design questions**.
+- **Every concept** has a 30-second version, diagrams, a worked example with real numbers, code
+  explained line by line, and a product & business lens. Read the 30-second box on revision days.
+- **Say the answers aloud.** Every question has a *"Say it in the interview"* script.
+- **Try before you peek:** Think first, Quick check, Predict the output, Spot the bug and
+  Explain it back boxes. Printed answers are in the answer key at the end of each chapter.
+- **"Vol 2" next to a link** means the topic is taught in that volume.
+- **★☆☆ questions** are listed at the end of each chapter; their full answers are in the HTML copy.
+- **Last 2 weeks:** use the Master Question Bank (Vol 4) and each chapter's cheat sheet.
 
 ## 2. Legend — what the labels mean
 
@@ -110,6 +122,7 @@ only need to re-print the pages that changed.
 
 | Version | Date | Chapter | What changed |
 |---|---|---|---|
+| — | 2026-12-22 | All | **Edition 2.** Book split into four volumes (JavaScript, Coding Rounds & Node · React & Frontend · System Design & Architecture · Applied AI & Agents), each with a complete page-numbered contents tree. New chapters: coding rounds 1 & 2 (JS + DSA), architecture styles & design patterns, distributed building blocks, most-asked system design questions. Every printed question now prints with its full answer (no one-liners); ★☆☆ questions move to the HTML copy. Bigger diagrams. Concepts rewritten deeper: 30-second version, architecture + flow diagrams, state tables, worked examples, code explained line by line, product & business lens. New JS/React/Node interview coding questions with solutions and dry runs. Clean edition — no change markers. Plan: `.ai/decisions/2026-12-22-three-volume-deep-rewrite.md`. |
 | v2.0.0 | 2026-12-21 | All | **Edition 1 baseline.** Full rewrite: concepts-first template, AI agents and multi-agent chapters, RAG, LLMOps, BFSI agentic AI, microservices chapter, 6-month plan, topic map, page-numbered contents and topic index, A4 spiral-binding layout. |
 
 *(New rows are added here for every later change.)*

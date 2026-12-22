@@ -1,6 +1,6 @@
 # AI Agents — Fundamentals and Design
 
-> **Tracking:** `Version: v2.0.0 | Year: 2027 | Last-Read: Unread | Status: [ ] Unread`
+> **Tracking:** `Version: v3.0.0 | Year: 2027 | Last-Read: Unread | Status: [ ] Unread`
 
 **Why this chapter matters:** "What is an agent, and how do you stop it going wrong?" comes up in almost every Agentic AI loop in 2024–26 — service-company AI practices, GCCs, AI consultancies, and Dubai/EU/US product firms. For Lead / AD roles they go deep on control, HITL (human-in-the-loop) and evals.
 

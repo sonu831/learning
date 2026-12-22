@@ -1,6 +1,6 @@
 # Docker & Kubernetes (EKS) for Interviews
 
-> **Tracking:** `Version: v2.0.0 | Year: 2027 | Last-Read: Unread | Status: [ ] Unread`
+> **Tracking:** `Version: v3.0.0 | Year: 2027 | Last-Read: Unread | Status: [ ] Unread`
 
 **Why this chapter matters:** every lead/architect loop in India (service, GCC, mid-product) has a Docker + Kubernetes block — probes, limits, scaling, rollouts and "how do you debug CrashLoopBackOff". For you it is also a headline story: Alkami SDK Dockerization and K8s ephemeral environments used daily by 3,000+ financial institution customers.
 

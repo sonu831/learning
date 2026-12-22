@@ -261,7 +261,7 @@ adds this layer (exact prefixes — the build styles and relocates them):
 
 - Interview questions need no extra markup: the HTML **Practice mode** blurs every
   "Say it" answer until clicked, and the print tells the reader to answer aloud first.
-- ★★☆/★☆☆ concepts: no Think first / Quick check (page budget ~250).
+- ★★☆/★☆☆ concepts: Think first / Quick check optional (Edition 2 brief asks for them on every concept).
 - Questions must be answerable from the chapter; never trick questions; easy English.
 - Answers must be correct and consistent with the chapter text.
 
@@ -307,13 +307,17 @@ The label line under each `## Q…` heading drives the skim path; the build read
 - Order Part B so TOP questions come first, then MUST, then the rest.
 - The Contents shows "N TOP · N MUST" per chapter; the Topic Index marks
   TOP entries with ★ in bold.
+- **Contents is a complete tree (Edition 2):** volume part → chapter → in-chapter
+  `# Part A/B/C/D` and `# Grill drills` → every `## C…` / `## Q…` / `## S…`, each with
+  its real page number and a clickable link. So: start in-chapter sections with
+  `# Part X — …`, and keep `## C…`/`## Q…` titles short (they are cut at ~95 chars).
 
 ## 4c. Interactive guide (PDF + HTML)
 
 - PDF: Topic Map, Contents, Index rows, the "Map · Contents · Index" row on
   every chapter and every `.md` link to another book chapter are **clickable**.
   So link to other chapters with relative `.md` links, not "see chapter X" text.
-- HTML (`book/FullStack-AI-Architect-Atlas.html`, committed): sidebar,
+- HTML (`book/FullStack-AI-Architect-Atlas.html`, all four volumes): sidebar,
   search (`/`), **All / MUST + TOP / TOP only** filter, click a diagram to zoom.
   Screen-only — never changes the printed layout.
 
@@ -329,27 +333,44 @@ The PDF must print cleanly on **A4 paper** (home/office printer, often black & w
   diagrams use labels, so a grayscale print still reads correctly.
 - No external images or links that matter only on screen; everything needed to
   understand a concept must be printed on the page.
-- After `make pdf`, open `book/FullStack-AI-Architect-Atlas.pdf` and spot-check
+- After `make pdf` (or `make vol N=1`), open `book/Vol1-…` to `Vol4-…pdf` and spot-check
   that no table, diagram, or code block is cut at the right edge.
 
 - **Spiral binding:** pages alternate an inner (binding) margin of ~16 mm and an
   outer margin of ~10 mm (`@page :left/:right`), so text never disappears into
   the spiral and there is no wasted padding.
-- **Navigation:** the build adds a topic map, a table of contents with real page
-  numbers, and a back-of-book topic index (built from every `## C…` / `## Q…`
+- **Navigation:** the build adds a topic map, a complete contents tree with real page
+  numbers (chapter → part → every concept and question), and a back-of-book topic index (built from every `## C…` / `## Q…`
   heading). So keep headings short and specific — they become index entries.
 
-## 4d. Two editions — printed core (~250 pages) and full HTML
+## 4d. Edition 2 — four printed volumes (~250–320 pages each) and one full HTML
 
-- **Printed core PDF** (`book/FullStack-AI-Architect-Atlas.pdf`, target 200–250 A4 pages):
-  every concept and every ★★★ answer in full (asked ≥ 66/100); ★★★ asked ≤ 65 print as
-  one-liner + Say-it; ★★☆/★☆☆ print as heading + label + one-liner; max 2 grill drills per
-  chapter; no per-chapter Quick revision tables; chapters marked `print: false` in
-  `scripts/book-parts.mjs` are left out.
-- **Full HTML edition** (`book/FullStack-AI-Architect-Atlas.html`): every chapter, every answer.
-- So nothing is ever deleted to save pages — write the full answer in markdown; the build decides.
-- If the print grows past ~250 pages, first tighten prose, then mark a low-priority chapter
-  `print: false`; never cut TOP/HOT content.
+> Decision: `.ai/decisions/2026-12-22-three-volume-deep-rewrite.md`. Chapter standard (wins over
+> §2–§3 where they differ): `.ai/decisions/chapter-rewrite-brief.md`.
+
+- **Vol 1** `book/Vol1-JavaScript-Coding-and-Node.pdf` · **Vol 2** `book/Vol2-React-and-Frontend.pdf`
+  · **Vol 3** `book/Vol3-System-Design-and-Architecture.pdf` · **Vol 4** `book/Vol4-Applied-AI-and-Agents.pdf` — volumes and chapter order live in `VOLUMES`
+  in `scripts/book-parts.mjs`. Target ~250–300 A4 pages each (owner: depth first; Vol 1 was split in two on 2026-12-22 instead of cutting answers).
+- **Every printed question prints in full — never a one-liner.** ★★★ and ★★☆ print; ★☆☆ questions
+  are listed by title at chapter end and answered in the HTML edition. Max 2 grill drills per
+  chapter in print; Quick revision tables are HTML-only.
+- **Full HTML edition** (`book/FullStack-AI-Architect-Atlas.html`): all volumes, every answer.
+- Links to a chapter in another volume print as "Vol N".
+- If a volume grows past ~320 pages: drop the least-asked ★★☆ questions to ★☆☆ or mark a
+  low-priority chapter `print: false`. Never shorten an answer and never cut TOP/HOT content.
+- Build one volume while writing: `make vol N=1`.
+- **Chapter map (Edition 2):**
+  - Vol 1: JS Core (Part C coding Q18–Q45) · **Coding rounds 1 & 2 (JS + DSA)** · Node.js.
+  - Vol 2: React Core (Part C Q29–Q43) · Next.js & MFE · Frontend architecture · **React machine-coding
+    questions** (Q1–Q29; old "Drill 1–10" renamed — Q6 typeahead, Q24 streaming chat, Q28 MFE
+    error boundary). Node.js (Vol 1) has Part C coding Q23–Q39 and Part D backend scenarios Q40–Q59.
+  - Vol 3: system-design framework · **Architecture styles & design patterns** (home of SOLID
+    and GoF patterns) · **Distributed building blocks** (consistent hashing, IDs, leader election,
+    quorum, SLO, Bloom filter) · **Most-asked system design questions** · microservices · DB ·
+    AWS · K8s · designs · STAR.
+  - Vol 4: Applied AI & Agents (unchanged order).
+- Teaching companion for any concept: the Gemini Gem prompt in `.ai/gemini-gem-instructions.md`
+  (visual-first, product-manager lens, summary card).
 
 ## 5. Edition change-marking (owner downloads/prints the books)
 

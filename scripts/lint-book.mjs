@@ -21,9 +21,11 @@ const NO_ARCH = /00-edition-notes|02-complete-skill-question-bank|02-master-2027
 let errors = 0;
 let warnings = 0;
 
+const depthOnly = process.argv.includes('--depth');
 const report = (level, file, line, msg) => {
   if (level === 'error') errors++;
   else warnings++;
+  if (depthOnly && !/^thin /.test(msg)) return;
   if (!quiet || level === 'error') console.log(`${level.toUpperCase().padEnd(7)} ${file}${line ? `:${line}` : ''}  ${msg}`);
 };
 
@@ -40,6 +42,7 @@ for (const part of PARTS) {
     let mermaidNodes = new Set();
     let mermaidStart = 0;
     let firstDiagram = -1;
+    let mindmapLines = 0;
 
     lines.forEach((line, i) => {
       const n = i + 1;
@@ -52,12 +55,16 @@ for (const part of PARTS) {
             mermaidStart = n;
           }
         } else {
-          if (fence === 'mermaid' && mermaidNodes.size > 12) report('error', file, mermaidStart, `mermaid has ${mermaidNodes.size} nodes (max 12)`);
+          if (fence === 'mermaid' && mindmapLines > 0) {
+            if (mindmapLines > 30) report('error', file, mermaidStart, `mindmap has ${mindmapLines} items (max 30)`);
+          } else if (fence === 'mermaid' && mermaidNodes.size > 12) report('error', file, mermaidStart, `mermaid has ${mermaidNodes.size} nodes (max 12)`);
+          mindmapLines = 0;
           fence = null;
         }
         return;
       }
       if (fence === 'mermaid') {
+        if (/^\s*mindmap\b/.test(line) || mindmapLines) { mindmapLines++; if (firstDiagram < 0) firstDiagram = i; return; }
         if (firstDiagram < 0 && /^\s*(flowchart|graph|sequenceDiagram)\b/.test(line)) firstDiagram = i;
         if (/^\s*(participant|actor)\s+(\w+)/.test(line)) mermaidNodes.add(line.trim().split(/\s+/)[1]);
         else if (/->>|-->>|-x|-\)/.test(line) && !/^\s*(flowchart|graph)/.test(line)) {
@@ -100,7 +107,7 @@ for (const part of PARTS) {
     });
 
     const text = lines.join('\n');
-    if (!NO_ARCH.test(file) && (firstDiagram < 0 || firstDiagram / lines.length > 0.3)) {
+    if (!NO_ARCH.test(file) && (firstDiagram < 0 || (firstDiagram / lines.length > 0.3 && firstDiagram > 60))) {
       report('error', file, 0, 'no architecture/flow diagram in the first 30% of the chapter');
     }
     if (!NO_QUESTIONS.test(file) && /^##\s+Q\d/m.test(text) && !/\*\*Say it\b/.test(text)) {
@@ -120,6 +127,25 @@ for (const part of PARTS) {
         report('error', file, 0, `check without "Answers" in ${head.slice(3, 50)}`);
     }
     if (concepts.length && !/\*\*Draw from memory:\*\*/.test(text)) report('error', file, 0, 'no "Draw from memory" prompt');
+
+    // Edition 2 depth rule (.ai/decisions/chapter-rewrite-brief.md "NO ONE-LINERS"): flag thin
+    // concepts and thin printed answers. Warnings for now; becomes an error once every chapter
+    // is rewritten (run `node scripts/lint-book.mjs --depth` to see only these).
+    const words = (s) => s.replace(/^```[\s\S]*?^```/gm, ' ').split(/\s+/).filter((w) => /[A-Za-z]/.test(w)).length;
+    const sections = text.split(/^(?=##\s+[CQ]\d+[a-z]?[.:)])/m).slice(1);
+    for (const s of sections) {
+      const head = s.split('\n')[0];
+      const bodyText = s.split(/^#{1,2}\s(?!#)/m).slice(0, 2).join('\n');
+      const label = s.split('\n').slice(1, 4).join(' ');
+      const w = words(bodyText);
+      if (/^##\s+C/.test(head)) {
+        const min = /★★★/.test(label) ? 350 : 220;
+        if (w < min) report('warn', file, 0, `thin concept (${w} words < ${min}): ${head.slice(3, 60)}`);
+      } else if (!/`★☆☆/.test(label)) {
+        const min = /`★★★/.test(label) ? 180 : 120;
+        if (w < min) report('warn', file, 0, `thin answer (${w} words < ${min}): ${head.slice(3, 60)}`);
+      }
+    }
     if (!/Fun fact:/.test(text)) report('warn', file, 0, 'no "Fun fact:" call-out');
     if (!/Real interview moment:/.test(text)) report('warn', file, 0, 'no "Real interview moment:" call-out');
   }

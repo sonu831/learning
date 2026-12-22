@@ -1,6 +1,6 @@
 # Design 02 — ADEPT: Multi-Agent Log Triage and Root-Cause Analysis
 
-> **Tracking:** `Version: v2.0.0 | Year: 2027 | Last-Read: Unread | Status: [ ] Unread`
+> **Tracking:** `Version: v3.0.0 | Year: 2027 | Last-Read: Unread | Status: [ ] Unread`
 
 `★★★ Must-know` · `Asked ~75/100 (est.)` · `India: AI-consult · GCC · Mid-product · Service` · `Also: Dubai · EU · US`
 

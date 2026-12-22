@@ -1,6 +1,6 @@
 # 6-Month Interview Readiness Plan
 
-> **Tracking:** `Version: v2.0.0 | Year: 2027 | Last-Read: Unread | Status: [ ] Unread`
+> **Tracking:** `Version: v3.0.0 | Year: 2027 | Last-Read: Unread | Status: [ ] Unread`
 
 **Why this plan matters:** 26 weeks, one chapter or drill at a time, in the order
 interviewers will test you. AI agents first, because that is your headline skill.
@@ -295,5 +295,5 @@ Skip: Python bridge, DSA advanced, MFE deep dive, SD 04/07, all ★☆☆ questi
 | 2 | Agents, Multi-Agent (MCP, A2A, patterns) | `BoundedAgentOrchestrator`, `runSubAgentsWithFallback` |
 | 3 | LLMOps, BFSI Agentic; SD 01, SD 02, SD 11 | Two 45-min AI designs; start applying |
 | 4 | Microservices, DB, AWS | `test:m2-india`, SQL by hand; SD 05, SD 06 |
-| 5 | JS core, React core; STAR (6 stories); Answer chapter | `test:js-core`, `test:m1-js`, UI Drill 1 |
+| 5 | JS core, React core; STAR (6 stories); Answer chapter | `test:js-core`, `test:m1-js`, React machine-coding Q6 |
 | 6 | Q-Bank ★★★ sweep; Must-Know again; Checklist | 2 full mock loops ≥ 8/10 |

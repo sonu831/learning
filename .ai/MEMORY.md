@@ -14,6 +14,18 @@
 
 ## 2. Decisions (newest first)
 
+### 2026-12-22 — Three-volume deep rewrite (owner request) — plan of record: [.ai/decisions/2026-12-22-three-volume-deep-rewrite.md](decisions/2026-12-22-three-volume-deep-rewrite.md)
+1. **Three printed volumes, ~200 A4 pages each (relaxed to ~280, see 7), split by topic:** Vol 1 JavaScript, React & Node.js · Vol 2 System Design & Architecture (microservices, DB, AWS, K8s, designs, how-to-answer, STAR) · Vol 3 Applied AI & Agents. Full interactive HTML stays the complete reference.
+2. **Depth over breadth:** fewer concepts (6–8 per chapter, overlaps merged), each taught in detail: think first → what/why → analogy → architecture diagram → flow diagram → worked example with numbers → ≤30-line JS with line-by-line explanation → where it breaks → Say-it.
+3. **Every printed question gets a detailed explanation — never a one-liner.** Pages are controlled by printing fewer questions (★★★ always; ★★ if room; ★ HTML only), not by shortening answers. This retires the print one-liner compaction in `build-textbook.mjs` (`COMPACT_MUST_AT`).
+4. **Vol 1 adds JS/React/Node interview coding questions** with problem → approach → solution → line-by-line explanation → dry run → follow-ups; runnable drills with `node:assert`.
+5. **Faster, interactive, visual:** 30-second box per concept, chapter visual map + cheat sheet, Predict/Spot-the-bug/Explain-it-back/Fix-the-design required, bigger diagrams (up to ~140 mm), simple-language lint rules.
+6. Treated as a clean **Edition 2**, logged in `00-edition-notes.md`. Supersedes the "~250-page core print" rule (SKILL §4d) once the build change lands.
+7. **Later owner asks (same day):** no one-liners anywhere; very simple English (terms explained in brackets, numbered steps, "In simple words:" lines); crisp dark print with lighter, normal-weight diagram text; diagrams auto-pick vertical or horizontal layout to save pages; **page budget relaxed to ~280 pages per volume** (never shorten answers); **complete contents tree** with page numbers (chapter → Part A/B/C/D → every concept and question).
+8. **New chapters:** Vol 1 coding rounds 1 & 2 (JS + DSA); Vol 3 architecture styles & design patterns, distributed building blocks, most-asked system design questions. JS/React/Node chapters got Part C coding questions (solution, line by line, dry run) and Node Part D backend scenarios; React UI drills became "React Machine-Coding Questions" Q1–Q29.
+9. **Gemini Gem prompt** for visual, plain-English concept teaching with a product-manager lens: `.ai/gemini-gem-instructions.md`.
+10. **Four volumes (owner choice, 2026-12-22):** with every answer in full, Vol 1 reached ~600 pages, so it was split instead of cut: Vol 1 JavaScript, Coding Rounds & Node.js · Vol 2 React & Frontend · Vol 3 System Design & Architecture · Vol 4 Applied AI & Agents. Files: `book/Vol1-JavaScript-Coding-and-Node.pdf`, `book/Vol2-React-and-Frontend.pdf`, `book/Vol3-System-Design-and-Architecture.pdf`, `book/Vol4-Applied-AI-and-Agents.pdf`. Target ~250–300 pages each.
+
 ### 2026-12-21 — Edition 1 rewrite (owner request)
 1. **Book = interview readiness guide**, read offline as PDF only. Content must be
    clear, visual, plain Indian engineering English, concise — no noise.
@@ -57,7 +69,7 @@
 12. **Git:** no intermediate commits/pushes — one commit + push when everything is done.
 
 ### Earlier (still valid)
-- Evergreen naming; outputs `book/FullStack-AI-Architect-Atlas.pdf` + `book/Career-Prep-PRD.pdf`.
+- Evergreen naming; outputs (Edition 2) `book/Vol1-JavaScript-Coding-and-Node.pdf`, `book/Vol2-React-and-Frontend.pdf`, `book/Vol3-System-Design-and-Architecture.pdf`, `book/Vol4-Applied-AI-and-Agents.pdf`, the full `book/FullStack-AI-Architect-Atlas.html` + `book/Career-Prep-PRD.pdf`.
 - Resume hash sync (`npm run sync:resume`) propagates profile blocks and version stamps.
 - Pre-commit archives old PDFs to `book/archive/` and rebuilds; pre-push runs `npm test`.
 - JS-first mandate for all code and AI examples (`@anthropic-ai/sdk`, `openai`, `ai`,
@@ -82,5 +94,5 @@
 17. **Interactive guide:** PDF links are clickable (map, contents, index, chapter `.md` links); committed HTML adds sidebar, search, TOP-only filter, diagram zoom (screen-only).
 18. **Regulation facts (verified Dec 2026):** SR 11-7 replaced by revised interagency model-risk guidance (Fed SR 26-2, 17 Apr 2026; gen/agentic AI out of scope). EU AI Omnibus = Regulation (EU) 2026/1744, in force 27 Jul 2026; Annex III (credit scoring) from 2 Dec 2027. CBUAE AI guidance note Feb 2026. DPDP Rules notified Nov 2025, core duties ~May 2027.
 19. **Recency:** label line may end with `Trend: rising → HOT 2027` → HOT 2027 badge + own bank section; owner interviews in **2027**, so book is organised around questions asked 2024–2026 projected to 2027 loops, how to answer them, and target company types.
-20. **Page budget (2026-12-21):** owner wants the printed book ~200 pages (±50). Printed PDF = core edition (251 pages, 30 chapters); full HTML = everything. Compaction rules in SKILL §4d; plan, React drills, 3 classic designs and the final checklist are `print: false` (checklist and plan still print in the PRD book).
+20. ~~**Page budget (2026-12-21):**~~ *Superseded 2026-12-22 by the three-volume decision (§2).*  owner wants the printed book ~200 pages (±50). Printed PDF = core edition (251 pages, 30 chapters); full HTML = everything. Compaction rules in SKILL §4d; plan, React drills, 3 classic designs and the final checklist are `print: false` (checklist and plan still print in the PRD book).
 21. **Interactive learning (2026-12-21):** owner wants active learning, not plain reading. SKILL §3b: Think first, Quick check + Answers (answer key at chapter end in print, click-to-reveal in HTML), Predict/Spot the bug, Draw from memory; HTML Practice mode blurs Say-it answers. Print stays ≤ ~250 pages.

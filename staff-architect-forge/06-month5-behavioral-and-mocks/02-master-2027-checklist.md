@@ -1,6 +1,6 @@
 # Final Revision & Interview-Day Checklist
 
-> **Tracking:** `Version: v2.0.0 | Year: 2027 | Last-Read: Unread | Status: [ ] Unread`
+> **Tracking:** `Version: v3.0.0 | Year: 2027 | Last-Read: Unread | Status: [ ] Unread`
 
 **Why this chapter matters:** the last two weeks decide how much of six months you can actually *say* in a 45-minute round. No new topics here — only revision, mocks, logistics and the offer.
 

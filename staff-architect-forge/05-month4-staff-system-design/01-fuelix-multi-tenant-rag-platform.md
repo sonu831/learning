@@ -1,6 +1,6 @@
 # Design 01 — Fuel-ix: Multi-Tenant Enterprise RAG and Prompt Platform
 
-> **Tracking:** `Version: v2.0.0 | Year: 2027 | Last-Read: Unread | Status: [ ] Unread`
+> **Tracking:** `Version: v3.0.0 | Year: 2027 | Last-Read: Unread | Status: [ ] Unread`
 
 `★★★ Must-know` · `Asked ~80/100 (est.)` · `India: AI-consult · GCC · Service · Mid-product` · `Also: Dubai · EU · US`
 

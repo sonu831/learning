@@ -1,6 +1,6 @@
 # RAG End-to-End — Ingest, Retrieve, Rerank, Generate, Evaluate
 
-> **Tracking:** `Version: v2.0.0 | Year: 2027 | Last-Read: Unread | Status: [ ] Unread`
+> **Tracking:** `Version: v3.0.0 | Year: 2027 | Last-Read: Unread | Status: [ ] Unread`
 
 **Why this chapter matters:** RAG (Retrieval-Augmented Generation) is the most-asked applied-AI topic in Indian lead/architect loops. Service companies ask "explain the pipeline"; GCCs and AI consultancies ask "why did it give a wrong answer, and how do you measure it?". Dubai, EU and US loops add tenant isolation and data residency.
 

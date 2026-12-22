@@ -1,6 +1,6 @@
 # System Design 04 — Real-Time Text & Voice Translation (TELUS Style)
 
-> **Tracking:** `Version: v2.0.0 | Year: 2027 | Last-Read: Unread | Status: [ ] Unread`
+> **Tracking:** `Version: v3.0.0 | Year: 2027 | Last-Read: Unread | Status: [ ] Unread`
 
 `★★☆ Should-know` · `Asked ~44/100 (est.)` · `India: Service · GCC · AI-consult` · `Also: EU · US`
 

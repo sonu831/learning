@@ -1,5 +1,5 @@
 /**
- * Version: v2.0.0 | Year: 2027 | Last-Read: Unread | Status: [ ] Unread
+ * Version: v3.0.0 | Year: 2027 | Last-Read: Unread | Status: [ ] Unread
  * Staff Full Stack & AI Engineer — Runnable JS Coding Interview Practice
  * Run: node interview-prep/04-js-coding-practice.js
  */

@@ -1,6 +1,6 @@
 .DEFAULT_GOAL := help
 
-TEXTBOOK_PDF := book/FullStack-AI-Architect-Atlas.pdf
+TEXTBOOK_PDF := book/Vol1-JavaScript-Coding-and-Node.pdf book/Vol2-React-and-Frontend.pdf book/Vol3-System-Design-and-Architecture.pdf book/Vol4-Applied-AI-and-Agents.pdf
 PRD_PDF      := book/Career-Prep-PRD.pdf
 
 SOURCE_FILES := \
@@ -18,7 +18,7 @@ SOURCE_FILES := \
 	$(wildcard staff-architect-forge/*.md) \
 	$(wildcard staff-architect-forge/*/*.md staff-architect-forge/*/*.js staff-architect-forge/*/*.ts staff-architect-forge/*/*.py)
 
-.PHONY: help setup test sync pdf book watch read list clean
+.PHONY: help setup test sync pdf book vol watch read list clean
 
 help: ## Show available interview atlas commands
 	@echo ""
@@ -43,10 +43,14 @@ sync: ## Sync resume profile, version tags (v2027.x), and read headers
 $(TEXTBOOK_PDF) $(PRD_PDF): $(SOURCE_FILES)
 	npm run build:book
 
-pdf: $(TEXTBOOK_PDF) ## Rebuild latest Textbook PDF & PRD PDF only if any source changed
+pdf: $(TEXTBOOK_PDF) ## Rebuild the 4 volume PDFs, full HTML & PRD PDF only if any source changed
 
-book: ## Force-rebuild Textbook PDF & PRD PDF unconditionally
+book: ## Force-rebuild the 4 volume PDFs, full HTML & PRD PDF unconditionally
 	npm run build:book
+
+vol: ## Rebuild one volume only (usage: make vol N=1)
+	@test -n "$(N)" || (echo "Usage: make vol N=1" && exit 1)
+	node scripts/build-textbook.mjs --skip-archive --vol=$(N)
 
 watch: ## Watch repo files and auto-rebuild PDFs whenever anything changes
 	node scripts/watch-and-build.mjs

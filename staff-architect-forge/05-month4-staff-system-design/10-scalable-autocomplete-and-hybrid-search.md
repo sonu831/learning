@@ -1,6 +1,6 @@
 # System Design 10 — Autocomplete (Typeahead) & Hybrid Search
 
-> **Tracking:** `Version: v2.0.0 | Year: 2027 | Last-Read: Unread | Status: [ ] Unread`
+> **Tracking:** `Version: v3.0.0 | Year: 2027 | Last-Read: Unread | Status: [ ] Unread`
 
 `★★★ Must-know` · `Asked ~78/100 (est.)` · `India: Mid-product · Service · GCC · AI-consult` · `Also: Dubai · EU · US`
 

@@ -1,6 +1,6 @@
 # Design 03 — Alkami SDK: Ephemeral Kubernetes Environments
 
-> **Tracking:** `Version: v2.0.0 | Year: 2027 | Last-Read: Unread | Status: [ ] Unread`
+> **Tracking:** `Version: v3.0.0 | Year: 2027 | Last-Read: Unread | Status: [ ] Unread`
 
 `★★☆ Should-know` · `Asked ~45/100 (est.) as a design; almost always as a project deep-dive if on your resume` · `India: GCC · Mid-product · Service` · `Also: Dubai · EU · US`
 

@@ -1,6 +1,6 @@
 # Design 11 — Agentic Loan Onboarding for a Bank (KYC, Documents, Underwriting Assist)
 
-> **Tracking:** `Version: v2.0.0 | Year: 2027 | Last-Read: Unread | Status: [ ] Unread`
+> **Tracking:** `Version: v3.0.0 | Year: 2027 | Last-Read: Unread | Status: [ ] Unread`
 
 `★★★ Must-know` · `Asked ~55/100 (est.)` · `India: AI-consult · GCC · Service` · `Also: Dubai · EU · US`
 

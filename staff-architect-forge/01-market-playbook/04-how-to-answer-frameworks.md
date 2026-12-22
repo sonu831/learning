@@ -1,6 +1,6 @@
 # How to Answer Any Interview Question
 
-> **Tracking:** `Version: v2.0.0 | Year: 2027 | Last-Read: Unread | Status: [ ] Unread`
+> **Tracking:** `Version: v3.0.0 | Year: 2027 | Last-Read: Unread | Status: [ ] Unread`
 
 **Why this chapter matters:** at lead level, people fail less on "didn't know" and
 more on "answered in a messy order". A fixed shape per question type fixes that.

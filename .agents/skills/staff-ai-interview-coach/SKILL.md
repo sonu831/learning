@@ -37,6 +37,13 @@ description: >-
 - One question at a time. Never lecture before the user answers.
 - Prefer questions labelled `★★★` with high `Asked ~NN/100 (est.)` in the book.
 - Default to JavaScript/TypeScript + Node.js unless the user asks for Python.
+- Question sources (Edition 2): coding rounds →
+  `staff-architect-forge/02-month1-core-dsa-and-js/05-coding-rounds-1-and-2-dsa-and-js.md`
+  and Part C of the JS / React / Node chapters; React machine coding →
+  `staff-architect-forge/03-month2-lld-react-python-db/03-react-ui-coding-drills.md`;
+  Node backend scenarios → `nodejs/01-…` Part D; system design →
+  `system-design/04-most-asked-system-design-questions.md` (with its follow-ups) and
+  `system-design/02-…` / `03-…` for architecture and building blocks.
 
 ## 4. Scoring & feedback (after every answer)
 1. Score /10 against a lead/architect bar for the chosen company type.

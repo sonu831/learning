@@ -24,7 +24,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import hljs from 'highlight.js';
 import { Marked } from 'marked';
-import { PARTS, PRD_PARTS } from './book-parts.mjs';
+import { PARTS, PRD_PARTS, VOLUMES, FILE_VOLUME } from './book-parts.mjs';
 
 const ALL_BOOK_FILES = new Set(PARTS.flatMap((p) => p.chapters.map((c) => c.file)));
 
@@ -34,7 +34,6 @@ const OUT_DIR = path.join(ROOT, 'book');
 const ARCHIVE_DIR = path.join(OUT_DIR, 'archive');
 const MANIFEST_PATH = path.join(ARCHIVE_DIR, 'manifest.json');
 const HTML_OUT = path.join(OUT_DIR, 'FullStack-AI-Architect-Atlas.html');
-const PDF_OUT = path.join(OUT_DIR, 'FullStack-AI-Architect-Atlas.pdf');
 const PRD_HTML_OUT = path.join(OUT_DIR, 'Career-Prep-PRD.html');
 const PRD_PDF_OUT = path.join(OUT_DIR, 'Career-Prep-PRD.pdf');
 
@@ -118,10 +117,18 @@ const marked = new Marked({
       if (state.usedIds.has(key)) key = `H${state.headingSeq}`;
       state.usedIds.add(key);
       let mark = '';
+      // In-chapter section ("# Part C — coding questions"): becomes a branch in the contents tree.
+      if (depth === 1 && /^Part [A-Z]\b|^Grill drills\b/i.test(plain)) {
+        state.tree.push({ key, kind: 'sec', text: plain.replace(/\s+/g, ' ').trim(), chapterNo: state.chapterNo });
+        mark = marker(key);
+      }
       if (depth === 2 && INDEXABLE.test(plain)) {
         const label = indexLabel(plain);
         if (label.length > 2) {
           state.index.push({ key, label, chapterNo: state.chapterNo, mustKnow: false });
+          const num = (plain.match(/^([CQS]\d+[a-z]?)[.:)]/i) || [])[1] || '';
+          const text = plain.replace(/^[CQS]\d+[a-z]?[.:)]\s*/i, '').replace(/\s*(★+☆*|☆+).*$/, '').replace(/\s+/g, ' ').trim();
+          state.tree.push({ key, kind: 'item', num, text: text.length > 95 ? `${text.slice(0, 92)}…` : text, chapterNo: state.chapterNo });
           mark = marker(key);
         }
       }
@@ -176,20 +183,27 @@ function linkChapters(html, relPath) {
     .replace(/href="([^"#:]+\.md)(#[^"]*)?"/g, (m, target, hash) => {
       const abs = path.resolve(baseDir, decodeURI(target));
       const key = state.fileToKey?.get(abs);
-      if (!key) return ALL_BOOK_FILES.has(path.relative(ROOT, abs)) ? 'href="#" data-edition="html"' : m;
+      if (!key) {
+        const rel = path.relative(ROOT, abs);
+        const vol = FILE_VOLUME.get(rel);
+        if (vol && state.volume && vol !== state.volume) return `href="#" data-vol="${vol}"`;
+        return ALL_BOOK_FILES.has(rel) ? 'href="#" data-edition="html"' : m;
+      }
       const q = hash && hash.match(/^#([CQ]\d+[a-z]?)$/i);
       return `href="#${q ? `${key}-${q[1].toUpperCase()}` : key}"`;
     })
     // A link whose text is just "p." prints the target's real page number.
+    .replace(/<a href="#" data-vol="(\d)">([^<]*)<\/a>/g, (m, vol, text) =>
+      text === 'p.' ? `<span class="ref-html">Vol ${vol}</span>` : `${text} <span class="ref-html">Vol ${vol}</span>`)
     .replace(/<a href="#([\w-]*)"( data-edition="html")?>p\.<\/a>/g, (m, id, ext) =>
       ext || !id ? '<span class="ref-html">HTML</span>' : state.noPages ? `<a href="#${id}">open</a>` : `<a href="#${id}">p.${state.pages?.[id] ?? '000'}</a>`);
 }
 
 /**
- * Core (print) edition: ★★☆ / ★☆☆ questions shrink to heading + label + "In one line".
- * Their full answers stay in the markdown and the full HTML edition.
+ * Printed volumes (Edition 2): every printed question is printed IN FULL — never shrunk
+ * to a one-liner. ★★★ and ★★☆ questions print; ★☆☆ questions live in the full HTML
+ * edition only (listed by title at the end of the chapter so nothing is hidden).
  */
-const COMPACT_MUST_AT = 65;
 /**
  * Print: lift every "> **Answers:** …" blockquote out of the flow and list them in an
  * answer key at the end of the chapter (so the reader tries first, checks later).
@@ -239,6 +253,7 @@ function compactMarkdown(md) {
   let fence = false;
   let skipping = false;
   let grills = 0;
+  const htmlOnly = [];
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i];
     const isFence = /^\s*(```|~~~)/.test(line);
@@ -257,17 +272,8 @@ function compactMarkdown(md) {
       }
       if (/^##\s+Q\d+[a-z]?[.:)]/.test(line)) {
         const j = lines.findIndex((l, k) => k > i && l.trim());
-        const asked = Number((lines[j] || '').match(/Asked ~(\d+)/)?.[1] || 0);
-        const lowMust = /^\s*`★★★/.test(lines[j] || '') && asked && asked <= COMPACT_MUST_AT;
-        if (j > 0 && (/^\s*`(★★☆|★☆☆)/.test(lines[j]) || lowMust)) {
-          let end = lines.findIndex((l, k) => k > j && /^#{1,3}\s/.test(l));
-          if (end < 0) end = lines.length;
-          const body = lines.slice(j + 1, end);
-          const one = body.find((l) => /In one line/.test(l)) || '';
-          const sayAt = lowMust ? body.findIndex((l) => /^\s*>\s*\*\*Say it/.test(l)) : -1;
-          const say = [];
-          for (let k = sayAt; sayAt >= 0 && k < body.length && /^\s*>/.test(body[k]); k++) say.push(body[k]);
-          out.push(line, lines[j].trim(), '', one.replace(/^\s*>\s*/, ''), '', ...say, '', '<p class="compact-note">Traps and details: HTML edition.</p>', '');
+        if (j > 0 && /^\s*`★☆☆/.test(lines[j])) {
+          htmlOnly.push(line.replace(/^##\s+/, ''));
           skipping = true;
           continue;
         }
@@ -275,6 +281,10 @@ function compactMarkdown(md) {
     }
     if (isFence) fence = !fence;
     if (!skipping) out.push(line);
+  }
+  if (htmlOnly.length) {
+    out.push('', '<p class="compact-note"><strong>More questions (★☆☆, full answers in the HTML edition):</strong> ' +
+      htmlOnly.map((q) => escapeHtml(q.replace(/[`*]/g, ''))).join(' · ') + '</p>');
   }
   return out.join('\n');
 }
@@ -325,7 +335,7 @@ function readChapterAsHtml(relPath) {
 // HTML assembly
 // ---------------------------------------------------------------------------
 function buildHtml(parts, meta, pages, opts = {}) {
-  state = { headingSeq: 0, chapterNo: 0, chapterTitle: '', index: [], fileToKey: new Map(), usedIds: new Set(), pages: pages || {}, compact: !!opts.compact, noPages: !!opts.noPages };
+  state = { headingSeq: 0, chapterNo: 0, chapterTitle: '', index: [], tree: [], fileToKey: new Map(), usedIds: new Set(), pages: pages || {}, compact: !!opts.compact, noPages: !!opts.noPages, volume: meta.volume || 0 };
   let seq = 0;
   for (const part of parts) for (const ch of part.chapters) state.fileToKey.set(path.resolve(ROOT, ch.file), `C${++seq}`);
   const pg = (key) => (opts.noPages ? '' : pages && pages[key] ? String(pages[key]) : '000');
@@ -352,8 +362,16 @@ function buildHtml(parts, meta, pages, opts = {}) {
         (topCount ? `<span class="mk mk-top">${topCount} TOP</span>` : '') +
         (mustKnow - topCount ? `<span class="mk">${mustKnow - topCount} MUST</span>` : '');
 
+      const branch = state.tree
+        .filter((t) => t.chapterNo === no)
+        .map((t) =>
+          t.kind === 'sec'
+            ? `<li class="tt-sec"><a class="row-link" href="#${t.key}"><span class="toc-title">${escapeHtml(t.text)}</span><span class="toc-dots"></span><span class="toc-pg">${pg(t.key)}</span></a></li>`
+            : `<li><a class="row-link" href="#${t.key}"><span class="tt-no">${escapeHtml(t.num)}</span><span class="toc-title">${escapeHtml(t.text)}</span><span class="toc-dots"></span><span class="toc-pg">${pg(t.key)}</span></a></li>`
+        )
+        .join('');
       tocItems.push(
-        `<li><a class="row-link" href="#${key}"><span class="toc-no">${no}</span><span class="toc-title">${escapeHtml(ch.title)} ${mk}</span><span class="toc-dots"></span><span class="toc-pg">${pg(key)}</span></a></li>`
+        `<li class="tt-ch"><a class="row-link" href="#${key}"><span class="toc-no">${no}</span><span class="toc-title">${escapeHtml(ch.title)} ${mk}</span><span class="toc-dots"></span><span class="toc-pg">${pg(key)}</span></a>${branch ? `<ul class="toc-tree">${branch}</ul>` : ''}</li>`
       );
       mapItems.push(
         `<li><a href="#${key}" class="map-link"><span class="map-no">${no}</span> <strong>${escapeHtml(ch.title)}</strong> <span class="map-pg">p.${pg(key)}</span><br/><span class="map-topics">${escapeHtml(ch.topics || '')}</span></a></li>`
@@ -418,13 +436,13 @@ ${hljsCss}
 }
 @page :right {
   margin-left: 16mm; margin-right: 10mm;
-  @top-right { content: "${escapeCss(headerText)}"; font: 600 7pt -apple-system, "Segoe UI", sans-serif; color: #475569; }
-  @bottom-right { content: counter(page); font: 700 9pt -apple-system, "Segoe UI", sans-serif; color: #0f172a; }
+  @top-right { content: "${escapeCss(headerText)}"; font: 700 7.8pt -apple-system, "Segoe UI", sans-serif; color: #111827; }
+  @bottom-right { content: counter(page); font: 800 10pt -apple-system, "Segoe UI", sans-serif; color: #000; }
 }
 @page :left {
   margin-left: 10mm; margin-right: 16mm;
-  @top-left { content: "${escapeCss(headerText)}"; font: 600 7pt -apple-system, "Segoe UI", sans-serif; color: #475569; }
-  @bottom-left { content: counter(page); font: 700 9pt -apple-system, "Segoe UI", sans-serif; color: #0f172a; }
+  @top-left { content: "${escapeCss(headerText)}"; font: 700 7.8pt -apple-system, "Segoe UI", sans-serif; color: #111827; }
+  @bottom-left { content: counter(page); font: 800 10pt -apple-system, "Segoe UI", sans-serif; color: #000; }
 }
 @page :first {
   @top-right { content: ""; } @bottom-right { content: ""; }
@@ -474,6 +492,17 @@ body {
 .toc-no { min-width: 20px; font-weight: 700; color: #1d4ed8; }
 .toc-dots, .ix-dots { flex: 1; border-bottom: 1px dotted #94a3b8; transform: translateY(-3px); }
 .toc-pg { font-weight: 700; min-width: 24px; text-align: right; }
+.toc-part li.tt-ch { display: block; }
+.toc-part li.tt-ch > a { display: flex; align-items: baseline; gap: 4px; font-weight: 700; }
+.toc-tree { list-style: none; padding: 0 0 4px 20px !important; margin: 0; columns: 2; column-gap: 14px; }
+.toc-tree li { display: flex !important; align-items: baseline; gap: 3px; font-size: 7.9pt !important; padding: 0.6px 0 !important; break-inside: avoid; color: #111827; }
+.toc-tree li a { display: flex; align-items: baseline; gap: 3px; width: 100%; color: inherit; text-decoration: none; }
+.toc-tree li.tt-sec { font-weight: 700; color: #1e3a8a; padding-top: 3px !important; }
+.toc-tree .toc-title { overflow: hidden; min-width: 0; flex: 0 1 auto; }
+.toc-tree .toc-dots { min-width: 6px; }
+.toc-tree .toc-pg { font-weight: 600; min-width: 22px; flex-shrink: 0; padding-right: 2px; }
+.tt-no { min-width: 26px; font-weight: 700; color: #1d4ed8; }
+.toc-part { break-inside: auto !important; }
 .mk-top { background: #991b1b; color: #fff !important; border-color: #991b1b !important; }
 .mk { font-size: 7pt; font-weight: 700; color: #92400e; border: 1px solid #d97706; border-radius: 3px; padding: 0 3px; margin-left: 3px; white-space: nowrap; }
 
@@ -587,6 +616,46 @@ h2.q-top, h3.q-top { border-left: 6px solid #991b1b; padding-left: 7px; backgrou
 h2.q-must, h3.q-must { border-left: 4px solid #d97706; padding-left: 7px; }
 .label-line { margin: 1px 0 5px; }
 .label-line code { background: none; padding: 0; font-size: 8pt; color: #475569; }
+
+/* ---------- Print strength (Edition 2): crisp, dark, readable on paper ----------
+   No faded greys, no tiny text: body text is pure black, secondary text is near-black,
+   code and notes are at least 8.4pt, borders and diagram lines are dark. */
+body { color: #000; font-size: 9.8pt; line-height: 1.42; font-weight: 400; }
+p, li, td, th, blockquote { color: #000; }
+h1, h2, h4 { color: #000; font-weight: 800; }
+h2 { border-bottom: 1.5px solid #1e293b; }
+h3 { color: #1e3a8a; font-weight: 800; }
+strong, b { color: #000; font-weight: 750; }
+.cover-sub, .map-intro, .map-topics, .part-kicker, .chapter-meta, .label-line code { color: #1f2937; }
+.compact-note, .ref-html, .see-key { color: #1f2937; font-size: 8.4pt; }
+.see-key-inline { color: #065f46; font-size: 8pt; }
+.answer-key { font-size: 8.4pt; line-height: 1.38; color: #000; border-top: 1.5px solid #1e293b; }
+.map-topics { font-size: 8.4pt; }
+.map-card li { font-size: 9pt; border-top: 1px dotted #64748b; }
+table { font-size: 9.4pt; }
+th, td { border: 1px solid #334155 !important; color: #000; }
+th { background: #e2e8f0; color: #000; }
+code { font-size: 9pt; background: #eef2f7; color: #000; }
+pre.code-block { font-size: 8.6pt !important; line-height: 1.36 !important; background: #f8fafc !important;
+  border: 1px solid #334155 !important; color: #000; }
+.hljs { color: #000 !important; }
+.hljs-comment, .hljs-quote { color: #374151 !important; font-style: italic; }
+.hljs-keyword, .hljs-selector-tag { color: #9f1239 !important; font-weight: 700; }
+.hljs-string, .hljs-attr { color: #065f46 !important; }
+.hljs-title, .hljs-title.function_, .hljs-function { color: #1e3a8a !important; font-weight: 700; }
+.hljs-number, .hljs-literal { color: #7c2d12 !important; }
+blockquote { border-left: 4px solid #1d4ed8; background: #f8fafc; color: #000; }
+.callout-think, .callout-check { font-size: 9.4pt; color: #000; }
+.callout-think { border-color: #b45309; border-left-color: #b45309; }
+.callout-check { border-color: #047857; border-left-color: #047857; }
+.mermaid-box { border: 1.2px solid #334155; }
+.mermaid svg text, .mermaid svg .nodeLabel, .mermaid svg .edgeLabel, .mermaid svg tspan { fill: #1f2937 !important; color: #1f2937 !important; font-weight: 400 !important; stroke: none !important; }
+.mermaid svg text.sequenceNumber, .mermaid svg .sequenceNumber { fill: #ffffff !important; font-weight: 600 !important; font-size: 10px !important; }
+.mermaid svg circle.sequenceNumber, .mermaid svg [id$="sequencenumber"] circle { fill: #334155 !important; }
+.mermaid svg .node rect, .mermaid svg .node polygon, .mermaid svg .node circle, .mermaid svg .actor { stroke: #334155 !important; stroke-width: 1px !important; }
+.mermaid svg .flowchart-link, .mermaid svg path.path, .mermaid svg .messageLine0, .mermaid svg .messageLine1 { stroke: #334155 !important; stroke-width: 1.2px !important; }
+.mermaid svg marker path, .mermaid svg .arrowheadPath { fill: #111827 !important; stroke: #111827 !important; }
+@media print { * { text-shadow: none !important; filter: none !important; opacity: 1 !important; } }
 </style>
 </head>
 <body>
@@ -602,19 +671,19 @@ h2.q-must, h3.q-must { border-left: 4px solid #d97706; padding-left: 7px; }
     <p><strong>Contents:</strong> ${chapterList.length} chapters in ${parts.length} parts &bull; topic map, page-numbered contents and topic index included</p>
     <p><strong>Print:</strong> A4, double-sided, spiral-bound (binding edge alternates left/right)</p>
     <p><strong>Skim path:</strong> <span class="prio prio-top">TOP</span> = asked in ~80+ of 100 interviews · <span class="prio prio-must">MUST</span> = other must-know. Short on time? Read only these.</p>
-    <p><strong>Edition:</strong> ${state.compact ? 'Printed <em>core</em> edition — every ★★★ answer in full; ★★☆/★☆☆ questions as one-liners; 5 lower-priority chapters left out. The full text of everything is in the HTML edition (<code>book/FullStack-AI-Architect-Atlas.html</code>).' : escapeHtml(meta.edition || 'Full edition')}</p>
+    <p><strong>Edition:</strong> ${state.compact ? `Printed <em>Volume ${meta.volume} of ${VOLUMES.length}</em> — every ★★★ and ★★☆ question with its full answer; ★☆☆ questions are listed at chapter end and answered in the HTML edition (<code>book/FullStack-AI-Architect-Atlas.html</code>). Links marked <em>Vol N</em> point to another volume.` : escapeHtml(meta.edition || 'Full edition')}</p>
     <p><strong>Interactive:</strong> Topic Map, Contents, Index and chapter links are clickable. The HTML edition adds search, the TOP-only filter and diagram zoom.</p>
   </div>
 </section>
 
 <section class="map" id="MAP">
   <h2>Topic Map</h2>
-  <div class="map-intro">The whole book on one page. Numbers on the left are chapters; <strong>p.</strong> is the page. Read Part 0 first, then go deep on Part II (Applied AI).</div>
+  <div class="map-intro">${escapeHtml(meta.mapIntro || 'The whole book on one page. Numbers on the left are chapters; p. is the page.')}</div>
   <div class="map-grid">${mapCards.join('')}</div>
 </section>
 
 <section class="toc" id="TOC">
-  <h2>Contents</h2>
+  <h2>Contents — complete tree (chapter → part → every concept and question)</h2>
   ${tocParts.join('\n')}
   <div class="toc-part"><h3><a href="#IX" class="row-link">Topic Index <span class="toc-pg-part">${pg('IX')}</span></a></h3></div>
 </section>
@@ -735,15 +804,24 @@ ${bodyParts.join('\n')}
 </script>
 <script>
   if (window.mermaid) {
-    window.mermaid.initialize({ startOnLoad: false, theme: 'neutral', securityLevel: 'loose',
-      themeVariables: { fontSize: '13px' }, flowchart: { htmlLabels: false, useMaxWidth: true, nodeSpacing: 30, rankSpacing: 32, padding: 6 }, sequence: { useMaxWidth: true, actorMargin: 30, messageMargin: 24 } });
-    // Fit every diagram to the A4 text block (~180 mm wide, max ~66 mm tall):
-    // for flowcharts, try both directions and keep the one with the bigger text.
-    const MAX_W = 180, MAX_H = 56, PX = 0.2646; // mm per CSS px
+    window.mermaid.initialize({ startOnLoad: false, theme: 'base', securityLevel: 'loose',
+      themeVariables: { fontSize: '12px', fontFamily: 'Helvetica, Arial, sans-serif',
+        primaryColor: '#dbeafe', primaryBorderColor: '#1e3a8a', primaryTextColor: '#000000',
+        secondaryColor: '#dcfce7', secondaryBorderColor: '#065f46', secondaryTextColor: '#000000',
+        tertiaryColor: '#fef3c7', tertiaryBorderColor: '#92400e', tertiaryTextColor: '#000000',
+        lineColor: '#111827', textColor: '#000000', edgeLabelBackground: '#ffffff',
+        clusterBkg: '#f1f5f9', clusterBorder: '#334155', titleColor: '#000000',
+        actorBkg: '#dbeafe', actorBorder: '#1e3a8a', actorTextColor: '#000000', signalColor: '#111827',
+        signalTextColor: '#000000', noteBkgColor: '#fef9c3', noteTextColor: '#000000', noteBorderColor: '#92400e' }, flowchart: { htmlLabels: false, useMaxWidth: true, nodeSpacing: 24, rankSpacing: 28, padding: 5, wrappingWidth: 170 }, sequence: { useMaxWidth: true, mirrorActors: false, actorMargin: 40, messageMargin: 18, boxMargin: 6, height: 34, width: 120, noteMargin: 6, bottomMarginAdj: 2 } });
+    // Fit every diagram to the A4 text block (~180 mm wide, up to ~120 mm tall — about half a page,
+    // so architecture and flow diagrams stay readable); for flowcharts, try both directions
+    // and keep the one with the bigger text.
+    const MAX_W = 180, MAX_H = 110, PX = 0.2646; // mm per CSS px
     const scaleOf = (svg) => {
       const vb = svg.viewBox && svg.viewBox.baseVal;
       if (!vb || !vb.width) return { s: 0 };
-      const s = Math.min(MAX_W / (vb.width * PX), MAX_H / (vb.height * PX), 1.1);
+      // cap 0.95: mermaid text is 12px (~9pt) at scale 1, so small diagrams never balloon
+      const s = Math.min(MAX_W / (vb.width * PX), MAX_H / (vb.height * PX), 0.95);
       return { s, w: vb.width * PX * s, h: vb.height * PX * s };
     };
     const fit = (svg) => {
@@ -773,8 +851,12 @@ ${bodyParts.join('\n')}
             const altSvg = tmp.querySelector('svg');
             el.dataset.fit = scaleOf(svg).s.toFixed(2) + '/' + (altSvg ? scaleOf(altSvg).s.toFixed(2) : 'none');
             const a = altSvg ? scaleOf(altSvg) : { s: 0 }, b = scaleOf(svg);
-            // Prefer bigger text; or a shorter, wider layout when the text stays ~as big.
-            if (a.s > b.s * 1.15 || (a.s >= b.s * 0.85 && a.h < b.h * 0.8 && a.s >= 0.6)) el.replaceChildren(altSvg);
+            // Save paper: keep the layout (top-down or left-right) that is SHORTER on the page,
+            // as long as its text stays readable (scale >= 0.62, i.e. >= ~7.5pt).
+            // If both are readable, the shorter one wins; if only one is, keep that one.
+            const ok = (x) => x.s >= 0.62;
+            const useAlt = ok(a) && ok(b) ? a.h < b.h * 0.92 : ok(a) && !ok(b) ? true : a.s > b.s * 1.15;
+            if (useAlt) el.replaceChildren(altSvg);
           } catch (e) { el.dataset.fit = 'err:' + String(e && e.message).slice(0, 60); }
         }
         fit(el.querySelector('svg'));
@@ -847,13 +929,13 @@ async function compileDocument(parts, htmlOut, pdfOut, meta, chromePath, skipArc
     if (stable) break;
   }
 
-  if (opts.printParts) {
+  if (opts.printParts && opts.fullHtml !== false) {
     const full = buildHtml(parts, { ...meta, edition: 'Full HTML edition — every chapter and every answer' }, null, { noPages: true });
     fs.writeFileSync(htmlOut, full.html, 'utf8');
     console.log(`Generated full HTML edition: ${path.relative(ROOT, htmlOut)} (${full.chapterCount} chapters)`);
   }
   if (!chromePath) {
-    console.log(`Generated HTML only: ${path.relative(ROOT, htmlOut)}`);
+    console.log(`Generated HTML only: ${path.relative(ROOT, opts.printHtml || htmlOut)}`);
     return;
   }
   const sizeMb = (fs.statSync(pdfOut).size / (1024 * 1024)).toFixed(2);
@@ -901,8 +983,10 @@ fs.mkdirSync(OUT_DIR, { recursive: true });
 const skipArchive = process.argv.includes('--skip-archive');
 const archiveOnly = process.argv.includes('--archive-only');
 
+const volumePdf = (v) => path.join(OUT_DIR, `${v.slug}.pdf`);
+
 if (archiveOnly) {
-  archivePreviousPdf(PDF_OUT, PROFILE.version);
+  for (const v of VOLUMES) archivePreviousPdf(volumePdf(v), PROFILE.version);
   archivePreviousPdf(PRD_PDF_OUT, PROFILE.version);
   process.exit(0);
 }
@@ -914,28 +998,54 @@ if (!chromePath) {
 
 const projTitle = PROFILE.project?.title || 'Interview Readiness Book';
 const cycle = PROFILE.project?.prepCycleLabel || `${PROFILE.prepYear}`;
+const kicker = `${PROFILE.candidate.name} • ${cycle}`;
+const onlyVol = Number((process.argv.find((a) => a.startsWith('--vol=')) || '').split('=')[1] || 0);
 
-await compileDocument(
-  PARTS,
-  HTML_OUT,
-  PDF_OUT,
-  {
-    badge: `Interview Readiness Book • Edition ${PROFILE.edition ?? 1}`,
+// 1) Three printed volumes (one PDF each).
+for (const v of VOLUMES) {
+  if (onlyVol && v.no !== onlyVol) continue;
+  const parts = v.parts.map((p) => ({ ...p }));
+  await compileDocument(
+    parts,
+    null,
+    volumePdf(v),
+    {
+      volume: v.no,
+      badge: `Interview Readiness Book • Volume ${v.no} of ${VOLUMES.length} • Edition ${PROFILE.edition ?? 1}`,
+      title: `Volume ${v.no}<br/>${escapeHtml(v.title)}`,
+      plainTitle: `${projTitle} — Vol ${v.no}: ${v.title}`,
+      runningTitle: `Vol ${v.no} · ${v.title}`,
+      kicker,
+      subtitle: `${cycle} • ${v.subtitle}`,
+      mapIntro: `Volume ${v.no} on one page. Numbers on the left are chapters; p. is the page. Read the TOP and MUST questions first.`,
+    },
+    chromePath,
+    skipArchive,
+    {
+      printParts: parts.map((p) => ({ ...p, chapters: p.chapters.filter((c) => c.print !== false) })).filter((p) => p.chapters.length),
+      printHtml: path.join(OUT_DIR, `print-vol${v.no}.html`),
+      fullHtml: false,
+    }
+  );
+}
+
+// 2) One full interactive HTML edition with every chapter and every answer.
+if (!onlyVol) {
+  const full = buildHtml(PARTS, {
+    badge: `Interview Readiness Book • Full HTML edition • Edition ${PROFILE.edition ?? 1}`,
     title: `${escapeHtml(projTitle)}<br/>Interview Readiness Book`,
-    plainTitle: `${projTitle} — Interview Readiness Book`,
+    plainTitle: `${projTitle} — Interview Readiness Book (all volumes)`,
     runningTitle: 'Interview Readiness Book',
-    kicker: `${PROFILE.candidate.name} • ${cycle}`,
-    subtitle: `${cycle} • AI Agents, Multi-Agent Systems & RAG first • Microservices, Backend, Cloud & Frontend • Concepts, diagrams & the questions actually asked`,
-  },
-  chromePath,
-  skipArchive,
-  {
-    printParts: PARTS.map((p) => ({ ...p, chapters: p.chapters.filter((c) => c.print !== false) })).filter((p) => p.chapters.length),
-    printHtml: path.join(OUT_DIR, 'print-core.html'),
-  }
-);
+    kicker,
+    subtitle: `${cycle} • All four volumes: JavaScript, Coding & Node · React & Frontend · System Design & Architecture · Applied AI & Agents`,
+    edition: 'Full HTML edition — all four volumes, every chapter and every answer',
+    mapIntro: 'All four volumes on one page. Click any chapter.',
+  }, null, { noPages: true });
+  fs.writeFileSync(HTML_OUT, full.html, 'utf8');
+  console.log(`Generated full HTML edition: ${path.relative(ROOT, HTML_OUT)} (${full.chapterCount} chapters)`);
+}
 
-await compileDocument(
+if (!onlyVol) await compileDocument(
   PRD_PARTS,
   PRD_HTML_OUT,
   PRD_PDF_OUT,

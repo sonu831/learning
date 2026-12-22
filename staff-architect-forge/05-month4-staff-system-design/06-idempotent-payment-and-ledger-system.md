@@ -1,6 +1,6 @@
 # System Design 06 — Idempotent Payment & Double-Entry Ledger
 
-> **Tracking:** `Version: v2.0.0 | Year: 2027 | Last-Read: Unread | Status: [ ] Unread`
+> **Tracking:** `Version: v3.0.0 | Year: 2027 | Last-Read: Unread | Status: [ ] Unread`
 
 `★★★ Must-know` · `Asked ~84/100 (est.)` · `India: GCC (BFSI) · Mid-product · Service · AI-consult` · `Also: Dubai · EU · US`
 

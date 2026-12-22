@@ -1,6 +1,6 @@
 # Production Incident Scenarios — AI Agents, RAG and Microservices
 
-> **Tracking:** `Version: v2.0.0 | Year: 2027 | Last-Read: Unread | Status: [ ] Unread`
+> **Tracking:** `Version: v3.0.0 | Year: 2027 | Last-Read: Unread | Status: [ ] Unread`
 
 **Why this chapter matters:** for Lead, Architect and AD roles the panel stops asking "what is X" and starts asking "X broke in production — what do you do?". Service companies, GCCs and AI consultancies in India, and Dubai banks, love these. Each scenario here is one you can tell in two minutes.
 

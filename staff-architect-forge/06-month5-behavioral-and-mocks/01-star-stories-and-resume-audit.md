@@ -1,6 +1,6 @@
 # STAR Stories & Leadership Questions
 
-> **Tracking:** `Version: v2.0.0 | Year: 2027 | Last-Read: Unread | Status: [ ] Unread`
+> **Tracking:** `Version: v3.0.0 | Year: 2027 | Last-Read: Unread | Status: [ ] Unread`
 
 **Why this chapter matters:** every loop — Indian service company, GCC, mid-size product, AI consultancy, Dubai, EU or US — has a manager or HR round, and for Lead / Associate Director roles it often decides the offer. Tech rounds check if you *can* build; this round checks if you *did*, and if you can lead others to do it.
 
@@ -23,7 +23,7 @@ flowchart LR
 
 ## Your resume snapshot (auto-synced — the only facts you may quote)
 <!-- RESUME_PROFILE_START -->
-> **Synced Resume Snapshot:** `v2.0.0` | **Prep Year:** `2027` | **Source:** `resume/Yogenddra_Resume_Latest_2027.docx` (`sha256:dfbde8a7e6a1`) | **Last Synced:** `2026-12-20`
+> **Synced Resume Snapshot:** `v3.0.0` | **Prep Year:** `2027` | **Source:** `resume/Yogenddra_Resume_Latest_2027.docx` (`sha256:dfbde8a7e6a1`) | **Last Synced:** `2026-12-22`
 - **Candidate:** Yogendra Singh — Staff Full Stack & AI Engineer | Solutions Architect (13 years (05/2014 – Present))
 - **Certification:** AWS Certified Solutions Architect – Associate (SAA-C03)
 - **Core Stack:** React.js, Next.js, Micro-Frontends (Module Federation), TypeScript, JavaScript (ES6+), Redux, Design Systems, Node.js, Express.js, REST APIs, Microservices, AWS (SAA-C03), Kubernetes (EKS), Docker, CI/CD, RAG (Hybrid BM25 + Vector + RRF), Multi-Agent Systems (LangGraph.js / Custom DAG), LLM SDKs (@anthropic-ai/sdk, openai, Vercel AI SDK), Schema & Guardrails (Zod, HITL, OTel), Vector Databases (pgvector, Qdrant), Workflow Automation (n8n Queue Mode, BullMQ), PostgreSQL, MongoDB, Redis, RabbitMQ, Datadog, OpenTelemetry, Jest

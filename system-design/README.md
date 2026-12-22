@@ -1,6 +1,6 @@
 # System Design: The 45-Minute Framework
 
-> **Tracking:** `Version: v2.0.0 | Year: 2027 | Last-Read: Unread | Status: [ ] Unread`
+> **Tracking:** `Version: v3.0.0 | Year: 2027 | Last-Read: Unread | Status: [ ] Unread`
 
 [Root README](../README.md) | [Blueprints folder](../staff-architect-forge/05-month4-staff-system-design/README.md)
 
@@ -270,6 +270,16 @@ Each outline is enough for a 45-minute answer if you follow §2. Numbers are ass
 - **Trap:** "fallback model gives different output?" → keep prompts per model, eval both in CI, and stream the same response shape.
 
 ## 8. Blueprints in this book
+
+**Other chapters in this folder (Vol 3):**
+
+| Chapter | What it covers |
+|---|---|
+| [02 — Architecture Styles & Design Patterns](./02-architecture-styles-and-design-patterns.md) | Layered, monolith vs microservices, event-driven, serverless, hexagonal, CQRS, SOLID, design patterns |
+| [03 — Distributed Systems Building Blocks](./03-distributed-systems-building-blocks.md) | Consistent hashing, unique IDs, leader election, discovery, quorum, SLOs, Bloom filters |
+| [04 — Most-Asked System Design Questions](./04-most-asked-system-design-questions.md) | How to tackle each common design question and the follow-ups that come |
+
+**Full design blueprints:**
 
 | # | Blueprint | Type | File |
 |---|---|---|---|

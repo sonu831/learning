@@ -1,6 +1,6 @@
 # AI Foundations in Plain English — LLMs, Tokens, Embeddings, Prompting
 
-> **Tracking:** `Version: v2.0.0 | Year: 2027 | Last-Read: Unread | Status: [ ] Unread`
+> **Tracking:** `Version: v3.0.0 | Year: 2027 | Last-Read: Unread | Status: [ ] Unread`
 
 **Why this chapter matters:** Almost every AI round in India (service, GCC, mid-product, AI consultancy) opens with 3–5 basics before RAG or agents. If the basics wobble, the interviewer stops trusting your agent stories. Dubai, EU and US loops ask the same basics, only faster.
 

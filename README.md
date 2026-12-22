@@ -33,7 +33,7 @@ make read FILE=react/01               # Mark a file as read today
 ## 2. Live Resume Profile (Auto-Synced from `profile/resume-profile.json`)
 
 <!-- RESUME_PROFILE_START -->
-> **Synced Resume Snapshot:** `v2.0.0` | **Prep Year:** `2027` | **Source:** `resume/Yogenddra_Resume_Latest_2027.docx` (`sha256:dfbde8a7e6a1`) | **Last Synced:** `2026-12-20`
+> **Synced Resume Snapshot:** `v3.0.0` | **Prep Year:** `2027` | **Source:** `resume/Yogenddra_Resume_Latest_2027.docx` (`sha256:dfbde8a7e6a1`) | **Last Synced:** `2026-12-22`
 - **Candidate:** Yogendra Singh — Staff Full Stack & AI Engineer | Solutions Architect (13 years (05/2014 – Present))
 - **Certification:** AWS Certified Solutions Architect – Associate (SAA-C03)
 - **Core Stack:** React.js, Next.js, Micro-Frontends (Module Federation), TypeScript, JavaScript (ES6+), Redux, Design Systems, Node.js, Express.js, REST APIs, Microservices, AWS (SAA-C03), Kubernetes (EKS), Docker, CI/CD, RAG (Hybrid BM25 + Vector + RRF), Multi-Agent Systems (LangGraph.js / Custom DAG), LLM SDKs (@anthropic-ai/sdk, openai, Vercel AI SDK), Schema & Guardrails (Zod, HITL, OTel), Vector Databases (pgvector, Qdrant), Workflow Automation (n8n Queue Mode, BullMQ), PostgreSQL, MongoDB, Redis, RabbitMQ, Datadog, OpenTelemetry, Jest
@@ -49,82 +49,74 @@ make read FILE=react/01               # Mark a file as read today
 
 ---
 
-## 3. Table of Contents — in Book Order
+## 3. Table of Contents — by Volume
 
-The printed book (`book/FullStack-AI-Architect-Atlas.pdf`) follows this order. "In book" shows the chapter number; `—` means repo-only (drills, logs).
+**Edition 2:** the book prints as four volumes — `book/Vol1-JavaScript-Coding-and-Node.pdf`, `book/Vol2-React-and-Frontend.pdf`, `book/Vol3-System-Design-and-Architecture.pdf`, `book/Vol4-Applied-AI-and-Agents.pdf` — plus one full interactive HTML (`book/FullStack-AI-Architect-Atlas.html`). Volume and chapter order: `VOLUMES` in `scripts/book-parts.mjs`. The tables below follow the volume order; "In book" says which printed volume holds the chapter (HTML only = full HTML edition).
 
-### Part 0 — Start Here
+### Vol 1 — JavaScript, Coding Rounds & Node.js
 | File | What it covers | In book |
 |---|---|---|
-| [00-edition-notes.md](./staff-architect-forge/00-edition-notes.md) | How to use the book, legend (stars, ask-frequency, badges), change log | Ch 1 |
-| [00-must-know-first.md](./staff-architect-forge/00-must-know-first.md) | The non-negotiables to know cold before any interview (AI first) | Ch 2 |
-| [00-START-HERE-2027-PLAN.md](./staff-architect-forge/00-START-HERE-2027-PLAN.md) | 6-month week-by-week plan, gates, daily routine, 6-week fast track | Ch 3 |
+| [00-edition-notes.md](./staff-architect-forge/00-edition-notes.md) | How to use the book, legend (stars, ask-frequency, badges), change log | Vol 1 |
+| [00-must-know-first.md](./staff-architect-forge/00-must-know-first.md) | The non-negotiables to know cold before any interview (AI first) | Vol 1 |
+| [00-START-HERE-2027-PLAN.md](./staff-architect-forge/00-START-HERE-2027-PLAN.md) | 6-month week-by-week plan, gates, daily routine, 6-week fast track | HTML · PRD book |
 | [PRD.md](./PRD.md) | Preparation PRD: goals, target loops, scope, metrics | PRD book |
+| [01-js-core-closures-this-prototypes-qna.md](./JS/01-js-core-closures-this-prototypes-qna.md) | JavaScript core: event loop, closures, this, promises + Part C coding questions (debounce, throttle, polyfills, promise helpers, output puzzles) | Vol 1 |
+| [05-coding-rounds-1-and-2-dsa-and-js.md](./staff-architect-forge/02-month1-core-dsa-and-js/05-coding-rounds-1-and-2-dsa-and-js.md) | Coding rounds 1 & 2: 12 patterns and 44 most-asked JS + DSA problems with solutions and dry runs | Vol 1 |
+| [01-nodejs-internals-eventloop-streams.md](./nodejs/01-nodejs-internals-eventloop-streams.md) | Node.js internals: event loop, libuv, streams, shutdown + Part C coding questions and Part D backend scenarios | Vol 1 |
+| [02-js-polyfills-and-output-puzzles.js](./JS/02-js-polyfills-and-output-puzzles.js) | Runnable JS polyfills & output puzzles | — (npm test) |
+| [02-nodejs-coding-and-output-traps.js](./nodejs/02-nodejs-coding-and-output-traps.js) | Runnable Node.js event-loop and backpressure drills | — (npm test) |
 
-### Part I — Market, Rounds & How to Answer
+### Vol 2 — React & Frontend
 | File | What it covers | In book |
 |---|---|---|
-| [00-round1-round2-indian-global-playbook.md](./staff-architect-forge/01-market-playbook/00-round1-round2-indian-global-playbook.md) | Rounds by company type (India service, mid-size, GCC, AI-consult) + Dubai, EU, US | Ch 4 |
-| [04-how-to-answer-frameworks.md](./staff-architect-forge/01-market-playbook/04-how-to-answer-frameworks.md) | Answer frameworks: concept, design, agent, incident, STAR, leadership, haven't-used-X | Ch 5 |
-| [03-tcs-wipro-infosys-midsize-gcc-guide.md](./staff-architect-forge/01-market-playbook/03-tcs-wipro-infosys-midsize-gcc-guide.md) | Service / consulting / GCC client-scenario rounds (RFP, modernisation, presales) | Ch 6 |
+| [01-react-core-hooks-and-fiber-qna.md](./react/01-react-core-hooks-and-fiber-qna.md) | React core: rendering, hooks, state, React 19 + Part C coding/output questions and custom hooks | Vol 2 |
+| [02-nextjs-rsc-and-microfrontends.md](./react/02-nextjs-rsc-and-microfrontends.md) | Next.js rendering & caching, micro-frontends | Vol 2 |
+| [02-frontend-react-nextjs-mfe.md](./staff-architect-forge/04-month3-theory-and-applied-ai/02-frontend-react-nextjs-mfe.md) | Frontend architecture: Web Vitals, security, a11y, design systems, testing | Vol 2 |
+| [03-react-ui-coding-drills.md](./staff-architect-forge/03-month2-lld-react-python-db/03-react-ui-coding-drills.md) | React machine-coding questions Q1–Q29: typeahead, pagination, infinite scroll, forms, modal, nested comments, kanban, streaming chat | Vol 2 |
+
+### Vol 3 — System Design & Architecture
+| File | What it covers | In book |
+|---|---|---|
+| [00-round1-round2-indian-global-playbook.md](./staff-architect-forge/01-market-playbook/00-round1-round2-indian-global-playbook.md) | Rounds by company type (India service, mid-size, GCC, AI-consult) + Dubai, EU, US | Vol 3 |
+| [04-how-to-answer-frameworks.md](./staff-architect-forge/01-market-playbook/04-how-to-answer-frameworks.md) | Answer frameworks: concept, design, agent, incident, STAR, leadership, haven't-used-X | Vol 3 |
+| [03-tcs-wipro-infosys-midsize-gcc-guide.md](./staff-architect-forge/01-market-playbook/03-tcs-wipro-infosys-midsize-gcc-guide.md) | Service / consulting / GCC client-scenario rounds (RFP, modernisation, presales) | Vol 3 |
 | [01-2026-2027-company-coding-matrix.md](./staff-architect-forge/01-market-playbook/01-2026-2027-company-coding-matrix.md) | Practical coding questions per company type mapped to runnable drills | PRD book |
+| [03-backend-nodejs-aws-k8s.md](./staff-architect-forge/04-month3-theory-and-applied-ai/03-backend-nodejs-aws-k8s.md) | **Microservices:** gateway, saga, outbox, CQRS, Kafka vs RabbitMQ, auth, patterns | Vol 3 |
+| [05-db-mongo-postgres-coding-drills.md](./staff-architect-forge/03-month2-lld-react-python-db/05-db-mongo-postgres-coding-drills.md) | Databases & caching: Postgres, MongoDB, Redis, isolation, locking, CAP | Vol 3 |
+| [01-aws-saa-and-microservices-qna.md](./aws/01-aws-saa-and-microservices-qna.md) | AWS architecture: VPC, IAM, compute choice, DR, cost | Vol 3 |
+| [02-kubernetes-eks-ephemeral-envs.md](./aws/02-kubernetes-eks-ephemeral-envs.md) | Docker & Kubernetes (EKS): probes, scaling, RBAC, troubleshooting | Vol 3 |
+| [README.md](./system-design/README.md) | 45-minute framework, estimation cheat sheet, most-asked HLD list | Vol 3 |
+| [02-architecture-styles-and-design-patterns.md](./system-design/02-architecture-styles-and-design-patterns.md) | Architecture styles (layered, monolith vs microservices, event-driven, serverless, hexagonal, CQRS) + SOLID and design patterns | Vol 3 |
+| [03-distributed-systems-building-blocks.md](./system-design/03-distributed-systems-building-blocks.md) | Consistent hashing, unique IDs, leader election, service discovery, quorum, SLO/error budget, Bloom filter | Vol 3 |
+| [04-most-asked-system-design-questions.md](./system-design/04-most-asked-system-design-questions.md) | Most-asked system design questions: how to tackle each and the follow-ups interviewers ask | Vol 3 |
+| [07-url-shortener-and-analytics-pipeline.md](./staff-architect-forge/05-month4-staff-system-design/07-url-shortener-and-analytics-pipeline.md) | URL shortener & analytics | Vol 3 |
+| [05-distributed-rate-limiter-and-api-gateway.md](./staff-architect-forge/05-month4-staff-system-design/05-distributed-rate-limiter-and-api-gateway.md) | Rate limiter & API gateway | Vol 3 |
+| [06-idempotent-payment-and-ledger-system.md](./staff-architect-forge/05-month4-staff-system-design/06-idempotent-payment-and-ledger-system.md) | Idempotent payments & double-entry ledger | Vol 3 |
+| [03-alkami-k8s-ephemeral-sandboxes.md](./staff-architect-forge/05-month4-staff-system-design/03-alkami-k8s-ephemeral-sandboxes.md) | Ephemeral K8s sandboxes (Alkami anchor) | Vol 3 |
+| [08-realtime-notifications-and-activity-feed.md](./staff-architect-forge/05-month4-staff-system-design/08-realtime-notifications-and-activity-feed.md) | Notifications & activity feed | Vol 3 |
+| [09-distributed-webhook-and-job-scheduler.md](./staff-architect-forge/05-month4-staff-system-design/09-distributed-webhook-and-job-scheduler.md) | Webhooks & job scheduler | HTML only |
+| [10-scalable-autocomplete-and-hybrid-search.md](./staff-architect-forge/05-month4-staff-system-design/10-scalable-autocomplete-and-hybrid-search.md) | Autocomplete & hybrid search | HTML only |
+| [01-star-stories-and-resume-audit.md](./staff-architect-forge/06-month5-behavioral-and-mocks/01-star-stories-and-resume-audit.md) | STAR stories, resume reality check, lead/AD behavioural questions | Vol 3 |
 
-### Part II — Applied AI: Agents, Multi-Agent Systems & RAG (largest part)
+### Vol 4 — Applied AI & Agents
 | File | What it covers | In book |
 |---|---|---|
-| [00-ai-foundations-plain-english.md](./staff-architect-forge/04-month3-theory-and-applied-ai/00-ai-foundations-plain-english.md) | LLM basics: tokens, embeddings, context, prompting, structured output, fine-tuning | Ch 7 |
-| [01-applied-ai-rag-multi-agent.md](./staff-architect-forge/04-month3-theory-and-applied-ai/01-applied-ai-rag-multi-agent.md) | RAG end-to-end: chunking, hybrid search, rerank, ACLs, evals, upgrades | Ch 8 |
-| [05-ai-agents-fundamentals-and-design.md](./staff-architect-forge/04-month3-theory-and-applied-ai/05-ai-agents-fundamentals-and-design.md) | **AI agents:** agent loop, ReAct, tools, memory, LangGraph.js, HITL, budgets, evals | Ch 9 |
-| [08-multi-agent-systems-mcp-a2a-frameworks.md](./staff-architect-forge/04-month3-theory-and-applied-ai/08-multi-agent-systems-mcp-a2a-frameworks.md) | **Multi-agent:** patterns, MCP, A2A, framework landscape | Ch 10 |
-| [06-llmops-evals-observability-security.md](./staff-architect-forge/04-month3-theory-and-applied-ai/06-llmops-evals-observability-security.md) | LLMOps: evals, tracing, cost, guardrails, OWASP LLM Top 10, agent access control | Ch 11 |
-| [07-agentic-ai-bfsi-and-leadership.md](./staff-architect-forge/04-month3-theory-and-applied-ai/07-agentic-ai-bfsi-and-leadership.md) | Agentic AI in BFSI, RPA vs agents, regulation, Associate Director questions | Ch 12 |
-| [04-real-world-scenarios-2025-2027.md](./staff-architect-forge/04-month3-theory-and-applied-ai/04-real-world-scenarios-2025-2027.md) | Production incident scenarios (agent cost blow-up, RAG leak, injection, outages) | Ch 13 |
-| [06-js-applied-ai-rag-agents-drills.js](./staff-architect-forge/03-month2-lld-react-python-db/06-js-applied-ai-rag-agents-drills.js) | Runnable JS drills: chunking, tenant vector search, BM25+RRF, bounded agents | — |
-| [04-python-ai-bridge-drills.py](./staff-architect-forge/03-month2-lld-react-python-db/04-python-ai-bridge-drills.py) | Optional Python bridge drills (async pool, RRF, rate limiter) | — |
-
-### Part III — Microservices, Backend, Data & Cloud
-| File | What it covers | In book |
-|---|---|---|
-| [03-backend-nodejs-aws-k8s.md](./staff-architect-forge/04-month3-theory-and-applied-ai/03-backend-nodejs-aws-k8s.md) | **Microservices:** gateway, saga, outbox, CQRS, Kafka vs RabbitMQ, auth, patterns | Ch 14 |
-| [01-nodejs-internals-eventloop-streams.md](./nodejs/01-nodejs-internals-eventloop-streams.md) | Node.js internals: event loop, libuv, streams, shutdown, leaks | Ch 15 |
-| [05-db-mongo-postgres-coding-drills.md](./staff-architect-forge/03-month2-lld-react-python-db/05-db-mongo-postgres-coding-drills.md) | Databases & caching: Postgres, MongoDB, Redis, isolation, locking, CAP | Ch 16 |
-| [01-aws-saa-and-microservices-qna.md](./aws/01-aws-saa-and-microservices-qna.md) | AWS architecture: VPC, IAM, compute choice, DR, cost | Ch 17 |
-| [02-kubernetes-eks-ephemeral-envs.md](./aws/02-kubernetes-eks-ephemeral-envs.md) | Docker & Kubernetes (EKS): probes, scaling, RBAC, troubleshooting | Ch 18 |
-| [02-nodejs-coding-and-output-traps.js](./nodejs/02-nodejs-coding-and-output-traps.js) | Runnable Node.js event-loop and backpressure drills | — |
-
-### Part IV — Frontend
-| File | What it covers | In book |
-|---|---|---|
-| [01-js-core-closures-this-prototypes-qna.md](./JS/01-js-core-closures-this-prototypes-qna.md) | JavaScript core: event loop, closures, this, promises | Ch 19 |
-| [01-react-core-hooks-and-fiber-qna.md](./react/01-react-core-hooks-and-fiber-qna.md) | React core: rendering, hooks, state, React 19 | Ch 20 |
-| [02-nextjs-rsc-and-microfrontends.md](./react/02-nextjs-rsc-and-microfrontends.md) | Next.js rendering & caching, micro-frontends | Ch 21 |
-| [02-frontend-react-nextjs-mfe.md](./staff-architect-forge/04-month3-theory-and-applied-ai/02-frontend-react-nextjs-mfe.md) | Frontend architecture: Web Vitals, security, a11y, design systems, testing | Ch 22 |
-| [03-react-ui-coding-drills.md](./staff-architect-forge/03-month2-lld-react-python-db/03-react-ui-coding-drills.md) | React machine-coding patterns | Ch 23 |
-| [02-js-polyfills-and-output-puzzles.js](./JS/02-js-polyfills-and-output-puzzles.js) | Runnable JS polyfills & output puzzles | — |
-
-### Part V — System Design
-| File | What it covers | In book |
-|---|---|---|
-| [README.md](./system-design/README.md) | 45-minute framework, estimation cheat sheet, most-asked HLD list | Ch 24 |
-| [01-fuelix-multi-tenant-rag-platform.md](./staff-architect-forge/05-month4-staff-system-design/01-fuelix-multi-tenant-rag-platform.md) | Multi-tenant RAG platform (Fuel-ix anchor) | Ch 25 |
-| [02-adept-multi-agent-log-triage.md](./staff-architect-forge/05-month4-staff-system-design/02-adept-multi-agent-log-triage.md) | Multi-agent log triage (ADEPT anchor) | Ch 26 |
-| [11-agentic-loan-kyc-automation-bfsi.md](./staff-architect-forge/05-month4-staff-system-design/11-agentic-loan-kyc-automation-bfsi.md) | Agentic loan & KYC automation for a bank (JD-aligned) | Ch 27 |
-| [03-alkami-k8s-ephemeral-sandboxes.md](./staff-architect-forge/05-month4-staff-system-design/03-alkami-k8s-ephemeral-sandboxes.md) | Ephemeral K8s sandboxes (Alkami anchor) | Ch 28 |
-| [05-distributed-rate-limiter-and-api-gateway.md](./staff-architect-forge/05-month4-staff-system-design/05-distributed-rate-limiter-and-api-gateway.md) | Rate limiter & API gateway | Ch 29 |
-| [06-idempotent-payment-and-ledger-system.md](./staff-architect-forge/05-month4-staff-system-design/06-idempotent-payment-and-ledger-system.md) | Idempotent payments & double-entry ledger | Ch 30 |
-| [08-realtime-notifications-and-activity-feed.md](./staff-architect-forge/05-month4-staff-system-design/08-realtime-notifications-and-activity-feed.md) | Notifications & activity feed | Ch 31 |
-| [09-distributed-webhook-and-job-scheduler.md](./staff-architect-forge/05-month4-staff-system-design/09-distributed-webhook-and-job-scheduler.md) | Webhooks & job scheduler | Ch 32 |
-| [10-scalable-autocomplete-and-hybrid-search.md](./staff-architect-forge/05-month4-staff-system-design/10-scalable-autocomplete-and-hybrid-search.md) | Autocomplete & hybrid search | Ch 33 |
-| [04-telus-realtime-text-voice-translation.md](./staff-architect-forge/05-month4-staff-system-design/04-telus-realtime-text-voice-translation.md) | Real-time text & voice translation (TELUS anchor) | — |
-| [07-url-shortener-and-analytics-pipeline.md](./staff-architect-forge/05-month4-staff-system-design/07-url-shortener-and-analytics-pipeline.md) | URL shortener & analytics | — |
-
-### Part VI — Leadership, Question Bank & Final Revision
-| File | What it covers | In book |
-|---|---|---|
-| [01-star-stories-and-resume-audit.md](./staff-architect-forge/06-month5-behavioral-and-mocks/01-star-stories-and-resume-audit.md) | STAR stories, resume reality check, lead/AD behavioural questions | Ch 34 |
-| [02-complete-skill-question-bank-with-star-ratings.md](./staff-architect-forge/01-market-playbook/02-complete-skill-question-bank-with-star-ratings.md) | Master question bank: every question, stars, ask-frequency, chapter | Ch 35 |
-| [02-master-2027-checklist.md](./staff-architect-forge/06-month5-behavioral-and-mocks/02-master-2027-checklist.md) | Last-2-weeks revision + interview-day checklist | Ch 36 |
+| [00-ai-foundations-plain-english.md](./staff-architect-forge/04-month3-theory-and-applied-ai/00-ai-foundations-plain-english.md) | LLM basics: tokens, embeddings, context, prompting, structured output, fine-tuning | Vol 4 |
+| [01-applied-ai-rag-multi-agent.md](./staff-architect-forge/04-month3-theory-and-applied-ai/01-applied-ai-rag-multi-agent.md) | RAG end-to-end: chunking, hybrid search, rerank, ACLs, evals, upgrades | Vol 4 |
+| [05-ai-agents-fundamentals-and-design.md](./staff-architect-forge/04-month3-theory-and-applied-ai/05-ai-agents-fundamentals-and-design.md) | **AI agents:** agent loop, ReAct, tools, memory, LangGraph.js, HITL, budgets, evals | Vol 4 |
+| [08-multi-agent-systems-mcp-a2a-frameworks.md](./staff-architect-forge/04-month3-theory-and-applied-ai/08-multi-agent-systems-mcp-a2a-frameworks.md) | **Multi-agent:** patterns, MCP, A2A, framework landscape | Vol 4 |
+| [06-llmops-evals-observability-security.md](./staff-architect-forge/04-month3-theory-and-applied-ai/06-llmops-evals-observability-security.md) | LLMOps: evals, tracing, cost, guardrails, OWASP LLM Top 10, agent access control | Vol 4 |
+| [07-agentic-ai-bfsi-and-leadership.md](./staff-architect-forge/04-month3-theory-and-applied-ai/07-agentic-ai-bfsi-and-leadership.md) | Agentic AI in BFSI, RPA vs agents, regulation, Associate Director questions | Vol 4 |
+| [04-real-world-scenarios-2025-2027.md](./staff-architect-forge/04-month3-theory-and-applied-ai/04-real-world-scenarios-2025-2027.md) | Production incident scenarios (agent cost blow-up, RAG leak, injection, outages) | Vol 4 |
+| [01-fuelix-multi-tenant-rag-platform.md](./staff-architect-forge/05-month4-staff-system-design/01-fuelix-multi-tenant-rag-platform.md) | Multi-tenant RAG platform (Fuel-ix anchor) | Vol 4 |
+| [02-adept-multi-agent-log-triage.md](./staff-architect-forge/05-month4-staff-system-design/02-adept-multi-agent-log-triage.md) | Multi-agent log triage (ADEPT anchor) | Vol 4 |
+| [11-agentic-loan-kyc-automation-bfsi.md](./staff-architect-forge/05-month4-staff-system-design/11-agentic-loan-kyc-automation-bfsi.md) | Agentic loan & KYC automation for a bank (JD-aligned) | Vol 4 |
+| [04-telus-realtime-text-voice-translation.md](./staff-architect-forge/05-month4-staff-system-design/04-telus-realtime-text-voice-translation.md) | Real-time text & voice translation (TELUS anchor) | HTML only |
+| [02-complete-skill-question-bank-with-star-ratings.md](./staff-architect-forge/01-market-playbook/02-complete-skill-question-bank-with-star-ratings.md) | Master question bank: every question, stars, ask-frequency, chapter | Vol 4 |
+| [02-master-2027-checklist.md](./staff-architect-forge/06-month5-behavioral-and-mocks/02-master-2027-checklist.md) | Last-2-weeks revision + interview-day checklist | HTML · PRD book |
 | [03-mock-interview-scorecard-log.md](./staff-architect-forge/06-month5-behavioral-and-mocks/03-mock-interview-scorecard-log.md) | Mock interview scores and gaps | — |
+| [06-js-applied-ai-rag-agents-drills.js](./staff-architect-forge/03-month2-lld-react-python-db/06-js-applied-ai-rag-agents-drills.js) | Runnable JS drills: chunking, tenant vector search, BM25+RRF, bounded agents | — (npm test) |
+| [04-python-ai-bridge-drills.py](./staff-architect-forge/03-month2-lld-react-python-db/04-python-ai-bridge-drills.py) | Optional Python bridge drills (async pool, RRF, rate limiter) | — (npm test) |
 
 ### Coding drills (run with `npm test`, not printed)
 | File | What it covers | In book |
@@ -200,7 +192,11 @@ architect-atlas/
 │   ├── mark-read.mjs                          # CLI tracker (`make read FILE=...` / `make list`)
 │   └── watch-and-build.mjs                    # File watcher (`make watch`)
 ├── book/
-│   ├── FullStack-AI-Architect-Atlas.pdf       # Latest compiled Textbook PDF
+│   ├── Vol1-JavaScript-Coding-and-Node.pdf     # Volume 1 (JS, coding rounds, Node)
+│   ├── Vol2-React-and-Frontend.pdf             # Volume 2 (React, Next.js, frontend, machine coding)
+│   ├── Vol3-System-Design-and-Architecture.pdf # Volume 3 (system design, microservices, cloud)
+│   ├── Vol4-Applied-AI-and-Agents.pdf          # Volume 4 (applied AI, agents, RAG)
+│   ├── FullStack-AI-Architect-Atlas.html      # Full interactive HTML (all volumes)
 │   ├── Career-Prep-PRD.pdf                    # Latest compiled Preparation PRD PDF
 │   └── archive/                               # Previous PDF versions tagged with version + YYYY-MM-DD_HH-mm-ss
 ├── JS/                                        # Core JS Q&As, Polyfills + Legacy DSA Archives
@@ -258,4 +254,4 @@ Anyone can fork/clone this repository and personalize the entire project name, o
    ```bash
    make sync && make test && make pdf
    ```
-   All headers in `README.md`, `PRD.md`, every chapter's version/year tag, and both compiled PDFs (`book/FullStack-AI-Architect-Atlas.pdf` & `book/Career-Prep-PRD.pdf`) update automatically.
+   All headers in `README.md`, `PRD.md`, every chapter's version/year tag, and all compiled books (the four volume PDFs, the full HTML & `book/Career-Prep-PRD.pdf`) update automatically.

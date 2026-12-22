@@ -1,6 +1,6 @@
 # System Design 07 — URL Shortener & Click Analytics
 
-> **Tracking:** `Version: v2.0.0 | Year: 2027 | Last-Read: Unread | Status: [ ] Unread`
+> **Tracking:** `Version: v3.0.0 | Year: 2027 | Last-Read: Unread | Status: [ ] Unread`
 
 `★★★ Must-know` · `Asked ~74/100 (est.)` · `India: Service · Mid-product · GCC` · `Also: Dubai · EU · US`
 

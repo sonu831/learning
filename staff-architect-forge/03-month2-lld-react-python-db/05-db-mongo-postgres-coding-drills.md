@@ -1,6 +1,6 @@
 # Databases & Caching — Postgres, MongoDB, Redis
 
-> **Tracking:** `Version: v2.0.0 | Year: 2027 | Last-Read: Unread | Status: [ ] Unread`
+> **Tracking:** `Version: v3.0.0 | Year: 2027 | Last-Read: Unread | Status: [ ] Unread`
 
 **Why this chapter matters:** Every backend, microservices and system design round in Indian service companies, GCCs and mid-size product firms drills into indexes, transactions, locking, caching and CAP. Dubai, EU and US loops ask the same, usually as "your API is slow — what do you check?"\
 **Linked, not repeated:** saga, outbox, idempotency keys → [Microservices C6–C7](../04-month3-theory-and-applied-ai/03-backend-nodejs-aws-k8s.md#C6). RabbitMQ vs Kafka → [Microservices C9](../04-month3-theory-and-applied-ai/03-backend-nodejs-aws-k8s.md#C9). Vector indexes (pgvector) → [RAG](../04-month3-theory-and-applied-ai/01-applied-ai-rag-multi-agent.md). RDS, ElastiCache → [AWS C5](../../aws/01-aws-saa-and-microservices-qna.md#C5). Money as integer paise and ledgers → [Idempotent payments & ledger](../05-month4-staff-system-design/06-idempotent-payment-and-ledger-system.md).

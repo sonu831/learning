@@ -1,5 +1,5 @@
 /**
- * Version: v2.0.0 | Year: 2027 | Last-Read: Unread | Status: [ ] Unread
+ * Version: v3.0.0 | Year: 2027 | Last-Read: Unread | Status: [ ] Unread
  * JavaScript Polyfills, Object Utilities & Async Output Puzzles (Runnable)
  * Run: node JS/02-js-polyfills-and-output-puzzles.js
  */

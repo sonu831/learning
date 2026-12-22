@@ -1,6 +1,6 @@
 # Multi-Agent Systems, MCP, A2A and Agent Frameworks
 
-> **Tracking:** `Version: v2.0.0 | Year: 2027 | Last-Read: Unread | Status: [ ] Unread`
+> **Tracking:** `Version: v3.0.0 | Year: 2027 | Last-Read: Unread | Status: [ ] Unread`
 
 **Why this chapter matters:** "Supervisor or swarm?", "What is MCP?", "MCP vs A2A?" and "We use CrewAI — can you work with it?" are now standard in Agentic AI loops — AI consultancies, BFSI GCCs and service-company AI practices in India, and product firms in Dubai/EU/US. This is the JD's core.
 

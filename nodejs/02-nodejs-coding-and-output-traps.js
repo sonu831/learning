@@ -1,5 +1,5 @@
 /**
- * Version: v2.0.0 | Year: 2027 | Last-Read: Unread | Status: [ ] Unread
+ * Version: v3.0.0 | Year: 2027 | Last-Read: Unread | Status: [ ] Unread
  * Node.js Event Loop Traps, Backpressure Streams & Backend Patterns (Runnable)
  * Run: node nodejs/02-nodejs-coding-and-output-traps.js
  */

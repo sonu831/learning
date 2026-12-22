@@ -1,6 +1,6 @@
 # LLMOps — Evals, Observability, Cost, Guardrails and Security
 
-> **Tracking:** `Version: v2.0.0 | Year: 2027 | Last-Read: Unread | Status: [ ] Unread`
+> **Tracking:** `Version: v3.0.0 | Year: 2027 | Last-Read: Unread | Status: [ ] Unread`
 
 **Why this chapter matters:** A demo is easy; running an LLM app safely for a bank is the job. Lead and AD loops in India (GCCs, AI consultancies, BFSI) test evals, cost, guardrails, prompt injection and agent access control; Dubai, EU and US add data residency and GDPR.
 
